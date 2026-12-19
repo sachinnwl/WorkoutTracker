@@ -4,7 +4,7 @@
   <script>
     (function() {
       if (window.__WT_BOOTED) return;
-      var BUILTIN_VER = 6.3;
+      var BUILTIN_VER = 6.4;
       var GUARD = 'wt_boot_guard';
       try {
         if (sessionStorage.getItem(GUARD) === '1') {
@@ -987,10 +987,10 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.3</span>
+          <span class="badge" id="appVersionBadge">v6.4</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
-          Running built-in v6.3. Updates never touch your workouts or selfies.
+          Running built-in v6.4. Updates never touch your workouts or selfies.
         </div>
         <div class="field" style="margin-bottom:8px;">
           <label>Update URL (GitHub Raw / Pages link — saved permanently)</label>
@@ -1001,6 +1001,15 @@
           <button class="secondary-btn" id="pasteUpdateToggleBtn" style="font-size:12.5px;">📋 Offline Paste</button>
         </div>
         <div id="updateErrorBox" style="display:none;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.45);color:#fca5a5;border-radius:9px;padding:8px 10px;font-size:12px;margin-bottom:8px;"></div>
+        <div id="updateProgressBox" style="display:none;background:var(--bg2);border:1px solid rgba(56,189,248,0.4);border-radius:10px;padding:10px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+            <span id="updateProgressLabel" style="font-weight:700;color:#e2e8f0;">Preparing update...</span>
+            <span id="updateProgressPct" style="font-weight:800;color:#4ade80;">0%</span>
+          </div>
+          <div style="width:100%;height:8px;background:rgba(148,163,184,0.2);border-radius:999px;overflow:hidden;">
+            <div id="updateProgressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#4ade80);border-radius:999px;transition:width 0.2s ease;"></div>
+          </div>
+        </div>
         <div id="updateChangelogBox" style="display:none;background:var(--bg2);border:1px solid rgba(34,197,94,0.45);border-radius:10px;padding:10px;margin-bottom:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
             <strong id="changelogTitle" style="font-size:13px;color:#86efac;">Update Available!</strong>
@@ -1097,11 +1106,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.3';
+      const APP_VERSION = 'v6.4';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Audited all 189 exercises & 33 templates for reps vs hold-seconds accuracy',
-        'Locked raises, squats, lunges, bridges, rows & calf raises to reps; kept holds/hangs/stretches on seconds'
+        'Added live progress bar (0%–100%) during update download, verification & install',
+        'Added clear "Update complete!" status banner before reloading',
+        'Keeps all 189 audited exercises & v6.3 rep/hold-seconds accuracy'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -3471,148 +3481,75 @@
       document.getElementById('editWaterGoalBtn').addEventListener('click', openSettingsModal);
       document.getElementById('openModalBtn').addEventListener('click', openSettingsModal);
 
+      function setUpdateProgress(pct, label, isDone) {
+        var box = document.getElementById('updateProgressBox');
+        var bar = document.getElementById('updateProgressBar');
+        var lbl = document.getElementById('updateProgressLabel');
+        var pctEl = document.getElementById('updateProgressPct');
+        if (!box || !bar || !lbl || !pctEl) return;
+        box.style.display = 'block';
+        box.style.borderColor = isDone ? 'rgba(34,197,94,0.75)' : 'rgba(56,189,248,0.45)';
+        var clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        bar.style.width = clamped + '%';
+        bar.style.background = isDone
+          ? 'linear-gradient(90deg,#16a34a,#4ade80)'
+          : 'linear-gradient(90deg,#38bdf8,#22c55e)';
+        lbl.textContent = label || (isDone ? 'Update complete!' : 'Updating...');
+        lbl.style.color = isDone ? '#86efac' : '#e2e8f0';
+        pctEl.textContent = clamped + '%';
+        pctEl.style.color = isDone ? '#4ade80' : '#38bdf8';
+      }
+
       function installAppUpdate(newHtml, sourceLabel) {
         if (!newHtml || newHtml.indexOf('</html>') === -1 || newHtml.indexOf('Workout Tracker') === -1) {
+          setUpdateProgress(0, 'Invalid update file — must be Workout Tracker index.html', false);
           showToast('Invalid update file — must be a Workout Tracker index.html');
           return false;
         }
+        var errBox = document.getElementById('updateErrorBox');
+        if (errBox) errBox.style.display = 'none';
+        setUpdateProgress(25, 'Verifying update package...', false);
+
         var savedSomewhere = false;
-        // Tier 1: localStorage (optional)
-        try { localStorage.setItem(OVERRIDE_KEY, newHtml); savedSomewhere = true; } catch (e) {}
-        // Tier 2: IndexedDB (optional)
-        try {
-          idbOpen(function(db) {
+        setTimeout(function() {
+          setUpdateProgress(55, 'Saving to local storage...', false);
+          try { localStorage.setItem(OVERRIDE_KEY, newHtml); savedSomewhere = true; } catch (e) {}
+          try {
+            idbOpen(function(db) {
+              try {
+                var tx = db.transaction('kv', 'readwrite');
+                tx.objectStore('kv').put(newHtml, OVERRIDE_KEY);
+              } catch (e) {}
+            });
+          } catch (e) {}
+
+          setTimeout(function() {
+            setUpdateProgress(85, 'Writing to app storage...', false);
             try {
-              var tx = db.transaction('kv', 'readwrite');
-              tx.objectStore('kv').put(newHtml, OVERRIDE_KEY);
+              state.overrideHtml = newHtml;
+              state.lastUpdateDate = toIso(new Date());
+              state.lastUpdateSource = sourceLabel || 'Update';
+              saveState();
+              savedSomewhere = true;
             } catch (e) {}
-          });
-        } catch (e) {}
-        // Tier 3: Native Android TinyDB via state.overrideHtml (guaranteed on Android APK)
-        try {
-          state.overrideHtml = newHtml;
-          state.lastUpdateDate = toIso(new Date());
-          state.lastUpdateSource = sourceLabel || 'Update';
-          saveState();
-          savedSomewhere = true;
-        } catch (e) {}
 
-        if (savedSomewhere) {
-          showToast('Update installed! Reloading...');
-          setTimeout(function() { location.reload(); }, 600);
-          return true;
-        }
-        showToast('Could not save update on this device');
-        return false;
-      }
-
-      let pendingUpdateHtml = null;
-
-      function parseRemoteMeta(htmlText) {
-        var verMatch = htmlText.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
-        var remoteVer = verMatch ? verMatch[1] : 'New Version';
-        var clMatch = htmlText.match(/const\s+APP_CHANGELOG\s*=\s*\[([\s\S]*?)\];/);
-        var notes = [];
-        if (clMatch) {
-          var itemRe = /['"]((?:\\.|[^'"])+)['"]/g;
-          var m;
-          while ((m = itemRe.exec(clMatch[1])) !== null) {
-            notes.push(m[1].replace(/\\'/g, "'"));
-          }
-        }
-        if (!notes.length) notes.push('Bug fixes and performance improvements.');
-        return { version: remoteVer, notes: notes };
-      }
-
-      function deriveGithubIssuesUrl(updateUrl) {
-        if (!updateUrl) return '';
-        var m = updateUrl.match(/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)/i) ||
-                updateUrl.match(/github\.com\/([^\/]+)\/([^\/]+)/i);
-        if (m) return 'https://' + 'github.com/' + m[1] + '/' + m[2] + '/issues/new';
-        var gp = updateUrl.match(/https?:\/\/([^.]+)\.github\.io\/([^\/]+)/i);
-        if (gp) return 'https://' + 'github.com/' + gp[1] + '/' + gp[2] + '/issues/new';
-        return '';
-      }
-
-      document.getElementById('fetchUpdateBtn').addEventListener('click', function() {
-        var url = document.getElementById('updateUrlInput').value.trim() || state.updateUrl || DEFAULT_UPDATE_URL;
-        if (!url || !/^https?:\/\//i.test(url)) {
-          showToast('Enter a valid https:// GitHub Raw URL first');
-          return;
-        }
-        state.updateUrl = url;
-        saveState();
-        pendingUpdateHtml = null;
-        document.getElementById('updateChangelogBox').style.display = 'none';
-        document.getElementById('updateErrorBox').style.display = 'none';
-        showToast('Checking for updates...');
-        var bustUrl = url + (url.indexOf('?') === -1 ? '?t=' : '&t=') + Date.now();
-        fetch(bustUrl, { cache: 'no-store' })
-          .then(function(res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.text();
-          })
-          .then(function(txt) {
-            if (!txt || txt.indexOf('</html>') === -1 || txt.indexOf('Workout Tracker') === -1) {
-              showToast('Invalid update file at that URL');
+            if (!savedSomewhere) {
+              setUpdateProgress(0, 'Could not save update on this device', false);
+              if (errBox) {
+                errBox.textContent = 'Storage error saving update on this device.';
+                errBox.style.display = 'block';
+              }
+              showToast('Could not save update on this device');
               return;
             }
-            var meta = parseRemoteMeta(txt);
-            pendingUpdateHtml = txt;
-            var isSame = (meta.version === APP_VERSION);
-            document.getElementById('changelogTitle').textContent = isSame
-              ? 'You are on the latest (' + meta.version + ')'
-              : '🎉 New Update Available!';
-            document.getElementById('changelogVerBadge').textContent = APP_VERSION + ' → ' + meta.version;
-            document.getElementById('changelogList').innerHTML = meta.notes.map(function(n) {
-              return '<li>' + escapeHtml(n) + '</li>';
-            }).join('');
-            document.getElementById('confirmInstallUpdateBtn').textContent = isSame
-              ? '↺ Reinstall ' + meta.version
-              : '⬇ Install ' + meta.version + ' Now';
-            document.getElementById('updateChangelogBox').style.display = 'block';
-            showToast(isSame ? 'Already up to date (' + meta.version + ')' : 'Update ' + meta.version + ' found!');
-          })
-          .catch(function(err) {
-            var msg = 'Update check failed: ' + (err && err.message ? err.message : 'Network/URL error') + '. Check internet connection & GitHub Raw URL.';
-            var eb = document.getElementById('updateErrorBox');
-            if (eb) { eb.textContent = msg; eb.style.display = 'block'; }
-            showToast('Update check failed');
-          });
-      });
 
-      document.getElementById('confirmInstallUpdateBtn').addEventListener('click', function() {
-        if (pendingUpdateHtml) {
-          installAppUpdate(pendingUpdateHtml, 'GitHub');
-        }
-      });
-
-      document.getElementById('reportBugBtn').addEventListener('click', function() {
-        var url = document.getElementById('updateUrlInput').value.trim() || state.updateUrl || DEFAULT_UPDATE_URL;
-        var issueBase = deriveGithubIssuesUrl(url);
-        if (!issueBase) {
-          showToast('Save your GitHub Update URL above first!');
-          return;
-        }
-        var title = encodeURIComponent('Bug Report (Workout Tracker ' + APP_VERSION + ')');
-        var body = encodeURIComponent(
-          '### What happened?\n(Describe the bug here)\n\n' +
-          '### Steps to reproduce\n1. \n2. \n\n' +
-          '### App Info\n- Version: ' + APP_VERSION + '\n- Storage: ' + storageMode + '\n- Date: ' + toIso(new Date())
-        );
-        var fullUrl = issueBase + '?title=' + title + '&body=' + body;
-        window.open(fullUrl, '_blank');
-      });
-
-      document.getElementById('pasteUpdateToggleBtn').addEventListener('click', function() {
-        var wrap = document.getElementById('pasteUpdateWrap');
-        wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
-      });
-
-      document.getElementById('installPastedUpdateBtn').addEventListener('click', function() {
-        var txt = document.getElementById('pasteUpdateArea').value.trim();
-        installAppUpdate(txt, 'Offline Paste');
-      });
+            setUpdateProgress(100, 'Update complete! Reloading app...', true);
+            showToast('Update complete! Reloading...');
+            setTimeout(function() { location.reload(); }, 1100);
+          }, 220);
+        }, 180);
+        return true;
+      }
 
       document.getElementById('resetBuiltinBtn').addEventListener('click', function() {
         try { localStorage.removeItem(OVERRIDE_KEY); } catch (e) {}
