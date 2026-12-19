@@ -4,6 +4,7 @@
   <script>
     (function() {
       if (window.__WT_BOOTED) return;
+      var BUILTIN_VER = 5.7;
       var GUARD = 'wt_boot_guard';
       try {
         if (sessionStorage.getItem(GUARD) === '1') {
@@ -13,30 +14,47 @@
         }
       } catch (e) {}
 
-      function applyOv(ov) {
-        if (ov && ov.indexOf('</html>') !== -1 && ov.indexOf('Workout Tracker') !== -1) {
-          window.__WT_BOOTED = true;
-          try { sessionStorage.setItem(GUARD, '1'); } catch (e) {}
-          document.open();
-          document.write(ov);
-          document.close();
-          return true;
-        }
-        return false;
+      function parseVerNum(txt) {
+        if (!txt) return 0;
+        var m = txt.match(/const\s+APP_VERSION\s*=\s*['"]v?([0-9.]+)['"]/);
+        return m ? parseFloat(m[1]) || 0 : 0;
       }
 
-      // Tier 1: localStorage
+      function applyOv(ov) {
+        if (!ov || ov.indexOf('</html>') === -1 || ov.indexOf('Workout Tracker') === -1) return false;
+        if (ov.indexOf('fetchUpdateBtn') === -1 || ov.indexOf('reportBugBtn') === -1) {
+          // Never boot an override that is missing core update/bug buttons
+          try { localStorage.removeItem('wt_app_override_html'); } catch (e) {}
+          return false;
+        }
+        var ovVer = parseVerNum(ov);
+        if (ovVer <= BUILTIN_VER) {
+          try { localStorage.removeItem('wt_app_override_html'); } catch (e) {}
+          return false;
+        }
+        window.__WT_BOOTED = true;
+        try { sessionStorage.setItem(GUARD, '1'); } catch (e) {}
+        document.open();
+        document.write(ov);
+        document.close();
+        return true;
+      }
+
       try {
         if (applyOv(localStorage.getItem('wt_app_override_html'))) return;
       } catch (e) {}
 
-      // Tier 2: Native Android TinyDB (AppInventor WebViewString)
       try {
         if (window.AppInventor && typeof window.AppInventor.getWebViewString === 'function') {
           var raw = window.AppInventor.getWebViewString();
           if (raw && raw.trim().charAt(0) === '{') {
             var parsed = JSON.parse(raw);
-            if (parsed && parsed.overrideHtml && applyOv(parsed.overrideHtml)) return;
+            if (parsed && parsed.overrideHtml) {
+              if (applyOv(parsed.overrideHtml)) return;
+              // Clean out stale/broken overrideHtml from TinyDB while keeping all user data intact
+              delete parsed.overrideHtml;
+              window.AppInventor.setWebViewString(JSON.stringify(parsed));
+            }
           }
         }
       } catch (e) {}
@@ -966,10 +984,10 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v5.5</span>
+          <span class="badge" id="appVersionBadge">v5.7</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
-          Running built-in v5.5. Updates never touch your workouts or selfies.
+          Running built-in v5.7. Updates never touch your workouts or selfies.
         </div>
         <div class="field" style="margin-bottom:8px;">
           <label>Update URL (GitHub Raw / Pages link — saved permanently)</label>
@@ -979,6 +997,7 @@
           <button class="primary-btn" id="fetchUpdateBtn" style="padding:10px;font-size:13px;">🔍 Check for Update</button>
           <button class="secondary-btn" id="pasteUpdateToggleBtn" style="font-size:12.5px;">📋 Offline Paste</button>
         </div>
+        <div id="updateErrorBox" style="display:none;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.45);color:#fca5a5;border-radius:9px;padding:8px 10px;font-size:12px;margin-bottom:8px;"></div>
         <div id="updateChangelogBox" style="display:none;background:var(--bg2);border:1px solid rgba(34,197,94,0.45);border-radius:10px;padding:10px;margin-bottom:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
             <strong id="changelogTitle" style="font-size:13px;color:#86efac;">Update Available!</strong>
@@ -1073,12 +1092,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v5.5';
+      const APP_VERSION = 'v5.7';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Fixed "Storage error saving update" on Android WebView using native TinyDB',
-        'Pre-configured official GitHub Update URL for 1-tap updates',
-        'Report a Bug works out of the box with GitHub Issues'
+        'Permanently fixed Check for Update & Report a Bug disappearing after restart',
+        'Auto-cleans stale cached overrides from TinyDB without touching workout data',
+        'Fixed GitHub Issues bug report link and added inline error display'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -1360,7 +1379,12 @@
             var nativeRaw = window.AppInventor.getWebViewString();
             if (nativeRaw && nativeRaw.trim().charAt(0) === '{') {
               var parsedNative = JSON.parse(nativeRaw);
-              if (parsedNative && parsedNative.days) return parsedNative;
+              if (parsedNative && parsedNative.days) {
+                if (parsedNative.overrideHtml && parsedNative.overrideHtml.indexOf('fetchUpdateBtn') === -1) {
+                  delete parsedNative.overrideHtml;
+                }
+                return parsedNative;
+              }
             }
           }
         } catch (e) {}
@@ -3185,6 +3209,7 @@
         saveState();
         pendingUpdateHtml = null;
         document.getElementById('updateChangelogBox').style.display = 'none';
+        document.getElementById('updateErrorBox').style.display = 'none';
         showToast('Checking for updates...');
         var bustUrl = url + (url.indexOf('?') === -1 ? '?t=' : '&t=') + Date.now();
         fetch(bustUrl, { cache: 'no-store' })
@@ -3213,8 +3238,11 @@
             document.getElementById('updateChangelogBox').style.display = 'block';
             showToast(isSame ? 'Already up to date (' + meta.version + ')' : 'Update ' + meta.version + ' found!');
           })
-          .catch(function() {
-            showToast('Update check failed — check internet or URL');
+          .catch(function(err) {
+            var msg = 'Update check failed: ' + (err && err.message ? err.message : 'Network/URL error') + '. Check internet connection & GitHub Raw URL.';
+            var eb = document.getElementById('updateErrorBox');
+            if (eb) { eb.textContent = msg; eb.style.display = 'block'; }
+            showToast('Update check failed');
           });
       });
 
