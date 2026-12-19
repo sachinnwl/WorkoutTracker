@@ -3169,9 +3169,9 @@
         if (!updateUrl) return '';
         var m = updateUrl.match(/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)/i) ||
                 updateUrl.match(/github\.com\/([^\/]+)\/([^\/]+)/i);
-        if (m) return 'https://github.com/' + m[1] + '/' + m[2] + '/issues/new';
+        if (m) return 'https://' + 'github.com/' + m[1] + '/' + m[2] + '/issues/new';
         var gp = updateUrl.match(/https?:\/\/([^.]+)\.github\.io\/([^\/]+)/i);
-        if (gp) return 'https://github.com/' + gp[1] + '/' + gp[2] + '/issues/new';
+        if (gp) return 'https://' + 'github.com/' + gp[1] + '/' + gp[2] + '/issues/new';
         return '';
       }
 
