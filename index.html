@@ -4,7 +4,7 @@
   <script>
     (function() {
       if (window.__WT_BOOTED) return;
-      var BUILTIN_VER = 6.6;
+      var BUILTIN_VER = 6.8;
       var GUARD = 'wt_boot_guard';
       try {
         if (sessionStorage.getItem(GUARD) === '1') {
@@ -575,7 +575,7 @@
   <div class="intro-overlay" id="introOverlay">
     <div class="intro-card">
       <div class="intro-hero">
-        <div class="intro-badge">WT</div>
+        <div class="intro-badge"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" aria-hidden="true"><rect x="2" y="8" width="4" height="8" rx="1.5" fill="#05101a"/><rect x="18" y="8" width="4" height="8" rx="1.5" fill="#05101a"/><rect x="5" y="6" width="3" height="12" rx="1.2" fill="#05101a"/><rect x="16" y="6" width="3" height="12" rx="1.2" fill="#05101a"/><rect x="8" y="10.5" width="8" height="3" rx="1" fill="#05101a"/></svg></div>
         <h2>Welcome to Workout Tracker</h2>
         <p>Set up your starting stats to calculate BMI, Ideal Weight &amp; track your weekly transformation.</p>
       </div>
@@ -619,7 +619,7 @@
   <div class="app-shell">
     <header>
       <div class="brand">
-        <div class="brand-logo">WT</div>
+        <div class="brand-logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><rect x="2" y="8" width="4" height="8" rx="1.5" fill="#05101a"/><rect x="18" y="8" width="4" height="8" rx="1.5" fill="#05101a"/><rect x="5" y="6" width="3" height="12" rx="1.2" fill="#05101a"/><rect x="16" y="6" width="3" height="12" rx="1.2" fill="#05101a"/><rect x="8" y="10.5" width="8" height="3" rx="1" fill="#05101a"/></svg></div>
         <div>
           <h1>Workout Tracker</h1>
           <small id="hdrSubtitle">6-Day PPL • Cardio • Body Metrics</small>
@@ -629,7 +629,7 @@
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data / Plan</button>
       </div>
-    </header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.8</span></header>
 
     <main>
       <!-- TODAY TAB -->
@@ -987,10 +987,10 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.6</span>
+          <span class="badge" id="appVersionBadge">v6.8</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
-          Running built-in v6.6. Updates never touch your workouts or selfies.
+          Running built-in v6.8. Updates never touch your workouts or selfies.
         </div>
         <div class="field" style="margin-bottom:8px;">
           <label>Update URL (GitHub Raw / Pages link — saved permanently)</label>
@@ -1107,12 +1107,11 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.6';
+      const APP_VERSION = 'v6.8';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Wired Check for Update with XHR progress tracking & "Already up to date" status',
-        'Fixed Report a Bug button fallback so it always opens GitHub Issues',
-        'Kept dark-background reload guard & 189 audited exercises'
+        'Added a subtle "Live Sync" pill in the top header to test the update flow',
+        'Bumped version to v6.8 while preserving all v6.7 icons, 189 exercises & muscle map'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
