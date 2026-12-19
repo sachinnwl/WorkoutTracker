@@ -944,10 +944,10 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v5.3</span>
+          <span class="badge" id="appVersionBadge">v5.4</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
-          Running built-in v5.3. Updates never touch your workouts or selfies.
+          Running built-in v5.4. Updates never touch your workouts or selfies.
         </div>
         <div class="field" style="margin-bottom:8px;">
           <label>Update URL (GitHub Raw / Pages link — saved permanently)</label>
@@ -1051,12 +1051,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v5.3';
+      const APP_VERSION = 'v5.4';
+      const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Added Changelog preview when checking for updates',
-        'Added Report a Bug button linked directly to GitHub Issues',
-        'Added manual Min:Sec input & quick presets for Plank/Hold exercises',
-        'Added in-app OTA updater (no APK rebuild needed)'
+        'Pre-configured official GitHub Update URL for 1-tap updates',
+        'Report a Bug now works out of the box without pasting a URL',
+        'Includes Changelog preview, manual Plank/Hold time entry & Sunday selfies'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -1309,6 +1309,7 @@
       function defaultState() {
         return {
           waterGoalMl: 3500,
+          updateUrl: DEFAULT_UPDATE_URL,
           heightCm: 171,
           measureUnit: 'in',
           profile: {
@@ -3137,7 +3138,7 @@
       }
 
       document.getElementById('fetchUpdateBtn').addEventListener('click', function() {
-        var url = document.getElementById('updateUrlInput').value.trim();
+        var url = document.getElementById('updateUrlInput').value.trim() || state.updateUrl || DEFAULT_UPDATE_URL;
         if (!url || !/^https?:\/\//i.test(url)) {
           showToast('Enter a valid https:// GitHub Raw URL first');
           return;
@@ -3186,7 +3187,7 @@
       });
 
       document.getElementById('reportBugBtn').addEventListener('click', function() {
-        var url = document.getElementById('updateUrlInput').value.trim() || state.updateUrl || '';
+        var url = document.getElementById('updateUrlInput').value.trim() || state.updateUrl || DEFAULT_UPDATE_URL;
         var issueBase = deriveGithubIssuesUrl(url);
         if (!issueBase) {
           showToast('Save your GitHub Update URL above first!');
@@ -3223,7 +3224,7 @@
       openSettingsModal = function() {
         origOpenSettings2();
         document.getElementById('appVersionBadge').textContent = APP_VERSION;
-        document.getElementById('updateUrlInput').value = state.updateUrl || '';
+        document.getElementById('updateUrlInput').value = state.updateUrl || DEFAULT_UPDATE_URL;
         var hasOv = false;
         try { hasOv = !!localStorage.getItem(OVERRIDE_KEY); } catch (e) {}
         document.getElementById('resetBuiltinBtn').style.display = hasOv ? 'block' : 'none';
