@@ -3,19 +3,41 @@
 <head>
   <script>
     (function() {
+      if (window.__WT_BOOTED) return;
       var GUARD = 'wt_boot_guard';
-      if (sessionStorage.getItem(GUARD) === '1') {
-        sessionStorage.removeItem(GUARD);
-        window.__WT_RUNNING_OVERRIDE = true;
-        return;
-      }
       try {
-        var ov = localStorage.getItem('wt_app_override_html');
+        if (sessionStorage.getItem(GUARD) === '1') {
+          sessionStorage.removeItem(GUARD);
+          window.__WT_RUNNING_OVERRIDE = true;
+          return;
+        }
+      } catch (e) {}
+
+      function applyOv(ov) {
         if (ov && ov.indexOf('</html>') !== -1 && ov.indexOf('Workout Tracker') !== -1) {
-          sessionStorage.setItem(GUARD, '1');
+          window.__WT_BOOTED = true;
+          try { sessionStorage.setItem(GUARD, '1'); } catch (e) {}
           document.open();
           document.write(ov);
           document.close();
+          return true;
+        }
+        return false;
+      }
+
+      // Tier 1: localStorage
+      try {
+        if (applyOv(localStorage.getItem('wt_app_override_html'))) return;
+      } catch (e) {}
+
+      // Tier 2: Native Android TinyDB (AppInventor WebViewString)
+      try {
+        if (window.AppInventor && typeof window.AppInventor.getWebViewString === 'function') {
+          var raw = window.AppInventor.getWebViewString();
+          if (raw && raw.trim().charAt(0) === '{') {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.overrideHtml && applyOv(parsed.overrideHtml)) return;
+          }
         }
       } catch (e) {}
     })();
@@ -944,10 +966,10 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v5.4</span>
+          <span class="badge" id="appVersionBadge">v5.5</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
-          Running built-in v5.4. Updates never touch your workouts or selfies.
+          Running built-in v5.5. Updates never touch your workouts or selfies.
         </div>
         <div class="field" style="margin-bottom:8px;">
           <label>Update URL (GitHub Raw / Pages link — saved permanently)</label>
@@ -1051,12 +1073,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v5.4';
+      const APP_VERSION = 'v5.5';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
+        'Fixed "Storage error saving update" on Android WebView using native TinyDB',
         'Pre-configured official GitHub Update URL for 1-tap updates',
-        'Report a Bug now works out of the box without pasting a URL',
-        'Includes Changelog preview, manual Plank/Hold time entry & Sunday selfies'
+        'Report a Bug works out of the box with GitHub Issues'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -3095,18 +3117,34 @@
           showToast('Invalid update file — must be a Workout Tracker index.html');
           return false;
         }
+        var savedSomewhere = false;
+        // Tier 1: localStorage (optional)
+        try { localStorage.setItem(OVERRIDE_KEY, newHtml); savedSomewhere = true; } catch (e) {}
+        // Tier 2: IndexedDB (optional)
         try {
-          localStorage.setItem(OVERRIDE_KEY, newHtml);
+          idbOpen(function(db) {
+            try {
+              var tx = db.transaction('kv', 'readwrite');
+              tx.objectStore('kv').put(newHtml, OVERRIDE_KEY);
+            } catch (e) {}
+          });
+        } catch (e) {}
+        // Tier 3: Native Android TinyDB via state.overrideHtml (guaranteed on Android APK)
+        try {
+          state.overrideHtml = newHtml;
           state.lastUpdateDate = toIso(new Date());
           state.lastUpdateSource = sourceLabel || 'Update';
           saveState();
+          savedSomewhere = true;
+        } catch (e) {}
+
+        if (savedSomewhere) {
           showToast('Update installed! Reloading...');
           setTimeout(function() { location.reload(); }, 600);
           return true;
-        } catch (err) {
-          showToast('Storage error saving update');
-          return false;
         }
+        showToast('Could not save update on this device');
+        return false;
       }
 
       let pendingUpdateHtml = null;
@@ -3215,6 +3253,10 @@
 
       document.getElementById('resetBuiltinBtn').addEventListener('click', function() {
         try { localStorage.removeItem(OVERRIDE_KEY); } catch (e) {}
+        try {
+          delete state.overrideHtml;
+          saveState();
+        } catch (e) {}
         showToast('Restoring built-in version...');
         setTimeout(function() { location.reload(); }, 400);
       });
@@ -3225,8 +3267,8 @@
         origOpenSettings2();
         document.getElementById('appVersionBadge').textContent = APP_VERSION;
         document.getElementById('updateUrlInput').value = state.updateUrl || DEFAULT_UPDATE_URL;
-        var hasOv = false;
-        try { hasOv = !!localStorage.getItem(OVERRIDE_KEY); } catch (e) {}
+        var hasOv = !!(state.overrideHtml || window.__WT_RUNNING_OVERRIDE);
+        try { if (localStorage.getItem(OVERRIDE_KEY)) hasOv = true; } catch (e) {}
         document.getElementById('resetBuiltinBtn').style.display = hasOv ? 'block' : 'none';
         document.getElementById('updateStatusText').textContent = hasOv
           ? ('Running updated app (' + APP_VERSION + (state.lastUpdateDate ? ', updated ' + state.lastUpdateDate : '') + '). All workout & selfie data is safe.')
