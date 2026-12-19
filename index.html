@@ -4,7 +4,7 @@
   <script>
     (function() {
       if (window.__WT_BOOTED) return;
-      var BUILTIN_VER = 5.9;
+      var BUILTIN_VER = 6.1;
       var GUARD = 'wt_boot_guard';
       try {
         if (sessionStorage.getItem(GUARD) === '1') {
@@ -987,10 +987,10 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v5.9</span>
+          <span class="badge" id="appVersionBadge">v6.1</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
-          Running built-in v5.9. Updates never touch your workouts or selfies.
+          Running built-in v6.1. Updates never touch your workouts or selfies.
         </div>
         <div class="field" style="margin-bottom:8px;">
           <label>Update URL (GitHub Raw / Pages link — saved permanently)</label>
@@ -1097,11 +1097,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v5.9';
+      const APP_VERSION = 'v6.1';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Fixed duplicate stacked workout interfaces after in-app GitHub updates on Android WebView',
-        'Includes upgraded Front & Back athletic human muscle figure with muscle separation'
+        'Redesigned End-of-Day Front & Back human figure with realistic athletic anatomy & separated muscle heads',
+        'Includes all 189 deduplicated gym exercises from v6.0 (Hanging Leg Raise, Cable Crunch, Cardio & more)',
+        '100% accurate primary & secondary muscle highlighting with glowing emerald finish'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -1144,53 +1145,195 @@
       }
 
       const EXERCISE_LIBRARY = [
-        { name: 'Push-Ups', cat: 'Bodyweight' }, { name: 'Incline Push-Ups', cat: 'Bodyweight' },
-        { name: 'Diamond Push-Ups', cat: 'Bodyweight' }, { name: 'Pike Push-Ups', cat: 'Bodyweight' },
-        { name: 'Pull-Ups', cat: 'Bodyweight' }, { name: 'Chin-Ups', cat: 'Bodyweight' },
-        { name: 'Inverted Rows', cat: 'Bodyweight' }, { name: 'Parallel Bar Dips', cat: 'Bodyweight' },
-        { name: 'Bench Dips', cat: 'Bodyweight' }, { name: 'Bodyweight Squats', cat: 'Bodyweight' },
-        { name: 'Jumping Jacks', cat: 'Bodyweight' }, { name: 'Burpees', cat: 'Bodyweight' },
-        { name: 'Mountain Climbers', cat: 'Bodyweight' }, { name: 'Glute Bridge', cat: 'Bodyweight' },
-        { name: 'Bodyweight Lunges', cat: 'Bodyweight' }, { name: 'Wall Sit', cat: 'Bodyweight' },
-        { name: 'Stretching / Mobility Flow', cat: 'Bodyweight' }, { name: 'Foam Rolling', cat: 'Bodyweight' },
-        { name: 'Dumbbell Chest Press', cat: 'Chest' }, { name: 'Incline DB Press', cat: 'Chest' },
-        { name: 'Flat Barbell Bench Press', cat: 'Chest' }, { name: 'Incline Barbell Press', cat: 'Chest' },
-        { name: 'Machine Chest Press', cat: 'Chest' }, { name: 'Cable Fly (Mid)', cat: 'Chest' },
-        { name: 'Low-to-High Cable Fly', cat: 'Chest' }, { name: 'High-to-Low Cable Fly', cat: 'Chest' },
-        { name: 'Pec Deck Machine', cat: 'Chest' }, { name: 'Dumbbell Pullover', cat: 'Chest' },
-        { name: 'Lat Pulldown (Wide)', cat: 'Back' }, { name: 'Close-Grip Lat Pulldown', cat: 'Back' },
-        { name: 'Single Arm Lat Pulldown', cat: 'Back' }, { name: 'Chest-Supported Row', cat: 'Back' },
-        { name: 'Seated Cable Row', cat: 'Back' }, { name: 'One-Arm Dumbbell Row', cat: 'Back' },
-        { name: 'Straight-Arm Cable Pulldown', cat: 'Back' }, { name: '45° Back Extensions', cat: 'Back' },
-        { name: 'Dumbbell Shrugs', cat: 'Back' }, { name: 'Barbell Shrugs', cat: 'Back' },
-        { name: "Farmer's Walk", cat: 'Back' }, { name: 'Assisted Pull-Ups', cat: 'Back' },
-        { name: 'Dumbbell Shoulder Press', cat: 'Shoulders' }, { name: 'Arnold Press', cat: 'Shoulders' },
-        { name: 'Overhead Barbell Press', cat: 'Shoulders' }, { name: 'Dumbbell Lateral Raises', cat: 'Shoulders' },
-        { name: 'Cable Lateral Raise', cat: 'Shoulders' }, { name: 'Rear Delt Fly (DB)', cat: 'Shoulders' },
-        { name: 'Reverse Pec Deck', cat: 'Shoulders' }, { name: 'Face Pull', cat: 'Shoulders' },
-        { name: 'Front Raises', cat: 'Shoulders' }, { name: 'Upright Row (Cable)', cat: 'Shoulders' },
-        { name: 'Dumbbell Biceps Curl', cat: 'Arms' }, { name: 'Barbell Curl', cat: 'Arms' },
-        { name: 'EZ-Bar Curl', cat: 'Arms' }, { name: 'Hammer Curl', cat: 'Arms' },
-        { name: 'Incline Dumbbell Curl', cat: 'Arms' }, { name: 'Preacher Curl', cat: 'Arms' },
-        { name: 'Concentration Curl', cat: 'Arms' }, { name: 'Cable Biceps Curl', cat: 'Arms' },
-        { name: 'Triceps Rope Pushdown', cat: 'Arms' }, { name: 'Straight-Bar Pushdown', cat: 'Arms' },
-        { name: 'Overhead Cable Extension', cat: 'Arms' }, { name: 'Overhead DB Extension', cat: 'Arms' },
-        { name: 'Skull Crushers', cat: 'Arms' }, { name: 'Close-Grip Pushdown', cat: 'Arms' },
-        { name: 'Wrist Curls', cat: 'Arms' },
-        { name: 'Leg Press', cat: 'Legs' }, { name: 'Hack Squat', cat: 'Legs' },
-        { name: 'Goblet Squat', cat: 'Legs' }, { name: 'Walking Lunges', cat: 'Legs' },
-        { name: 'Stationary Lunges', cat: 'Legs' }, { name: 'Barbell Walking Lunges', cat: 'Legs' },
-        { name: 'Leg Extension', cat: 'Legs' }, { name: 'Seated Leg Curl', cat: 'Legs' },
-        { name: 'Lying Leg Curl', cat: 'Legs' }, { name: 'Romanian Deadlift (DB)', cat: 'Legs' },
-        { name: 'Step-Ups', cat: 'Legs' }, { name: 'Hip Thrust', cat: 'Legs' },
-        { name: 'Standing Calf Raises', cat: 'Legs' }, { name: 'Seated Calf Raises', cat: 'Legs' },
-        { name: 'Hip Abductor / Adductor', cat: 'Legs' },
-        { name: 'Plank', cat: 'Core' }, { name: 'Weighted Plank', cat: 'Core' }, { name: 'Side Plank', cat: 'Core' }, { name: 'Hollow Body Hold', cat: 'Core' }, { name: 'Dead Hang', cat: 'Back' }, { name: 'L-Sit Hold', cat: 'Core' }, { name: 'Superman Hold', cat: 'Core' },
-        { name: 'Dead Bugs', cat: 'Core' }, { name: 'Pallof Press', cat: 'Core' },
-        { name: 'Lying Leg Raises', cat: 'Core' }, { name: 'Floor Crunches', cat: 'Core' },
-        { name: 'Decline Crunch', cat: 'Core' }, { name: 'Cable Crunch', cat: 'Core' },
-        { name: 'Bicycle Crunches', cat: 'Core' }, { name: 'Russian Twists', cat: 'Core' },
-        { name: 'Ab Wheel Rollout', cat: 'Core' }
+        {"name": "Flat Barbell Bench Press", "cat": "Chest", "group": "Chest", "zones": ["chest", "triceps", "shoulders"]},
+        {"name": "Incline Barbell Bench Press", "cat": "Chest", "group": "Chest", "zones": ["chest", "shoulders", "triceps"]},
+        {"name": "Decline Barbell Bench Press", "cat": "Chest", "group": "Chest", "zones": ["chest", "triceps"]},
+        {"name": "Flat Dumbbell Chest Press", "cat": "Chest", "group": "Chest", "zones": ["chest", "triceps", "shoulders"]},
+        {"name": "Incline Dumbbell Press", "cat": "Chest", "group": "Chest", "zones": ["chest", "shoulders", "triceps"]},
+        {"name": "Decline Dumbbell Press", "cat": "Chest", "group": "Chest", "zones": ["chest", "triceps"]},
+        {"name": "Machine Chest Press", "cat": "Chest", "group": "Chest", "zones": ["chest", "triceps", "shoulders"]},
+        {"name": "Incline Machine Chest Press", "cat": "Chest", "group": "Chest", "zones": ["chest", "shoulders", "triceps"]},
+        {"name": "Smith Machine Bench Press", "cat": "Chest", "group": "Chest", "zones": ["chest", "triceps", "shoulders"]},
+        {"name": "Smith Machine Incline Press", "cat": "Chest", "group": "Chest", "zones": ["chest", "shoulders", "triceps"]},
+        {"name": "Pec Deck Machine", "cat": "Chest", "group": "Chest", "zones": ["chest"]},
+        {"name": "Cable Fly (Mid)", "cat": "Chest", "group": "Chest", "zones": ["chest"]},
+        {"name": "Low-to-High Cable Fly", "cat": "Chest", "group": "Chest", "zones": ["chest", "shoulders"]},
+        {"name": "High-to-Low Cable Fly", "cat": "Chest", "group": "Chest", "zones": ["chest"]},
+        {"name": "Dumbbell Chest Fly", "cat": "Chest", "group": "Chest", "zones": ["chest"]},
+        {"name": "Incline Dumbbell Fly", "cat": "Chest", "group": "Chest", "zones": ["chest", "shoulders"]},
+        {"name": "Chest Dips (Weighted)", "cat": "Chest", "group": "Chest", "zones": ["chest", "triceps", "shoulders"]},
+        {"name": "Dumbbell Pullover", "cat": "Chest", "group": "Chest", "zones": ["chest", "back"]},
+        {"name": "Svend Press", "cat": "Chest", "group": "Chest", "zones": ["chest"]},
+        {"name": "Landmine Chest Press", "cat": "Chest", "group": "Chest", "zones": ["chest", "shoulders", "triceps"]},
+        {"name": "Lat Pulldown (Wide Grip)", "cat": "Back", "group": "Back", "zones": ["back", "biceps"]},
+        {"name": "Close-Grip Lat Pulldown", "cat": "Back", "group": "Back", "zones": ["back", "biceps"]},
+        {"name": "Reverse-Grip Lat Pulldown", "cat": "Back", "group": "Back", "zones": ["back", "biceps"]},
+        {"name": "Single-Arm Lat Pulldown", "cat": "Back", "group": "Back", "zones": ["back", "biceps"]},
+        {"name": "Seated Cable Row", "cat": "Back", "group": "Back", "zones": ["back", "biceps", "reardelts"]},
+        {"name": "Wide-Grip Seated Cable Row", "cat": "Back", "group": "Back", "zones": ["back", "reardelts", "traps"]},
+        {"name": "Chest-Supported Row", "cat": "Back", "group": "Back", "zones": ["back", "reardelts", "biceps"]},
+        {"name": "One-Arm Dumbbell Row", "cat": "Back", "group": "Back", "zones": ["back", "biceps", "reardelts"]},
+        {"name": "Bent-Over Barbell Row", "cat": "Back", "group": "Back", "zones": ["back", "lowerback", "biceps", "reardelts"]},
+        {"name": "T-Bar Row", "cat": "Back", "group": "Back", "zones": ["back", "reardelts", "biceps", "lowerback"]},
+        {"name": "Pendlay Row", "cat": "Back", "group": "Back", "zones": ["back", "lowerback", "reardelts", "biceps"]},
+        {"name": "Meadows Row", "cat": "Back", "group": "Back", "zones": ["back", "reardelts", "biceps"]},
+        {"name": "Machine High Row", "cat": "Back", "group": "Back", "zones": ["back", "reardelts", "biceps"]},
+        {"name": "Machine Low Row", "cat": "Back", "group": "Back", "zones": ["back", "biceps"]},
+        {"name": "Straight-Arm Cable Pulldown", "cat": "Back", "group": "Back", "zones": ["back"]},
+        {"name": "Assisted Pull-Ups", "cat": "Back", "group": "Back", "zones": ["back", "biceps"]},
+        {"name": "Weighted Pull-Ups", "cat": "Back", "group": "Back", "zones": ["back", "biceps", "forearms"]},
+        {"name": "Rack Pulls", "cat": "Back", "group": "Back", "zones": ["back", "traps", "lowerback", "glutes", "forearms"]},
+        {"name": "Conventional Deadlift", "cat": "Back", "group": "Back", "zones": ["lowerback", "back", "glutes", "hamstrings", "traps", "forearms"]},
+        {"name": "Sumo Deadlift", "cat": "Back", "group": "Back", "zones": ["glutes", "hamstrings", "quads", "lowerback", "back"]},
+        {"name": "45° Back Extensions", "cat": "Back", "group": "Lower Back & Glutes", "zones": ["lowerback", "glutes", "hamstrings"]},
+        {"name": "Weighted Back Extensions", "cat": "Back", "group": "Lower Back & Glutes", "zones": ["lowerback", "glutes", "hamstrings"]},
+        {"name": "Good Mornings", "cat": "Back", "group": "Lower Back & Glutes", "zones": ["lowerback", "hamstrings", "glutes"]},
+        {"name": "Dumbbell Shrugs", "cat": "Back", "group": "Traps", "zones": ["traps", "forearms"]},
+        {"name": "Barbell Shrugs", "cat": "Back", "group": "Traps", "zones": ["traps", "forearms"]},
+        {"name": "Smith Machine Shrugs", "cat": "Back", "group": "Traps", "zones": ["traps", "forearms"]},
+        {"name": "Cable Shrugs", "cat": "Back", "group": "Traps", "zones": ["traps"]},
+        {"name": "Farmer's Walk", "cat": "Back", "group": "Traps & Forearms", "zones": ["traps", "forearms", "abs"]},
+        {"name": "Dead Hang", "cat": "Back", "group": "Forearms & Back", "zones": ["forearms", "back"]},
+        {"name": "Dumbbell Shoulder Press", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders", "triceps"]},
+        {"name": "Overhead Barbell Press", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders", "triceps", "abs"]},
+        {"name": "Arnold Press", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders", "triceps"]},
+        {"name": "Machine Shoulder Press", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders", "triceps"]},
+        {"name": "Smith Machine Overhead Press", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders", "triceps"]},
+        {"name": "Landmine Shoulder Press", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders", "triceps", "abs"]},
+        {"name": "Dumbbell Lateral Raises", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders"]},
+        {"name": "Cable Lateral Raise", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders"]},
+        {"name": "Machine Lateral Raise", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders"]},
+        {"name": "Leaning Dumbbell Lateral Raise", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders"]},
+        {"name": "Dumbbell Front Raises", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders"]},
+        {"name": "Plate Front Raise", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders"]},
+        {"name": "Cable Front Raise", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders"]},
+        {"name": "Rear Delt Fly (Dumbbell)", "cat": "Shoulders", "group": "Rear Delts", "zones": ["reardelts", "traps"]},
+        {"name": "Reverse Pec Deck", "cat": "Shoulders", "group": "Rear Delts", "zones": ["reardelts", "traps"]},
+        {"name": "Cable Rear Delt Fly", "cat": "Shoulders", "group": "Rear Delts", "zones": ["reardelts", "traps"]},
+        {"name": "Face Pull", "cat": "Shoulders", "group": "Rear Delts", "zones": ["reardelts", "traps"]},
+        {"name": "Upright Row (Cable)", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders", "traps"]},
+        {"name": "Upright Row (Barbell)", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders", "traps"]},
+        {"name": "Egyptian Cable Lateral Raise", "cat": "Shoulders", "group": "Shoulders", "zones": ["shoulders"]},
+        {"name": "Dumbbell Biceps Curl", "cat": "Arms", "group": "Biceps", "zones": ["biceps", "forearms"]},
+        {"name": "Barbell Curl", "cat": "Arms", "group": "Biceps", "zones": ["biceps", "forearms"]},
+        {"name": "EZ-Bar Curl", "cat": "Arms", "group": "Biceps", "zones": ["biceps", "forearms"]},
+        {"name": "Hammer Curl", "cat": "Arms", "group": "Biceps", "zones": ["biceps", "forearms"]},
+        {"name": "Cross-Body Hammer Curl", "cat": "Arms", "group": "Biceps", "zones": ["biceps", "forearms"]},
+        {"name": "Incline Dumbbell Curl", "cat": "Arms", "group": "Biceps", "zones": ["biceps"]},
+        {"name": "Preacher Curl (EZ-Bar)", "cat": "Arms", "group": "Biceps", "zones": ["biceps"]},
+        {"name": "Machine Preacher Curl", "cat": "Arms", "group": "Biceps", "zones": ["biceps"]},
+        {"name": "Concentration Curl", "cat": "Arms", "group": "Biceps", "zones": ["biceps"]},
+        {"name": "Spider Curl", "cat": "Arms", "group": "Biceps", "zones": ["biceps"]},
+        {"name": "Cable Biceps Curl", "cat": "Arms", "group": "Biceps", "zones": ["biceps"]},
+        {"name": "Bayesian Cable Curl", "cat": "Arms", "group": "Biceps", "zones": ["biceps"]},
+        {"name": "Rope Hammer Curl", "cat": "Arms", "group": "Biceps", "zones": ["biceps", "forearms"]},
+        {"name": "Reverse Barbell Curl", "cat": "Arms", "group": "Forearms", "zones": ["forearms", "biceps"]},
+        {"name": "Zottman Curl", "cat": "Arms", "group": "Biceps", "zones": ["biceps", "forearms"]},
+        {"name": "Triceps Rope Pushdown", "cat": "Arms", "group": "Triceps", "zones": ["triceps"]},
+        {"name": "Straight-Bar Pushdown", "cat": "Arms", "group": "Triceps", "zones": ["triceps"]},
+        {"name": "V-Bar Pushdown", "cat": "Arms", "group": "Triceps", "zones": ["triceps"]},
+        {"name": "Single-Arm Cable Pushdown", "cat": "Arms", "group": "Triceps", "zones": ["triceps"]},
+        {"name": "Reverse-Grip Pushdown", "cat": "Arms", "group": "Triceps", "zones": ["triceps"]},
+        {"name": "Overhead Cable Extension", "cat": "Arms", "group": "Triceps", "zones": ["triceps"]},
+        {"name": "Overhead Dumbbell Extension", "cat": "Arms", "group": "Triceps", "zones": ["triceps"]},
+        {"name": "Skull Crushers (EZ-Bar)", "cat": "Arms", "group": "Triceps", "zones": ["triceps"]},
+        {"name": "Dumbbell Skull Crushers", "cat": "Arms", "group": "Triceps", "zones": ["triceps"]},
+        {"name": "Close-Grip Bench Press", "cat": "Arms", "group": "Triceps", "zones": ["triceps", "chest"]},
+        {"name": "Triceps Kickback (Cable)", "cat": "Arms", "group": "Triceps", "zones": ["triceps"]},
+        {"name": "Triceps Kickback (Dumbbell)", "cat": "Arms", "group": "Triceps", "zones": ["triceps"]},
+        {"name": "Machine Triceps Dip", "cat": "Arms", "group": "Triceps", "zones": ["triceps"]},
+        {"name": "JM Press", "cat": "Arms", "group": "Triceps", "zones": ["triceps"]},
+        {"name": "Wrist Curls (Dumbbell)", "cat": "Arms", "group": "Forearms", "zones": ["forearms"]},
+        {"name": "Reverse Wrist Curls", "cat": "Arms", "group": "Forearms", "zones": ["forearms"]},
+        {"name": "Behind-the-Back Barbell Wrist Curl", "cat": "Arms", "group": "Forearms", "zones": ["forearms"]},
+        {"name": "Barbell Back Squat", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Front Squat", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads", "glutes", "abs"]},
+        {"name": "Hack Squat", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Leg Press", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Pendulum Squat", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Smith Machine Squat", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Goblet Squat", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Sissy Squat", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads"]},
+        {"name": "Bulgarian Split Squat", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Walking Lunges (Dumbbell)", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Barbell Walking Lunges", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Stationary Lunges", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Reverse Lunges", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Step-Ups", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Leg Extension", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads"]},
+        {"name": "Seated Leg Curl", "cat": "Legs", "group": "Hamstrings", "zones": ["hamstrings"]},
+        {"name": "Lying Leg Curl", "cat": "Legs", "group": "Hamstrings", "zones": ["hamstrings"]},
+        {"name": "Standing Leg Curl", "cat": "Legs", "group": "Hamstrings", "zones": ["hamstrings"]},
+        {"name": "Romanian Deadlift (Dumbbell)", "cat": "Legs", "group": "Hamstrings", "zones": ["hamstrings", "glutes", "lowerback"]},
+        {"name": "Romanian Deadlift (Barbell)", "cat": "Legs", "group": "Hamstrings", "zones": ["hamstrings", "glutes", "lowerback"]},
+        {"name": "Stiff-Leg Deadlift", "cat": "Legs", "group": "Hamstrings", "zones": ["hamstrings", "glutes", "lowerback"]},
+        {"name": "Nordic Hamstring Curl", "cat": "Legs", "group": "Hamstrings", "zones": ["hamstrings"]},
+        {"name": "Barbell Hip Thrust", "cat": "Legs", "group": "Glutes", "zones": ["glutes", "hamstrings"]},
+        {"name": "Machine Hip Thrust", "cat": "Legs", "group": "Glutes", "zones": ["glutes", "hamstrings"]},
+        {"name": "Cable Pull-Through", "cat": "Legs", "group": "Glutes", "zones": ["glutes", "hamstrings"]},
+        {"name": "Cable Glute Kickback", "cat": "Legs", "group": "Glutes", "zones": ["glutes"]},
+        {"name": "Hip Abductor Machine", "cat": "Legs", "group": "Glutes", "zones": ["glutes"]},
+        {"name": "Hip Adductor Machine", "cat": "Legs", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Standing Calf Raises", "cat": "Legs", "group": "Calves", "zones": ["calves"]},
+        {"name": "Seated Calf Raises", "cat": "Legs", "group": "Calves", "zones": ["calves"]},
+        {"name": "Leg Press Calf Raise", "cat": "Legs", "group": "Calves", "zones": ["calves"]},
+        {"name": "Donkey Calf Raise", "cat": "Legs", "group": "Calves", "zones": ["calves"]},
+        {"name": "Tibialis Raise", "cat": "Legs", "group": "Calves", "zones": ["calves"]},
+        {"name": "Hanging Leg Raise", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Hanging Knee Raise", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Captain's Chair Leg Raise", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Cable Crunch", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Machine Crunch", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Decline Crunch", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Floor Crunches", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Reverse Crunch", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Lying Leg Raises", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Bicycle Crunches", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Russian Twists", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Cable Woodchoppers", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Pallof Press", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Ab Wheel Rollout", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Dead Bugs", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Dragon Flag", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Toes-to-Bar", "cat": "Core", "group": "Abs & Core", "zones": ["abs", "forearms"]},
+        {"name": "V-Ups", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Flutter Kicks", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Plank", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Weighted Plank", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Side Plank", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "Hollow Body Hold", "cat": "Core", "group": "Abs & Core", "zones": ["abs"]},
+        {"name": "L-Sit Hold", "cat": "Core", "group": "Abs & Core", "zones": ["abs", "quads"]},
+        {"name": "Superman Hold", "cat": "Core", "group": "Lower Back & Glutes", "zones": ["lowerback", "glutes"]},
+        {"name": "Push-Ups", "cat": "Bodyweight", "group": "Chest", "zones": ["chest", "triceps", "shoulders"]},
+        {"name": "Incline Push-Ups", "cat": "Bodyweight", "group": "Chest", "zones": ["chest", "triceps"]},
+        {"name": "Decline Push-Ups", "cat": "Bodyweight", "group": "Chest", "zones": ["chest", "shoulders", "triceps"]},
+        {"name": "Diamond Push-Ups", "cat": "Bodyweight", "group": "Triceps", "zones": ["triceps", "chest"]},
+        {"name": "Pike Push-Ups", "cat": "Bodyweight", "group": "Shoulders", "zones": ["shoulders", "triceps"]},
+        {"name": "Pull-Ups", "cat": "Bodyweight", "group": "Back", "zones": ["back", "biceps", "forearms"]},
+        {"name": "Chin-Ups", "cat": "Bodyweight", "group": "Back", "zones": ["back", "biceps", "forearms"]},
+        {"name": "Inverted Rows", "cat": "Bodyweight", "group": "Back", "zones": ["back", "reardelts", "biceps"]},
+        {"name": "Parallel Bar Dips", "cat": "Bodyweight", "group": "Chest", "zones": ["chest", "triceps", "shoulders"]},
+        {"name": "Bench Dips", "cat": "Bodyweight", "group": "Triceps", "zones": ["triceps"]},
+        {"name": "Bodyweight Squats", "cat": "Bodyweight", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Bodyweight Lunges", "cat": "Bodyweight", "group": "Quads & Legs", "zones": ["quads", "glutes"]},
+        {"name": "Glute Bridge", "cat": "Bodyweight", "group": "Glutes", "zones": ["glutes", "hamstrings"]},
+        {"name": "Wall Sit", "cat": "Bodyweight", "group": "Quads & Legs", "zones": ["quads"]},
+        {"name": "Burpees", "cat": "Bodyweight", "group": "Conditioning", "zones": ["quads", "chest", "shoulders", "abs", "calves"]},
+        {"name": "Jumping Jacks", "cat": "Bodyweight", "group": "Conditioning", "zones": ["calves", "shoulders", "quads"]},
+        {"name": "Mountain Climbers", "cat": "Bodyweight", "group": "Abs & Core", "zones": ["abs", "shoulders", "quads"]},
+        {"name": "Box Jumps", "cat": "Bodyweight", "group": "Quads & Legs", "zones": ["quads", "glutes", "calves"]},
+        {"name": "Stretching / Mobility Flow", "cat": "Bodyweight", "group": "Mobility", "zones": ["back", "shoulders", "hamstrings", "quads"]},
+        {"name": "Foam Rolling", "cat": "Bodyweight", "group": "Mobility", "zones": ["back", "quads", "hamstrings", "calves"]},
+        {"name": "Treadmill Incline Walk", "cat": "Cardio", "group": "Cardio", "zones": ["calves", "glutes", "hamstrings", "quads"]},
+        {"name": "Treadmill Run", "cat": "Cardio", "group": "Cardio", "zones": ["calves", "quads", "hamstrings"]},
+        {"name": "StairMaster", "cat": "Cardio", "group": "Cardio", "zones": ["glutes", "quads", "calves"]},
+        {"name": "Stationary Cycling", "cat": "Cardio", "group": "Cardio", "zones": ["quads", "calves", "hamstrings"]},
+        {"name": "Rowing Machine", "cat": "Cardio", "group": "Cardio", "zones": ["back", "quads", "biceps", "abs"]},
+        {"name": "Elliptical Trainer", "cat": "Cardio", "group": "Cardio", "zones": ["quads", "glutes", "calves", "shoulders"]},
+        {"name": "Jump Rope", "cat": "Cardio", "group": "Cardio", "zones": ["calves", "shoulders", "forearms"]},
+        {"name": "Battle Ropes", "cat": "Cardio", "group": "Conditioning", "zones": ["shoulders", "abs", "forearms", "back"]},
+        {"name": "Sled Push", "cat": "Cardio", "group": "Conditioning", "zones": ["quads", "glutes", "calves", "abs"]},
+        {"name": "Kettlebell Swings", "cat": "Cardio", "group": "Glutes & Hamstrings", "zones": ["glutes", "hamstrings", "lowerback", "shoulders"]}
       ];
 
       const PLAN = {
@@ -1279,23 +1422,33 @@
         }
       };
 
+      const EXERCISE_META_MAP = {};
+      EXERCISE_LIBRARY.forEach(function(item) {
+        EXERCISE_META_MAP[item.name.toLowerCase()] = { group: item.group, zones: item.zones };
+      });
+
       function classifyExercise(name) {
-        var n = String(name || '').toLowerCase();
-        if (n.includes('calf')) return { group: 'Calves', zones: ['calves'] };
-        if (n.includes('leg curl') || n.includes('romanian') || n.includes('rdl') || n.includes('hamstring')) return { group: 'Hamstrings', zones: ['hamstrings', 'glutes'] };
-        if (n.includes('glute') || n.includes('hip thrust')) return { group: 'Glutes', zones: ['glutes', 'hamstrings'] };
-        if (n.includes('back extension')) return { group: 'Lower Back & Glutes', zones: ['lowerback', 'glutes', 'hamstrings'] };
-        if (n.includes('squat') || n.includes('leg press') || n.includes('lunge') || n.includes('leg extension') || n.includes('step-up') || n.includes('wall sit') || n.includes('abductor')) return { group: 'Quads & Legs', zones: ['quads', 'glutes'] };
-        if (n.includes('crunch') || n.includes('plank') || n.includes('leg raise') || n.includes('dead bug') || n.includes('pallof') || n.includes('ab wheel') || n.includes('twist') || n.includes('mountain climber')) return { group: 'Abs & Core', zones: ['abs'] };
-        if (n.includes('tricep') || n.includes('pushdown') || n.includes('skull crusher') || n.includes('overhead ext') || n.includes('overhead cable') || n.includes('overhead db') || n.includes('bench dip') || n.includes('diamond push')) return { group: 'Triceps', zones: ['triceps'] };
-        if (n.includes('bicep') || n.includes('hammer curl') || n.includes('preacher') || n.includes('incline curl') || n.includes('concentration curl') || n.includes('ez-bar') || n.includes('barbell curl') || n.includes('wrist curl')) return { group: 'Biceps', zones: ['biceps', 'forearms'] };
+        var raw = String(name || '').trim().toLowerCase();
+        if (EXERCISE_META_MAP[raw]) return EXERCISE_META_MAP[raw];
+        var n = raw;
+        if (n.includes('calf') || n.includes('tibialis')) return { group: 'Calves', zones: ['calves'] };
+        if (n.includes('leg curl') || n.includes('romanian') || n.includes('rdl') || n.includes('hamstring') || n.includes('stiff-leg')) return { group: 'Hamstrings', zones: ['hamstrings', 'glutes'] };
+        if (n.includes('glute') || n.includes('hip thrust') || n.includes('pull-through') || n.includes('abductor')) return { group: 'Glutes', zones: ['glutes', 'hamstrings'] };
+        if (n.includes('back extension') || n.includes('good morning') || n.includes('superman')) return { group: 'Lower Back & Glutes', zones: ['lowerback', 'glutes', 'hamstrings'] };
+        if (n.includes('deadlift')) return { group: 'Back', zones: ['lowerback', 'back', 'glutes', 'hamstrings', 'traps'] };
+        if (n.includes('squat') || n.includes('leg press') || n.includes('lunge') || n.includes('leg extension') || n.includes('step-up') || n.includes('wall sit') || n.includes('adductor') || n.includes('box jump')) return { group: 'Quads & Legs', zones: ['quads', 'glutes'] };
+        if (n.includes('crunch') || n.includes('plank') || n.includes('leg raise') || n.includes('knee raise') || n.includes('dead bug') || n.includes('pallof') || n.includes('ab wheel') || n.includes('twist') || n.includes('woodchop') || n.includes('hollow') || n.includes('l-sit') || n.includes('dragon flag') || n.includes('toes-to-bar') || n.includes('v-up') || n.includes('flutter') || n.includes('mountain climber')) return { group: 'Abs & Core', zones: ['abs'] };
+        if (n.includes('close-grip bench') || n.includes('tricep') || n.includes('pushdown') || n.includes('skull crusher') || n.includes('overhead ext') || n.includes('overhead cable') || n.includes('overhead db') || n.includes('overhead dumbbell') || n.includes('kickback') || n.includes('jm press') || n.includes('bench dip') || n.includes('diamond push')) return { group: 'Triceps', zones: ['triceps'] };
+        if (n.includes('wrist curl') || n.includes('reverse barbell curl') || n.includes('dead hang')) return { group: 'Forearms', zones: ['forearms'] };
+        if (n.includes('bicep') || n.includes('hammer curl') || n.includes('preacher') || n.includes('incline curl') || n.includes('concentration curl') || n.includes('spider curl') || n.includes('bayesian') || n.includes('zottman') || n.includes('ez-bar') || n.includes('barbell curl')) return { group: 'Biceps', zones: ['biceps', 'forearms'] };
         if (n.includes('shrug') || n.includes('farmer')) return { group: 'Traps', zones: ['traps', 'forearms'] };
-        if (n.includes('face pull') || n.includes('rear delt') || n.includes('reverse pec') || n.includes('reverse fly')) return { group: 'Shoulders', zones: ['reardelts', 'traps'] };
-        if (n.includes('shoulder') || n.includes('arnold') || n.includes('lateral raise') || n.includes('cable raise') || n.includes('front raise') || n.includes('overhead barbell') || n.includes('upright row') || n.includes('pike push')) return { group: 'Shoulders', zones: ['shoulders'] };
+        if (n.includes('face pull') || n.includes('rear delt') || n.includes('reverse pec') || n.includes('reverse fly')) return { group: 'Rear Delts', zones: ['reardelts', 'traps'] };
+        if (n.includes('shoulder') || n.includes('arnold') || n.includes('lateral raise') || n.includes('cable raise') || n.includes('front raise') || n.includes('overhead barbell') || n.includes('overhead press') || n.includes('upright row') || n.includes('pike push')) return { group: 'Shoulders', zones: ['shoulders'] };
         if (n.includes('dip')) return { group: 'Chest', zones: ['chest', 'triceps', 'shoulders'] };
-        if (n.includes('bench') || n.includes('chest') || n.includes('db press') || n.includes('fly') || n.includes('pec deck') || n.includes('push-up') || n.includes('pullover')) return { group: 'Chest', zones: ['chest', 'triceps', 'shoulders'] };
-        if (n.includes('pull-up') || n.includes('chin-up') || n.includes('pulldown') || n.includes('row')) return { group: 'Back', zones: ['back', 'biceps', 'reardelts'] };
-        if (n.includes('burpee') || n.includes('jumping jack') || n.includes('stretch') || n.includes('mobility') || n.includes('foam')) return { group: 'Mobility / Full Body', zones: ['quads', 'calves', 'shoulders', 'abs', 'back'] };
+        if (n.includes('bench') || n.includes('chest') || n.includes('db press') || n.includes('fly') || n.includes('pec deck') || n.includes('push-up') || n.includes('pullover') || n.includes('svend')) return { group: 'Chest', zones: ['chest', 'triceps', 'shoulders'] };
+        if (n.includes('pull-up') || n.includes('chin-up') || n.includes('pulldown') || n.includes('row') || n.includes('rack pull')) return { group: 'Back', zones: ['back', 'biceps', 'reardelts'] };
+        if (n.includes('treadmill') || n.includes('stairmaster') || n.includes('cycling') || n.includes('elliptical') || n.includes('jump rope')) return { group: 'Cardio', zones: ['quads', 'calves', 'hamstrings'] };
+        if (n.includes('burpee') || n.includes('jumping jack') || n.includes('battle rope') || n.includes('sled') || n.includes('stretch') || n.includes('mobility') || n.includes('foam')) return { group: 'Mobility / Full Body', zones: ['quads', 'calves', 'shoulders', 'abs', 'back'] };
         return { group: 'General', zones: ['abs'] };
       }
 
@@ -1641,182 +1794,209 @@
       }
 
       function renderHumanMuscleSvg(activeZones) {
-        function fill(zone) {
+        function f(zone) {
           return activeZones[zone] ? 'url(#wtActiveGrad)' : 'url(#wtIdleGrad)';
         }
-        function stroke(zone) {
-          return activeZones[zone] ? '#86efac' : '#334155';
+        function s(zone) {
+          return activeZones[zone] ? '#86efac' : '#0b1020';
         }
         function sw(zone) {
-          return activeZones[zone] ? '1.3' : '0.9';
+          return activeZones[zone] ? '1.15' : '1.2';
         }
-        function glow(zone) {
+        function g(zone) {
           return activeZones[zone] ? ' filter="url(#wtGlow)"' : '';
         }
-        var rdActive = !!(activeZones['reardelts'] || activeZones['shoulders']);
-        var lbActive = !!(activeZones['lowerback'] || activeZones['back']);
+        var rd = !!(activeZones['reardelts'] || activeZones['shoulders']);
+        var lb = !!(activeZones['lowerback'] || activeZones['back']);
+        function fB(active) { return active ? 'url(#wtActiveGrad)' : 'url(#wtIdleGrad)'; }
+        function sB(active) { return active ? '#86efac' : '#0b1020'; }
+        function swB(active) { return active ? '1.15' : '1.2'; }
+        function gB(active) { return active ? ' filter="url(#wtGlow)"' : ''; }
 
         return (
-          '<svg viewBox="0 0 380 285" style="width:100%;max-width:360px;height:auto;display:block;margin:0 auto;">' +
+          '<svg viewBox="0 0 400 330" style="width:100%;max-width:380px;height:auto;display:block;margin:0 auto;">' +
             '<defs>' +
               '<linearGradient id="wtActiveGrad" x1="0" y1="0" x2="0" y2="1">' +
                 '<stop offset="0%" stop-color="#4ade80"/>' +
-                '<stop offset="100%" stop-color="#16a34a"/>' +
+                '<stop offset="60%" stop-color="#22c55e"/>' +
+                '<stop offset="100%" stop-color="#15803d"/>' +
               '</linearGradient>' +
               '<linearGradient id="wtIdleGrad" x1="0" y1="0" x2="0" y2="1">' +
-                '<stop offset="0%" stop-color="#273659"/>' +
-                '<stop offset="100%" stop-color="#18233d"/>' +
+                '<stop offset="0%" stop-color="#334466"/>' +
+                '<stop offset="100%" stop-color="#1f2b47"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="wtBaseGrad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#283552"/>' +
+                '<stop offset="100%" stop-color="#182238"/>' +
               '</linearGradient>' +
               '<filter id="wtGlow" x="-25%" y="-25%" width="150%" height="150%">' +
-                '<feGaussianBlur stdDeviation="2.2" result="blur"/>' +
+                '<feGaussianBlur stdDeviation="2.4" result="blur"/>' +
                 '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>' +
               '</filter>' +
             '</defs>' +
 
-            /* ================= FRONT VIEW (Center x = 95) ================= */
-            '<text x="95" y="15" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="800" letter-spacing="1.2">FRONT</text>' +
+            /* ================= FRONT VIEW (Center x = 100) ================= */
+            '<text x="100" y="16" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="800" letter-spacing="1.4">FRONT</text>' +
 
-            /* Head & Neck (Front) */
-            '<path d="M84 35 C84 25 106 25 106 35 C106 44 102 51 95 52 C88 51 84 44 84 35 Z" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>' +
-            '<path d="M89 51 L88 61 L102 61 L101 51 Z" fill="#1e293b" stroke="#334155" stroke-width="0.9"/>' +
+            /* Head & Jaw & Neck (Front) */
+            '<path d="M89 35 C89 24 111 24 111 35 C111 41 109 47 106 51 C103 54 97 54 94 51 C91 47 89 41 89 35 Z" fill="url(#wtBaseGrad)" stroke="#475569" stroke-width="1.1"/>' +
+            '<path d="M90 32 C93 26 107 26 110 32 C108 29 92 29 90 32 Z" fill="#475569" opacity="0.5"/>' +
+            '<path d="M94 52 L91 64 L100 68 L109 64 L106 52 Z" fill="url(#wtBaseGrad)" stroke="#0b1020" stroke-width="1"/>' +
+            '<path d="M95 54 L99 66 M105 54 L101 66" stroke="#0b1020" stroke-width="1" opacity="0.7"/>' +
 
             /* Traps (Front) */
-            '<g' + glow('traps') + '>' +
-              '<path d="M88 58 L71 66 L76 70 L89 65 Z" fill="' + fill('traps') + '" stroke="' + stroke('traps') + '" stroke-width="' + sw('traps') + '"/>' +
-              '<path d="M102 58 L119 66 L114 70 L101 65 Z" fill="' + fill('traps') + '" stroke="' + stroke('traps') + '" stroke-width="' + sw('traps') + '"/>' +
+            '<g' + g('traps') + '>' +
+              '<path d="M92 60 L75 68 L83 71 L94 65 Z" fill="' + f('traps') + '" stroke="' + s('traps') + '" stroke-width="' + sw('traps') + '"/>' +
+              '<path d="M108 60 L125 68 L117 71 L106 65 Z" fill="' + f('traps') + '" stroke="' + s('traps') + '" stroke-width="' + sw('traps') + '"/>' +
             '</g>' +
 
-            /* Shoulders / Deltoids (Front) */
-            '<g' + glow('shoulders') + '>' +
-              '<path d="M71 66 C60 67 55 76 57 86 C60 88 67 84 71 76 Z" fill="' + fill('shoulders') + '" stroke="' + stroke('shoulders') + '" stroke-width="' + sw('shoulders') + '"/>' +
-              '<path d="M119 66 C130 67 135 76 133 86 C130 88 123 84 119 76 Z" fill="' + fill('shoulders') + '" stroke="' + stroke('shoulders') + '" stroke-width="' + sw('shoulders') + '"/>' +
+            /* Shoulders / Deltoids (Front - Anterior & Lateral caps) */
+            '<g' + g('shoulders') + '>' +
+              '<path d="M75 68 C63 70 57 79 59 91 C63 93 69 89 73 80 C75 76 76 72 75 68 Z" fill="' + f('shoulders') + '" stroke="' + s('shoulders') + '" stroke-width="' + sw('shoulders') + '"/>' +
+              '<path d="M125 68 C137 70 143 79 141 91 C137 93 131 89 127 80 C125 76 124 72 125 68 Z" fill="' + f('shoulders') + '" stroke="' + s('shoulders') + '" stroke-width="' + sw('shoulders') + '"/>' +
             '</g>' +
 
-            /* Chest / Pectorals (Left & Right separated) */
-            '<g' + glow('chest') + '>' +
-              '<path d="M72 69 C79 66 89 67 94 71 L94 92 C85 95 75 93 70 86 C69 80 70 74 72 69 Z" fill="' + fill('chest') + '" stroke="' + stroke('chest') + '" stroke-width="' + sw('chest') + '"/>' +
-              '<path d="M118 69 C111 66 101 67 96 71 L96 92 C105 95 115 93 120 86 C121 80 120 74 118 69 Z" fill="' + fill('chest') + '" stroke="' + stroke('chest') + '" stroke-width="' + sw('chest') + '"/>' +
+            /* Chest / Pectorals (Sculpted Left & Right) */
+            '<g' + g('chest') + '>' +
+              '<path d="M76 71 C83 68 94 69 99 74 L99 97 C89 101 77 98 73 91 C71 84 73 76 76 71 Z" fill="' + f('chest') + '" stroke="' + s('chest') + '" stroke-width="' + sw('chest') + '"/>' +
+              '<path d="M124 71 C117 68 106 69 101 74 L101 97 C111 101 123 98 127 91 C129 84 127 76 124 71 Z" fill="' + f('chest') + '" stroke="' + s('chest') + '" stroke-width="' + sw('chest') + '"/>' +
             '</g>' +
 
-            /* Biceps (Front) */
-            '<g' + glow('biceps') + '>' +
-              '<path d="M57 87 C53 96 53 108 57 116 L66 114 C69 105 69 94 67 86 Z" fill="' + fill('biceps') + '" stroke="' + stroke('biceps') + '" stroke-width="' + sw('biceps') + '"/>' +
-              '<path d="M133 87 C137 96 137 108 133 116 L124 114 C121 105 121 94 123 86 Z" fill="' + fill('biceps') + '" stroke="' + stroke('biceps') + '" stroke-width="' + sw('biceps') + '"/>' +
+            /* Biceps (Front - Inner & Outer sweep) */
+            '<g' + g('biceps') + '>' +
+              '<path d="M59 92 C54 102 53 115 56 125 L64 124 C68 114 70 102 70 90 Z" fill="' + f('biceps') + '" stroke="' + s('biceps') + '" stroke-width="' + sw('biceps') + '"/>' +
+              '<path d="M141 92 C146 102 147 115 144 125 L136 124 C132 114 130 102 130 90 Z" fill="' + f('biceps') + '" stroke="' + s('biceps') + '" stroke-width="' + sw('biceps') + '"/>' +
             '</g>' +
 
-            /* Forearms & Hands (Front) */
-            '<g' + glow('forearms') + '>' +
-              '<path d="M56 117 C51 127 49 138 50 147 L56 147 C60 137 64 127 65 116 Z" fill="' + fill('forearms') + '" stroke="' + stroke('forearms') + '" stroke-width="' + sw('forearms') + '"/>' +
-              '<path d="M134 117 C139 127 141 138 140 147 L134 147 C130 137 126 127 125 116 Z" fill="' + fill('forearms') + '" stroke="' + stroke('forearms') + '" stroke-width="' + sw('forearms') + '"/>' +
+            /* Forearms & Hands with Fingers (Front) */
+            '<g' + g('forearms') + '>' +
+              '<path d="M55 126 C48 137 44 150 42 162 L49 163 C55 151 60 139 64 125 Z" fill="' + f('forearms') + '" stroke="' + s('forearms') + '" stroke-width="' + sw('forearms') + '"/>' +
+              '<path d="M145 126 C152 137 156 150 158 162 L151 163 C145 151 140 139 136 125 Z" fill="' + f('forearms') + '" stroke="' + s('forearms') + '" stroke-width="' + sw('forearms') + '"/>' +
             '</g>' +
-            '<ellipse cx="52" cy="153" rx="4" ry="6" fill="#1e293b" stroke="#334155" stroke-width="0.9"/>' +
-            '<ellipse cx="138" cy="153" rx="4" ry="6" fill="#1e293b" stroke="#334155" stroke-width="0.9"/>' +
+            /* Hands (Front) */
+            '<path d="M41 163 L48 164 L49 172 L45 178 L42 177 L44 171 L40 177 L37 175 L41 169 L35 173 L34 170 L39 166 Z" fill="url(#wtBaseGrad)" stroke="#334155" stroke-width="0.7"/>' +
+            '<path d="M159 163 L152 164 L151 172 L155 178 L158 177 L156 171 L160 177 L163 175 L159 169 L165 173 L166 170 L161 166 Z" fill="url(#wtBaseGrad)" stroke="#334155" stroke-width="0.7"/>' +
 
-            /* Abs (6-pack + Obliques) */
-            '<g' + glow('abs') + '>' +
+            /* Abs (Serratus + Obliques + 8-pack Rectus Abdominis) */
+            '<g' + g('abs') + '>' +
               /* Obliques */
-              '<path d="M72 94 L82 96 L82 132 L75 135 C71 122 71 108 72 94 Z" fill="' + fill('abs') + '" stroke="' + stroke('abs') + '" stroke-width="' + sw('abs') + '" fill-opacity="0.82"/>' +
-              '<path d="M118 94 L108 96 L108 132 L115 135 C119 122 119 108 118 94 Z" fill="' + fill('abs') + '" stroke="' + stroke('abs') + '" stroke-width="' + sw('abs') + '" fill-opacity="0.82"/>' +
-              /* 6-pack blocks */
-              '<rect x="83" y="96" width="11" height="11" rx="3" fill="' + fill('abs') + '" stroke="' + stroke('abs') + '" stroke-width="' + sw('abs') + '"/>' +
-              '<rect x="96" y="96" width="11" height="11" rx="3" fill="' + fill('abs') + '" stroke="' + stroke('abs') + '" stroke-width="' + sw('abs') + '"/>' +
-              '<rect x="83" y="109" width="11" height="11" rx="3" fill="' + fill('abs') + '" stroke="' + stroke('abs') + '" stroke-width="' + sw('abs') + '"/>' +
-              '<rect x="96" y="109" width="11" height="11" rx="3" fill="' + fill('abs') + '" stroke="' + stroke('abs') + '" stroke-width="' + sw('abs') + '"/>' +
-              '<rect x="84" y="122" width="10" height="12" rx="3" fill="' + fill('abs') + '" stroke="' + stroke('abs') + '" stroke-width="' + sw('abs') + '"/>' +
-              '<rect x="96" y="122" width="10" height="12" rx="3" fill="' + fill('abs') + '" stroke="' + stroke('abs') + '" stroke-width="' + sw('abs') + '"/>' +
+              '<path d="M75 99 L86 101 L86 144 L78 148 C74 134 73 115 75 99 Z" fill="' + f('abs') + '" stroke="' + s('abs') + '" stroke-width="' + sw('abs') + '" fill-opacity="0.85"/>' +
+              '<path d="M125 99 L114 101 L114 144 L122 148 C126 134 127 115 125 99 Z" fill="' + f('abs') + '" stroke="' + s('abs') + '" stroke-width="' + sw('abs') + '" fill-opacity="0.85"/>' +
+              /* Rectus Abdominis */
+              '<path d="M88 100 L99 101 L99 113 L88 113 Z" fill="' + f('abs') + '" stroke="' + s('abs') + '" stroke-width="' + sw('abs') + '"/>' +
+              '<path d="M112 100 L101 101 L101 113 L112 113 Z" fill="' + f('abs') + '" stroke="' + s('abs') + '" stroke-width="' + sw('abs') + '"/>' +
+              '<path d="M88 115 L99 115 L99 127 L88 127 Z" fill="' + f('abs') + '" stroke="' + s('abs') + '" stroke-width="' + sw('abs') + '"/>' +
+              '<path d="M112 115 L101 115 L101 127 L112 127 Z" fill="' + f('abs') + '" stroke="' + s('abs') + '" stroke-width="' + sw('abs') + '"/>' +
+              '<path d="M88 129 L99 129 L99 142 L90 142 Z" fill="' + f('abs') + '" stroke="' + s('abs') + '" stroke-width="' + sw('abs') + '"/>' +
+              '<path d="M112 129 L101 129 L101 142 L110 142 Z" fill="' + f('abs') + '" stroke="' + s('abs') + '" stroke-width="' + sw('abs') + '"/>' +
+              '<path d="M90 144 L99 144 L99 160 L93 158 Z" fill="' + f('abs') + '" stroke="' + s('abs') + '" stroke-width="' + sw('abs') + '"/>' +
+              '<path d="M110 144 L101 144 L101 160 L107 158 Z" fill="' + f('abs') + '" stroke="' + s('abs') + '" stroke-width="' + sw('abs') + '"/>' +
             '</g>' +
 
-            /* Pelvis / Waistline */
-            '<path d="M75 136 L115 136 L112 147 L95 152 L78 147 Z" fill="#162038" stroke="#334155" stroke-width="0.9"/>' +
+            /* Pelvis / Hip Line (Front) */
+            '<path d="M77 149 L93 160 L100 164 L107 160 L123 149 L121 157 L100 169 L79 157 Z" fill="url(#wtBaseGrad)" stroke="#0b1020" stroke-width="1"/>' +
 
-            /* Quadriceps (Outer Sweep + Inner Teardrop) */
-            '<g' + glow('quads') + '>' +
+            /* Quadriceps (3 distinct heads: Outer Sweep, Rectus Femoris, Inner Teardrop) */
+            '<g' + g('quads') + '>' +
               /* Left Quad */
-              '<path d="M74 146 C67 164 67 186 73 204 L83 204 C85 186 85 166 84 150 Z" fill="' + fill('quads') + '" stroke="' + stroke('quads') + '" stroke-width="' + sw('quads') + '"/>' +
-              '<path d="M84 150 L93 153 C93 172 91 190 88 204 L83 204 C85 186 85 166 84 150 Z" fill="' + fill('quads') + '" stroke="' + stroke('quads') + '" stroke-width="' + sw('quads') + '"/>' +
+              '<path d="M76 157 C68 176 68 202 74 226 L81 225 C79 202 80 179 83 161 Z" fill="' + f('quads') + '" stroke="' + s('quads') + '" stroke-width="' + sw('quads') + '"/>' +
+              '<path d="M83 161 L91 165 C91 188 89 208 86 226 L81 225 C79 202 80 179 83 161 Z" fill="' + f('quads') + '" stroke="' + s('quads') + '" stroke-width="' + sw('quads') + '"/>' +
+              '<path d="M91 165 L98 169 C97 190 95 210 91 225 L86 226 C89 208 91 188 91 165 Z" fill="' + f('quads') + '" stroke="' + s('quads') + '" stroke-width="' + sw('quads') + '"/>' +
               /* Right Quad */
-              '<path d="M116 146 C123 164 123 186 117 204 L107 204 C105 186 105 166 106 150 Z" fill="' + fill('quads') + '" stroke="' + stroke('quads') + '" stroke-width="' + sw('quads') + '"/>' +
-              '<path d="M106 150 L97 153 C97 172 99 190 102 204 L107 204 C105 186 105 166 106 150 Z" fill="' + fill('quads') + '" stroke="' + stroke('quads') + '" stroke-width="' + sw('quads') + '"/>' +
+              '<path d="M124 157 C132 176 132 202 126 226 L119 225 C121 202 120 179 117 161 Z" fill="' + f('quads') + '" stroke="' + s('quads') + '" stroke-width="' + sw('quads') + '"/>' +
+              '<path d="M117 161 L109 165 C109 188 111 208 114 226 L119 225 C121 202 120 179 117 161 Z" fill="' + f('quads') + '" stroke="' + s('quads') + '" stroke-width="' + sw('quads') + '"/>' +
+              '<path d="M109 165 L102 169 C103 190 105 210 109 225 L114 226 C111 208 109 188 109 165 Z" fill="' + f('quads') + '" stroke="' + s('quads') + '" stroke-width="' + sw('quads') + '"/>' +
             '</g>' +
 
-            /* Knees (Front) */
-            '<ellipse cx="80" cy="210" rx="6.5" ry="5" fill="#1e293b" stroke="#334155" stroke-width="0.9"/>' +
-            '<ellipse cx="110" cy="210" rx="6.5" ry="5" fill="#1e293b" stroke="#334155" stroke-width="0.9"/>' +
+            /* Kneecaps (Front) */
+            '<ellipse cx="83" cy="232" rx="6.5" ry="6" fill="url(#wtBaseGrad)" stroke="#0b1020" stroke-width="1"/>' +
+            '<ellipse cx="117" cy="232" rx="6.5" ry="6" fill="url(#wtBaseGrad)" stroke="#0b1020" stroke-width="1"/>' +
 
-            /* Lower Legs / Calves (Front) */
-            '<g' + glow('calves') + '>' +
-              '<path d="M74 216 C70 229 72 246 76 260 L84 260 C87 245 88 229 85 216 Z" fill="' + fill('calves') + '" stroke="' + stroke('calves') + '" stroke-width="' + sw('calves') + '"/>' +
-              '<path d="M116 216 C120 229 118 246 114 260 L106 260 C103 245 102 229 105 216 Z" fill="' + fill('calves') + '" stroke="' + stroke('calves') + '" stroke-width="' + sw('calves') + '"/>' +
+            /* Lower Legs / Calves & Tibialis (Front) */
+            '<g' + g('calves') + '>' +
+              '<path d="M75 239 C70 256 72 278 78 298 L84 298 C84 277 83 256 82 239 Z" fill="' + f('calves') + '" stroke="' + s('calves') + '" stroke-width="' + sw('calves') + '"/>' +
+              '<path d="M84 239 C89 255 91 276 87 298 L84 298 C84 277 83 256 82 239 Z" fill="' + f('calves') + '" stroke="' + s('calves') + '" stroke-width="' + sw('calves') + '"/>' +
+              '<path d="M125 239 C130 256 128 278 122 298 L116 298 C116 277 117 256 118 239 Z" fill="' + f('calves') + '" stroke="' + s('calves') + '" stroke-width="' + sw('calves') + '"/>' +
+              '<path d="M116 239 C111 255 109 276 113 298 L116 298 C116 277 117 256 118 239 Z" fill="' + f('calves') + '" stroke="' + s('calves') + '" stroke-width="' + sw('calves') + '"/>' +
             '</g>' +
             /* Feet (Front) */
-            '<path d="M75 262 L85 262 L84 270 L71 270 Z" fill="#1e293b" stroke="#334155" stroke-width="0.9"/>' +
-            '<path d="M105 262 L115 262 L119 270 L106 270 Z" fill="#1e293b" stroke="#334155" stroke-width="0.9"/>' +
+            '<path d="M77 300 L88 300 L87 311 L72 311 C72 306 74 302 77 300 Z" fill="url(#wtBaseGrad)" stroke="#334155" stroke-width="0.9"/>' +
+            '<path d="M112 300 L123 300 C126 302 128 306 128 311 L113 311 Z" fill="url(#wtBaseGrad)" stroke="#334155" stroke-width="0.9"/>' +
 
 
-            /* ================= BACK VIEW (Center x = 285) ================= */
-            '<text x="285" y="15" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="800" letter-spacing="1.2">BACK</text>' +
+            /* ================= BACK VIEW (Center x = 300) ================= */
+            '<text x="300" y="16" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="800" letter-spacing="1.4">BACK</text>' +
 
             /* Head & Neck (Back) */
-            '<path d="M274 35 C274 25 296 25 296 35 C296 44 292 50 285 51 C278 50 274 44 274 35 Z" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>' +
-            '<path d="M279 50 L278 60 L292 60 L291 50 Z" fill="#1e293b" stroke="#334155" stroke-width="0.9"/>' +
+            '<path d="M289 35 C289 24 311 24 311 35 C311 44 307 51 300 52 C293 51 289 44 289 35 Z" fill="url(#wtBaseGrad)" stroke="#475569" stroke-width="1.1"/>' +
+            '<path d="M294 51 L291 63 L309 63 L306 51 Z" fill="url(#wtBaseGrad)" stroke="#0b1020" stroke-width="1"/>' +
 
-            /* Traps (Diamond Back) */
-            '<g' + glow('traps') + '>' +
-              '<path d="M285 57 L264 67 L276 86 L285 95 L294 86 L306 67 Z" fill="' + fill('traps') + '" stroke="' + stroke('traps') + '" stroke-width="' + sw('traps') + '"/>' +
+            /* Traps (Diamond Upper & Mid Back) */
+            '<g' + g('traps') + '>' +
+              '<path d="M300 58 L275 69 L288 92 L300 108 L312 92 L325 69 Z" fill="' + f('traps') + '" stroke="' + s('traps') + '" stroke-width="' + sw('traps') + '"/>' +
+              '<path d="M300 59 L300 107" stroke="#0b1020" stroke-width="1" opacity="0.6"/>' +
             '</g>' +
 
-            /* Rear Deltoids */
-            '<g' + (rdActive ? ' filter="url(#wtGlow)"' : '') + '>' +
-              '<path d="M264 67 C252 68 246 77 248 87 C253 88 260 84 264 77 Z" fill="' + (rdActive ? 'url(#wtActiveGrad)' : 'url(#wtIdleGrad)') + '" stroke="' + (rdActive ? '#86efac' : '#334155') + '" stroke-width="' + (rdActive ? '1.3' : '0.9') + '"/>' +
-              '<path d="M306 67 C318 68 324 77 322 87 C317 88 310 84 306 77 Z" fill="' + (rdActive ? 'url(#wtActiveGrad)' : 'url(#wtIdleGrad)') + '" stroke="' + (rdActive ? '#86efac' : '#334155') + '" stroke-width="' + (rdActive ? '1.3' : '0.9') + '"/>' +
+            /* Rear Deltoids & Infraspinatus */
+            '<g' + gB(rd) + '>' +
+              '<path d="M275 69 C262 71 256 80 258 92 C264 93 271 89 276 81 Z" fill="' + fB(rd) + '" stroke="' + sB(rd) + '" stroke-width="' + swB(rd) + '"/>' +
+              '<path d="M325 69 C338 71 344 80 342 92 C336 93 329 89 324 81 Z" fill="' + fB(rd) + '" stroke="' + sB(rd) + '" stroke-width="' + swB(rd) + '"/>' +
             '</g>' +
 
-            /* Lats & Upper Back (V-Taper Wings) */
-            '<g' + glow('back') + '>' +
-              '<path d="M263 77 L276 86 L284 96 L284 114 L268 118 C262 104 260 90 263 77 Z" fill="' + fill('back') + '" stroke="' + stroke('back') + '" stroke-width="' + sw('back') + '"/>' +
-              '<path d="M307 77 L294 86 L286 96 L286 114 L302 118 C308 104 310 90 307 77 Z" fill="' + fill('back') + '" stroke="' + stroke('back') + '" stroke-width="' + sw('back') + '"/>' +
+            /* Lats (V-Taper Wings) */
+            '<g' + g('back') + '>' +
+              '<path d="M274 82 L288 93 L298 109 L297 132 L280 136 C272 119 270 100 274 82 Z" fill="' + f('back') + '" stroke="' + s('back') + '" stroke-width="' + sw('back') + '"/>' +
+              '<path d="M326 82 L312 93 L302 109 L303 132 L320 136 C328 119 330 100 326 82 Z" fill="' + f('back') + '" stroke="' + s('back') + '" stroke-width="' + sw('back') + '"/>' +
             '</g>' +
 
-            /* Lower Back / Erector Spinae */
-            '<g' + (lbActive ? ' filter="url(#wtGlow)"' : '') + '>' +
-              '<path d="M270 118 L284 115 L284 137 L271 137 Z" fill="' + (lbActive ? 'url(#wtActiveGrad)' : 'url(#wtIdleGrad)') + '" stroke="' + (lbActive ? '#86efac' : '#334155') + '" stroke-width="' + (lbActive ? '1.3' : '0.9') + '"/>' +
-              '<path d="M300 118 L286 115 L286 137 L299 137 Z" fill="' + (lbActive ? 'url(#wtActiveGrad)' : 'url(#wtIdleGrad)') + '" stroke="' + (lbActive ? '#86efac' : '#334155') + '" stroke-width="' + (lbActive ? '1.3' : '0.9') + '"/>' +
+            /* Lower Back / Erector Spinae (Christmas Tree) */
+            '<g' + gB(lb) + '>' +
+              '<path d="M282 135 L299 124 L299 156 L282 155 Z" fill="' + fB(lb) + '" stroke="' + sB(lb) + '" stroke-width="' + swB(lb) + '"/>' +
+              '<path d="M318 135 L301 124 L301 156 L318 155 Z" fill="' + fB(lb) + '" stroke="' + sB(lb) + '" stroke-width="' + swB(lb) + '"/>' +
             '</g>' +
 
-            /* Triceps (Horseshoe Back) */
-            '<g' + glow('triceps') + '>' +
-              '<path d="M248 88 C243 97 244 109 248 117 L257 115 C260 106 260 95 258 86 Z" fill="' + fill('triceps') + '" stroke="' + stroke('triceps') + '" stroke-width="' + sw('triceps') + '"/>' +
-              '<path d="M322 88 C327 97 326 109 322 117 L313 115 C310 106 310 95 312 86 Z" fill="' + fill('triceps') + '" stroke="' + stroke('triceps') + '" stroke-width="' + sw('triceps') + '"/>' +
+            /* Triceps (Long & Lateral Horseshoe Heads) */
+            '<g' + g('triceps') + '>' +
+              '<path d="M258 93 C252 103 252 116 256 126 L262 125 C262 114 263 103 265 92 Z" fill="' + f('triceps') + '" stroke="' + s('triceps') + '" stroke-width="' + sw('triceps') + '"/>' +
+              '<path d="M265 92 L271 91 C271 104 269 115 266 124 L262 125 C262 114 263 103 265 92 Z" fill="' + f('triceps') + '" stroke="' + s('triceps') + '" stroke-width="' + sw('triceps') + '"/>' +
+              '<path d="M342 93 C348 103 348 116 344 126 L338 125 C338 114 337 103 335 92 Z" fill="' + f('triceps') + '" stroke="' + s('triceps') + '" stroke-width="' + sw('triceps') + '"/>' +
+              '<path d="M335 92 L329 91 C329 104 331 115 334 124 L338 125 C338 114 337 103 335 92 Z" fill="' + f('triceps') + '" stroke="' + s('triceps') + '" stroke-width="' + sw('triceps') + '"/>' +
             '</g>' +
 
             /* Forearms & Hands (Back) */
-            '<g' + glow('forearms') + '>' +
-              '<path d="M247 118 C242 128 240 139 241 147 L247 147 C251 137 255 127 256 116 Z" fill="' + fill('forearms') + '" stroke="' + stroke('forearms') + '" stroke-width="' + sw('forearms') + '"/>' +
-              '<path d="M323 118 C328 128 330 139 329 147 L323 147 C319 137 315 127 314 116 Z" fill="' + fill('forearms') + '" stroke="' + stroke('forearms') + '" stroke-width="' + sw('forearms') + '"/>' +
+            '<g' + g('forearms') + '>' +
+              '<path d="M255 127 C248 138 244 150 242 162 L249 163 C255 151 260 139 264 126 Z" fill="' + f('forearms') + '" stroke="' + s('forearms') + '" stroke-width="' + sw('forearms') + '"/>' +
+              '<path d="M345 127 C352 138 356 150 358 162 L351 163 C345 151 340 139 336 126 Z" fill="' + f('forearms') + '" stroke="' + s('forearms') + '" stroke-width="' + sw('forearms') + '"/>' +
             '</g>' +
-            '<ellipse cx="243" cy="153" rx="4" ry="6" fill="#1e293b" stroke="#334155" stroke-width="0.9"/>' +
-            '<ellipse cx="327" cy="153" rx="4" ry="6" fill="#1e293b" stroke="#334155" stroke-width="0.9"/>' +
+            '<path d="M241 163 L248 164 L249 172 L245 178 L242 177 L244 171 L240 177 L237 175 L241 169 L235 173 L234 170 L239 166 Z" fill="url(#wtBaseGrad)" stroke="#334155" stroke-width="0.7"/>' +
+            '<path d="M359 163 L352 164 L351 172 L355 178 L358 177 L356 171 L360 177 L363 175 L359 169 L365 173 L366 170 L361 166 Z" fill="url(#wtBaseGrad)" stroke="#334155" stroke-width="0.7"/>' +
 
-            /* Glutes (Left & Right) */
-            '<g' + glow('glutes') + '>' +
-              '<path d="M269 138 L284 138 L284 162 C274 164 264 159 264 149 C264 143 266 140 269 138 Z" fill="' + fill('glutes') + '" stroke="' + stroke('glutes') + '" stroke-width="' + sw('glutes') + '"/>' +
-              '<path d="M301 138 L286 138 L286 162 C296 164 306 159 306 149 C306 143 304 140 301 138 Z" fill="' + fill('glutes') + '" stroke="' + stroke('glutes') + '" stroke-width="' + sw('glutes') + '"/>' +
-            '</g>' +
-
-            /* Hamstrings (Left & Right) */
-            '<g' + glow('hamstrings') + '>' +
-              '<path d="M265 161 C262 177 263 193 267 207 L281 207 C283 191 284 176 283 163 Z" fill="' + fill('hamstrings') + '" stroke="' + stroke('hamstrings') + '" stroke-width="' + sw('hamstrings') + '"/>' +
-              '<path d="M305 161 C308 177 307 193 303 207 L289 207 C287 191 286 176 287 163 Z" fill="' + fill('hamstrings') + '" stroke="' + stroke('hamstrings') + '" stroke-width="' + sw('hamstrings') + '"/>' +
+            /* Glutes (Sculpted Left & Right) */
+            '<g' + g('glutes') + '>' +
+              '<path d="M281 155 L299 157 L299 183 C286 186 274 179 274 168 C274 161 277 157 281 155 Z" fill="' + f('glutes') + '" stroke="' + s('glutes') + '" stroke-width="' + sw('glutes') + '"/>' +
+              '<path d="M319 155 L301 157 L301 183 C314 186 326 179 326 168 C326 161 323 157 319 155 Z" fill="' + f('glutes') + '" stroke="' + s('glutes') + '" stroke-width="' + sw('glutes') + '"/>' +
             '</g>' +
 
-            /* Calves / Gastrocnemius (Sculpted Back Heads) */
-            '<g' + glow('calves') + '>' +
-              '<path d="M266 213 C261 224 261 236 266 245 L268 260 L276 260 L279 245 C283 236 283 224 279 213 Z" fill="' + fill('calves') + '" stroke="' + stroke('calves') + '" stroke-width="' + sw('calves') + '"/>' +
-              '<path d="M304 213 C309 224 309 236 304 245 L302 260 L294 260 L291 245 C287 236 287 224 291 213 Z" fill="' + fill('calves') + '" stroke="' + stroke('calves') + '" stroke-width="' + sw('calves') + '"/>' +
+            /* Hamstrings (Outer Biceps Femoris + Inner Semitendinosus) */
+            '<g' + g('hamstrings') + '>' +
+              '<path d="M275 181 C271 198 272 216 277 232 L285 232 C285 215 286 198 287 183 Z" fill="' + f('hamstrings') + '" stroke="' + s('hamstrings') + '" stroke-width="' + sw('hamstrings') + '"/>' +
+              '<path d="M287 183 L298 184 C298 202 296 218 292 232 L285 232 C285 215 286 198 287 183 Z" fill="' + f('hamstrings') + '" stroke="' + s('hamstrings') + '" stroke-width="' + sw('hamstrings') + '"/>' +
+              '<path d="M325 181 C329 198 328 216 323 232 L315 232 C315 215 314 198 313 183 Z" fill="' + f('hamstrings') + '" stroke="' + s('hamstrings') + '" stroke-width="' + sw('hamstrings') + '"/>' +
+              '<path d="M313 183 L302 184 C302 202 304 218 308 232 L315 232 C315 215 314 198 313 183 Z" fill="' + f('hamstrings') + '" stroke="' + s('hamstrings') + '" stroke-width="' + sw('hamstrings') + '"/>' +
             '</g>' +
-            /* Feet (Back) */
-            '<path d="M267 262 L277 262 L277 270 L264 270 Z" fill="#1e293b" stroke="#334155" stroke-width="0.9"/>' +
-            '<path d="M293 262 L303 262 L306 270 L293 270 Z" fill="#1e293b" stroke="#334155" stroke-width="0.9"/>' +
+
+            /* Calves / Gastrocnemius (Medial & Lateral Heads + Achilles) */
+            '<g' + g('calves') + '>' +
+              '<path d="M276 239 C271 251 271 265 277 276 L283 276 C283 263 283 250 283 239 Z" fill="' + f('calves') + '" stroke="' + s('calves') + '" stroke-width="' + sw('calves') + '"/>' +
+              '<path d="M283 239 C283 250 283 263 283 276 L289 276 C294 265 294 251 290 239 Z" fill="' + f('calves') + '" stroke="' + s('calves') + '" stroke-width="' + sw('calves') + '"/>' +
+              '<path d="M278 276 L288 276 L286 299 L280 299 Z" fill="' + f('calves') + '" stroke="' + s('calves') + '" stroke-width="' + sw('calves') + '" fill-opacity="0.8"/>' +
+              '<path d="M324 239 C329 251 329 265 323 276 L317 276 C317 263 317 250 317 239 Z" fill="' + f('calves') + '" stroke="' + s('calves') + '" stroke-width="' + sw('calves') + '"/>' +
+              '<path d="M317 239 C317 250 317 263 317 276 L311 276 C306 265 306 251 310 239 Z" fill="' + f('calves') + '" stroke="' + s('calves') + '" stroke-width="' + sw('calves') + '"/>' +
+              '<path d="M312 276 L322 276 L320 299 L314 299 Z" fill="' + f('calves') + '" stroke="' + s('calves') + '" stroke-width="' + sw('calves') + '" fill-opacity="0.8"/>' +
+            '</g>' +
+            /* Heels / Feet (Back) */
+            '<path d="M278 300 L288 300 L288 311 L273 311 Z" fill="url(#wtBaseGrad)" stroke="#334155" stroke-width="0.9"/>' +
+            '<path d="M312 300 L322 300 L327 311 L312 311 Z" fill="url(#wtBaseGrad)" stroke="#334155" stroke-width="0.9"/>' +
           '</svg>'
         );
       }
