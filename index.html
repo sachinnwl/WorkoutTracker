@@ -4,7 +4,7 @@
   <script>
     (function() {
       if (window.__WT_BOOTED) return;
-      var BUILTIN_VER = 6.5;
+      var BUILTIN_VER = 6.6;
       var GUARD = 'wt_boot_guard';
       try {
         if (sessionStorage.getItem(GUARD) === '1') {
@@ -987,10 +987,10 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.5</span>
+          <span class="badge" id="appVersionBadge">v6.6</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
-          Running built-in v6.5. Updates never touch your workouts or selfies.
+          Running built-in v6.6. Updates never touch your workouts or selfies.
         </div>
         <div class="field" style="margin-bottom:8px;">
           <label>Update URL (GitHub Raw / Pages link — saved permanently)</label>
@@ -1107,12 +1107,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.5';
+      const APP_VERSION = 'v6.6';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Hardened WebView reload after update to prevent white-screen flashes',
-        'Added instant storage/version health check inside App Updates',
-        'Refined 0%–100% progress bar and "Update complete!" status message'
+        'Wired Check for Update with XHR progress tracking & "Already up to date" status',
+        'Fixed Report a Bug button fallback so it always opens GitHub Issues',
+        'Kept dark-background reload guard & 189 audited exercises'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -3506,6 +3506,146 @@
         pctEl.style.color = isDone ? '#4ade80' : '#38bdf8';
       }
 
+      function parseRemoteAppVersion(txt) {
+        if (!txt) return '';
+        var m = txt.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+        return m ? m[1] : '';
+      }
+      function verToNum(v) {
+        var n = parseFloat(String(v || '').replace(/^v/i, ''));
+        return isNaN(n) ? 0 : n;
+      }
+      function showUpdateChangelog(remoteVer, changelogItems, htmlText, urlUsed, isAlreadyLatest) {
+        var box = document.getElementById('updateChangelogBox');
+        var title = document.getElementById('changelogTitle');
+        var badge = document.getElementById('changelogVerBadge');
+        var list = document.getElementById('changelogList');
+        var installBtn = document.getElementById('installFetchedUpdateBtn');
+        if (!box || !list || !installBtn) return;
+        box.style.display = 'block';
+        if (title) title.textContent = isAlreadyLatest ? 'Already Up to Date' : 'Update Available!';
+        if (badge) badge.textContent = APP_VERSION + ' → ' + (remoteVer || 'latest');
+        var items = (Array.isArray(changelogItems) && changelogItems.length)
+          ? changelogItems
+          : ['Latest WorkoutTracker build from GitHub'];
+        list.innerHTML = items.map(function(it) { return '<li>' + it + '</li>'; }).join('');
+        installBtn.textContent = isAlreadyLatest
+          ? ('↺ Reinstall ' + (remoteVer || APP_VERSION) + ' Now')
+          : ('⬇ Install ' + (remoteVer || 'Update') + ' Now');
+        installBtn.onclick = function() {
+          installAppUpdate(htmlText, urlUsed || 'GitHub');
+        };
+      }
+
+      function wireUpdateButtons() {
+        var fetchBtn = document.getElementById('fetchUpdateBtn');
+        var reportBtn = document.getElementById('reportBugBtn');
+        var pasteBtn = document.getElementById('pasteUpdateToggleBtn');
+        var pasteArea = document.getElementById('pasteUpdateArea');
+        var applyPasteBtn = document.getElementById('applyPastedUpdateBtn');
+
+        if (pasteBtn && pasteArea && !pasteBtn.dataset.wired) {
+          pasteBtn.dataset.wired = '1';
+          pasteBtn.addEventListener('click', function() {
+            pasteArea.style.display = (pasteArea.style.display === 'none' || !pasteArea.style.display) ? 'block' : 'none';
+          });
+        }
+        if (applyPasteBtn && !applyPasteBtn.dataset.wired) {
+          applyPasteBtn.dataset.wired = '1';
+          applyPasteBtn.addEventListener('click', function() {
+            var ta = document.getElementById('pasteUpdateInput');
+            var raw = ta ? ta.value.trim() : '';
+            if (!raw) {
+              setUpdateProgress(0, 'Paste HTML first', false);
+              showToast('Paste index.html code first');
+              return;
+            }
+            installAppUpdate(raw, 'Offline Paste');
+          });
+        }
+
+        if (reportBtn && !reportBtn.dataset.wired) {
+          reportBtn.dataset.wired = '1';
+          reportBtn.addEventListener('click', function() {
+            var url = (document.getElementById('updateUrlInput') && document.getElementById('updateUrlInput').value.trim())
+              || (state && state.updateUrl) || DEFAULT_UPDATE_URL;
+            var issueUrl = 'https://github.com/sachinnwl/WorkoutTracker/issues/new?title=' +
+              encodeURIComponent('Bug report (' + APP_VERSION + ')') +
+              '&body=' + encodeURIComponent('Version: ' + APP_VERSION + '\nUpdate URL: ' + url + '\nDate: ' + toIso(new Date()));
+            try { window.open(issueUrl, '_blank'); } catch (e) { location.href = issueUrl; }
+          });
+        }
+
+        if (fetchBtn && !fetchBtn.dataset.wired) {
+          fetchBtn.dataset.wired = '1';
+          fetchBtn.addEventListener('click', function() {
+            var inp = document.getElementById('updateUrlInput');
+            var url = (inp && inp.value.trim()) || (state && state.updateUrl) || DEFAULT_UPDATE_URL;
+            var errBox = document.getElementById('updateErrorBox');
+            var clBox = document.getElementById('updateChangelogBox');
+            if (errBox) errBox.style.display = 'none';
+            if (clBox) clBox.style.display = 'none';
+
+            fetchBtn.disabled = true;
+            setUpdateProgress(15, 'Connecting to GitHub...', false);
+            showToast('Checking for updates...');
+
+            var cacheBusted = url + (url.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', cacheBusted, true);
+            xhr.timeout = 15000;
+            xhr.onprogress = function(ev) {
+              if (ev.lengthComputable && ev.total > 0) {
+                var pct = 15 + Math.round((ev.loaded / ev.total) * 65);
+                setUpdateProgress(pct, 'Downloading update package...', false);
+              } else {
+                setUpdateProgress(45, 'Downloading update package...', false);
+              }
+            };
+            xhr.onload = function() {
+              fetchBtn.disabled = false;
+              if (xhr.status < 200 || xhr.status >= 300 || !xhr.responseText) {
+                var msg = 'Update check failed (HTTP ' + xhr.status + '). Check GitHub Raw URL.';
+                setUpdateProgress(0, msg, false);
+                if (errBox) { errBox.textContent = msg; errBox.style.display = 'block'; }
+                showToast('Update check failed');
+                return;
+              }
+              setUpdateProgress(88, 'Verifying version & changelog...', false);
+              var txt = xhr.responseText;
+              if (txt.indexOf('</html>') === -1 || txt.indexOf('Workout Tracker') === -1) {
+                var badMsg = 'Fetched file is not a valid Workout Tracker index.html.';
+                setUpdateProgress(0, badMsg, false);
+                if (errBox) { errBox.textContent = badMsg; errBox.style.display = 'block'; }
+                showToast('Invalid update file');
+                return;
+              }
+              var remoteVer = parseRemoteAppVersion(txt) || 'latest';
+              var clMatch = txt.match(/const\s+APP_CHANGELOG\s*=\s*\[([\s\S]*?)\];/);
+              var items = [];
+              if (clMatch) {
+                var strMatches = clMatch[1].match(/['"]([^'"]+)['"]/g);
+                if (strMatches) {
+                  items = strMatches.map(function(s) { return s.slice(1, -1); });
+                }
+              }
+              var isNewer = verToNum(remoteVer) > verToNum(APP_VERSION);
+              setUpdateProgress(100, isNewer ? ('Update available: ' + remoteVer) : ('Already up to date (' + APP_VERSION + ')'), true);
+              showUpdateChangelog(remoteVer, items, txt, url, !isNewer);
+              showToast(isNewer ? ('Update ' + remoteVer + ' ready!') : ('Already on latest ' + APP_VERSION));
+            };
+            xhr.onerror = xhr.ontimeout = function() {
+              fetchBtn.disabled = false;
+              var netMsg = 'Update check failed: Network/timeout error. Check internet & GitHub Raw URL.';
+              setUpdateProgress(0, netMsg, false);
+              if (errBox) { errBox.textContent = netMsg; errBox.style.display = 'block'; }
+              showToast('Update check failed');
+            };
+            xhr.send();
+          });
+        }
+      }
+
       function installAppUpdate(newHtml, sourceLabel) {
         if (!newHtml || newHtml.indexOf('</html>') === -1 || newHtml.indexOf('Workout Tracker') === -1) {
           setUpdateProgress(0, 'Invalid update file — must be Workout Tracker index.html', false);
@@ -3583,6 +3723,7 @@
       var origOpenSettings2 = openSettingsModal;
       openSettingsModal = function() {
         origOpenSettings2();
+        wireUpdateButtons();
         document.getElementById('appVersionBadge').textContent = APP_VERSION;
         document.getElementById('updateUrlInput').value = state.updateUrl || DEFAULT_UPDATE_URL;
         var hasOv = !!(state.overrideHtml || window.__WT_RUNNING_OVERRIDE);
