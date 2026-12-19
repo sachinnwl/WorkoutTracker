@@ -4,7 +4,7 @@
   <script>
     (function() {
       if (window.__WT_BOOTED) return;
-      var BUILTIN_VER = 6.8;
+      var BUILTIN_VER = 6.9;
       var GUARD = 'wt_boot_guard';
       try {
         if (sessionStorage.getItem(GUARD) === '1') {
@@ -629,7 +629,7 @@
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data / Plan</button>
       </div>
-    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.8</span></header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.9</span></header>
 
     <main>
       <!-- TODAY TAB -->
@@ -987,10 +987,10 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.8</span>
+          <span class="badge" id="appVersionBadge">v6.9</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
-          Running built-in v6.8. Updates never touch your workouts or selfies.
+          Running built-in v6.9. Updates never touch your workouts or selfies.
         </div>
         <div class="field" style="margin-bottom:8px;">
           <label>Update URL (GitHub Raw / Pages link — saved permanently)</label>
@@ -1107,11 +1107,11 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.8';
+      const APP_VERSION = 'v6.9';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Added a subtle "Live Sync" pill in the top header to test the update flow',
-        'Bumped version to v6.8 while preserving all v6.7 icons, 189 exercises & muscle map'
+        'Fixed crash (ReferenceError) when adding extra exercises or viewing Monthly PRs after 9+ exercises',
+        'Hardened saveState() with quota fallback & added runtime error toast guard'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -1582,14 +1582,27 @@
       }
 
       function saveState() {
+        if (!state || !state.days) return;
         memFallback = state;
-        var serialized = JSON.stringify(state);
+        var serialized;
+        try {
+          serialized = JSON.stringify(state);
+        } catch (e) {
+          return;
+        }
         try {
           if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
             window.AppInventor.setWebViewString(serialized);
           }
         } catch (e) {}
-        try { localStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEY, serialized); } catch (e) {
+          // If localStorage quota is full, strip overrideHtml from the local copy only
+          try {
+            var slim = Object.assign({}, state);
+            delete slim.overrideHtml;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+          } catch (e2) {}
+        }
         idbSave(serialized);
       }
 
@@ -1675,7 +1688,13 @@
               state = p;
               if (!state.heightCm) state.heightCm = 171;
               if (!state.measureUnit) state.measureUnit = 'in';
-              renderToday(); renderChat();
+              window.addEventListener('error', function(ev) {
+        try {
+          var msg = (ev && ev.message) ? ev.message : 'App error';
+          showToast('Error: ' + msg);
+        } catch (e) {}
+      });
+            renderToday(); renderChat();
             }
           } catch (e) {}
         });
@@ -1781,7 +1800,7 @@
           const defW = state.lastWeights[ext.name] !== undefined ? state.lastWeights[ext.name] : '';
           const setLogs = buildSetLogs(ext, 3, 12, defW);
           list.push({
-            id: ext.id, isExtra: true, isIso: (isIsometricExercise(ext.name)) && !/leg raise|knee raise|toes-to-bar|toes to bar|glute bridge|calf raise|lunge|squat|row/i.test(displayName), name: ext.name, target: 'Extra',
+            id: ext.id, isExtra: true, isIso: (isIsometricExercise(ext.name)) && !/leg raise|knee raise|toes-to-bar|toes to bar|glute bridge|calf raise|lunge|squat|row/i.test(ext.name), name: ext.name, target: 'Extra',
             done: !!ext.done, superset: !!ext.superset,
             setLogs: setLogs,
             sets: setLogs.length,
@@ -2557,7 +2576,7 @@
                 if (!prevIso || isoScore > (prevIso.isoScore || 0)) {
                   var clsIso = classifyExercise(ex.name);
                   exPrMap[key] = {
-                    name: ex.name, group: clsIso.group, isIso: (true) && !/leg raise|knee raise|toes-to-bar|toes to bar|glute bridge|calf raise|lunge|squat|row/i.test(displayName),
+                    name: ex.name, group: clsIso.group, isIso: (true) && !/leg raise|knee raise|toes-to-bar|toes to bar|glute bridge|calf raise|lunge|squat|row/i.test(ex.name),
                     weight: w, reps: r, e1rm: 0, isoScore: isoScore,
                     date: iso, hitThisMonth: iso.indexOf(monthPrefix) === 0
                   };
@@ -2570,7 +2589,7 @@
               if (!prev || e1rm > prev.e1rm || (e1rm === prev.e1rm && w > prev.weight)) {
                 var cls = classifyExercise(ex.name);
                 exPrMap[key] = {
-                  name: ex.name, group: cls.group, isIso: (false) && !/leg raise|knee raise|toes-to-bar|toes to bar|glute bridge|calf raise|lunge|squat|row/i.test(displayName),
+                  name: ex.name, group: cls.group, isIso: (false) && !/leg raise|knee raise|toes-to-bar|toes to bar|glute bridge|calf raise|lunge|squat|row/i.test(ex.name),
                   weight: w, reps: r || 1, e1rm: e1rm,
                   date: iso, hitThisMonth: iso.indexOf(monthPrefix) === 0
                 };
