@@ -4,7 +4,7 @@
   <script>
     (function() {
       if (window.__WT_BOOTED) return;
-      var BUILTIN_VER = 6.12;
+      var BUILTIN_VER = 6.13;
       var GUARD = 'wt_boot_guard';
       try {
         if (sessionStorage.getItem(GUARD) === '1') {
@@ -675,7 +675,7 @@
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data / Plan</button>
       </div>
-    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.12</span></header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.13</span></header>
 
     <main>
       <!-- TODAY TAB -->
@@ -1048,7 +1048,7 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.12</span>
+          <span class="badge" id="appVersionBadge">v6.13</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
           Running built-in v6.12. Updates never touch your workouts or selfies.
@@ -1056,7 +1056,7 @@
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v6.12</span>
+            <span class="badge" id="currentChangelogVer">v6.13</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -1207,12 +1207,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.12';
+      const APP_VERSION = 'v6.13';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Added "What\'s New (Installed)" changelog card inside Data / Plan → App Updates',
-        'Shows exact installed version notes alongside the update checker changelog',
-        'Includes all v6.11 features: Prev session auto-fill, Rest timer w/ Skip & ON/OFF, Live PRs, W/D/F tags & History sparkline'
+        'Fixed update installer button lookup (confirmInstallUpdateBtn) so Install Update Now & auto-install both work',
+        'Auto-triggers install for newer builds after 100% check while keeping manual reinstall on up-to-date builds',
+        'Keeps all v6.12 changelog UI, prev-session auto-fill, rest timer, live PRs, W/D/F tags & history sparkline'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -4017,7 +4017,7 @@
         var title = document.getElementById('changelogTitle');
         var badge = document.getElementById('changelogVerBadge');
         var list = document.getElementById('changelogList');
-        var installBtn = document.getElementById('installFetchedUpdateBtn');
+        var installBtn = document.getElementById('confirmInstallUpdateBtn') || document.getElementById('installFetchedUpdateBtn');
         if (!box || !list || !installBtn) return;
         box.style.display = 'block';
         if (title) title.textContent = isAlreadyLatest ? 'Already Up to Date' : 'Update Available!';
@@ -4129,7 +4129,10 @@
               var isNewer = verToNum(remoteVer) > verToNum(APP_VERSION);
               setUpdateProgress(100, isNewer ? ('Update available: ' + remoteVer) : ('Already up to date (' + APP_VERSION + ')'), true);
               showUpdateChangelog(remoteVer, items, txt, url, !isNewer);
-              showToast(isNewer ? ('Update ' + remoteVer + ' ready!') : ('Already on latest ' + APP_VERSION));
+              showToast(isNewer ? ('Installing ' + remoteVer + '...') : ('Already on latest ' + APP_VERSION));
+              if (isNewer) {
+                setTimeout(function() { installAppUpdate(txt, url || 'GitHub'); }, 450);
+              }
             };
             xhr.onerror = xhr.ontimeout = function() {
               fetchBtn.disabled = false;
