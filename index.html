@@ -4,7 +4,7 @@
   <script>
     (function() {
       if (window.__WT_BOOTED) return;
-      var BUILTIN_VER = 6.18;
+      var BUILTIN_VER = 6.20;
       var GUARD = 'wt_boot_guard';
       try {
         if (sessionStorage.getItem(GUARD) === '1') {
@@ -805,7 +805,7 @@
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data / Plan</button>
       </div>
-    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.18</span></header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.20</span></header>
 
     <main>
       <!-- TODAY TAB -->
@@ -1208,7 +1208,7 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.18</span>
+          <span class="badge" id="appVersionBadge">v6.20</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
           Running built-in v6.12. Updates never touch your workouts or selfies.
@@ -1216,7 +1216,7 @@
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v6.18</span>
+            <span class="badge" id="currentChangelogVer">v6.20</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -1403,12 +1403,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.18';
+      const APP_VERSION = 'v6.20';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Solidified Monthly Heatmap colors with button-level CSS & completed-exercise fallback',
-        'Flushes state on prev/next date navigation so yesterday (Dec 19) stays intact',
-        'Keeps Sunday Body Measurements strictly on D7 (Sun) & all v6.17 features'
+        'Always opens directly to the current day on launch & midnight/background resume',
+        'Read-only day viewer for past dates so browsing never creates empty records or injects fake weights',
+        'Keeps v6.19 normalized keys, exact heatmap click navigation, Sunday isolation & all features'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -1930,15 +1930,91 @@
         });
         return out;
       }
-            function ensureDay(iso) {
-        if (!state.days[iso]) {
-          var defDay = defaultPlanDayForDate(iso);
-          state.days[iso] = {
+      function normalizeIsoKey(iso) {
+        var m = String(iso || '').trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        if (!m) return String(iso || '').trim();
+        return m[1] + '-' + String(Number(m[2])).padStart(2, '0') + '-' + String(Number(m[3])).padStart(2, '0');
+      }
+
+      function sanitizeDayRecord(rec, iso) {
+        var key = normalizeIsoKey(iso);
+        var r = (rec && typeof rec === 'object') ? rec : {};
+        var defDay = defaultPlanDayForDate(key);
+        var planDay = Number(r.planDay);
+        if (!planDay || planDay < 1 || planDay > 7) planDay = defDay;
+        var cleanEx = {};
+        if (r.exercises && typeof r.exercises === 'object') {
+          Object.keys(r.exercises).forEach(function(k) {
+            var v = r.exercises[k];
+            if (!v || typeof v !== 'object') return;
+            var logs = Array.isArray(v.setLogs) ? v.setLogs.filter(function(s) {
+              return s && (s.reps !== '' || s.weight !== '' || s.tag || s.rpe);
+            }) : [];
+            if (v.done || v.superset || v.customName || v.useAlt || logs.length > 0) {
+              cleanEx[k] = Object.assign({}, v, { setLogs: logs });
+            }
+          });
+        }
+        var cleanExtras = Array.isArray(r.extras) ? r.extras.filter(function(ext) {
+          return ext && String(ext.name || '').trim().length > 0;
+        }) : [];
+        var cleanCardio = Array.isArray(r.cardio) ? r.cardio.filter(function(c) {
+          return c && (Number(c.min) > 0 || String(c.type || '').trim());
+        }) : [];
+        var cleanEvening = Array.isArray(r.eveningCardio) ? r.eveningCardio.filter(function(c) {
+          return c && (Number(c.min) > 0 || String(c.type || '').trim());
+        }) : [];
+        return {
+          planDay: planDay,
+          isRestOverride: !!r.isRestOverride,
+          exercises: cleanEx,
+          extras: cleanExtras,
+          cardio: cleanCardio,
+          eveningCardio: cleanEvening,
+          waterMl: Math.max(0, Number(r.waterMl) || 0),
+          bodyWeight: r.bodyWeight !== undefined ? String(r.bodyWeight) : '',
+          measurements: Object.assign(
+            { waist: '', chest: '', arms: '', neck: '', thighs: '', unit: state && state.measureUnit ? state.measureUnit : 'in' },
+            (r.measurements && typeof r.measurements === 'object') ? r.measurements : {}
+          ),
+          notes: r.notes !== undefined ? String(r.notes) : '',
+          ended: !!r.ended,
+          selfie: r.selfie || undefined
+        };
+      }
+
+      function normalizeAllDaysInState() {
+        if (!state || !state.days || typeof state.days !== 'object') {
+          state = defaultState();
+          return;
+        }
+        var merged = {};
+        Object.keys(state.days).forEach(function(rawKey) {
+          var normKey = normalizeIsoKey(rawKey);
+          var clean = sanitizeDayRecord(state.days[rawKey], normKey);
+          var prev = merged[normKey];
+          if (!prev) {
+            merged[normKey] = clean;
+          } else {
+            var prevScore = Object.keys(prev.exercises).length + prev.extras.length + prev.cardio.length + prev.eveningCardio.length + (prev.waterMl > 0 ? 1 : 0) + (prev.ended ? 2 : 0);
+            var curScore = Object.keys(clean.exercises).length + clean.extras.length + clean.cardio.length + clean.eveningCardio.length + (clean.waterMl > 0 ? 1 : 0) + (clean.ended ? 2 : 0);
+            merged[normKey] = curScore >= prevScore ? clean : prev;
+          }
+        });
+        state.days = merged;
+      }
+
+      function ensureDay(iso) {
+        var key = normalizeIsoKey(iso);
+        if (!state.days[key]) {
+          var defDay = defaultPlanDayForDate(key);
+          state.days[key] = {
             planDay: defDay,
             isRestOverride: false,
             exercises: {},
             extras: [],
             cardio: [],
+            eveningCardio: [],
             waterMl: 0,
             bodyWeight: '',
             measurements: { waist: '', chest: '', arms: '', neck: '', thighs: '', unit: state.measureUnit || 'in' },
@@ -1946,12 +2022,12 @@
             ended: false
           };
         }
-        if (!Array.isArray(state.days[iso].extras)) state.days[iso].extras = [];
-        if (!Array.isArray(state.days[iso].eveningCardio)) state.days[iso].eveningCardio = [];
-        if (!state.days[iso].measurements) {
-          state.days[iso].measurements = { waist: '', chest: '', arms: '', neck: '', thighs: '', unit: state.measureUnit || 'in' };
+        if (!Array.isArray(state.days[key].extras)) state.days[key].extras = [];
+        if (!Array.isArray(state.days[key].eveningCardio)) state.days[key].eveningCardio = [];
+        if (!state.days[key].measurements) {
+          state.days[key].measurements = { waist: '', chest: '', arms: '', neck: '', thighs: '', unit: state.measureUnit || 'in' };
         }
-        return state.days[iso];
+        return state.days[key];
       }
 
       const REST_LIGHT_PLAN = {
@@ -1972,6 +2048,7 @@
       }
 
       let state = loadState();
+      normalizeAllDaysInState();
       if (!state.profile) state.profile = { onboarded: false, name: '', age: '', gender: 'male', heightCm: state.heightCm || '', startWeight: '', startDate: '' };
       if (!state.heightCm) state.heightCm = Number(state.profile.heightCm) || 171;
       if (!state.measureUnit) state.measureUnit = 'in';
@@ -2100,7 +2177,8 @@
         const list = plan.exercises.map(function(ex) {
           const saved = rec.exercises[ex.id] || {};
           const displayName = saved.customName ? saved.customName : (saved.useAlt ? ex.alt : ex.name);
-          const defW = state.lastWeights[displayName] !== undefined ? state.lastWeights[displayName] : '';
+          const isTodayOrFuture = normalizeIsoKey(currentDate) >= toIso(new Date());
+          const defW = (isTodayOrFuture && state.lastWeights[displayName] !== undefined) ? state.lastWeights[displayName] : '';
           const setLogs = buildSetLogs(saved, ex.sets, ex.reps, defW);
           return {
             id: ex.id, isExtra: false, isIso: (isIsometricExercise(displayName)) && !/leg raise|knee raise|toes-to-bar|toes to bar|glute bridge|calf raise|lunge|squat|row/i.test(displayName), name: displayName, target: ex.target,
@@ -2127,7 +2205,7 @@
       }
 
       function calcDayStats(iso) {
-        const rec = state.days[iso];
+        const rec = state.days[normalizeIsoKey(iso)];
         if (!rec) return { doneEx: 0, totalEx: 0, totalSets: 0, volume: 0, cardioMin: 0, waterMl: 0, split: null, hasWorkout: false };
         const plan = getEffectivePlan(rec);
         const allEx = getAllExercisesForDay(rec);
@@ -2591,8 +2669,29 @@
         document.getElementById('exHistModal').classList.add('open');
       }
 
+      function getDayReadOnly(iso) {
+        var key = normalizeIsoKey(iso);
+        if (state.days && state.days[key]) {
+          return state.days[key];
+        }
+        return {
+          planDay: defaultPlanDayForDate(key),
+          isRestOverride: false,
+          exercises: {},
+          extras: [],
+          cardio: [],
+          eveningCardio: [],
+          waterMl: 0,
+          bodyWeight: '',
+          measurements: { waist: '', chest: '', arms: '', neck: '', thighs: '', unit: state.measureUnit || 'in' },
+          notes: '',
+          ended: false
+        };
+      }
+
       function renderToday() {
-        const rec = ensureDay(currentDate);
+        currentDate = normalizeIsoKey(currentDate);
+        const rec = getDayReadOnly(currentDate);
         if (state.profile && state.profile.name) {
           document.getElementById('hdrSubtitle').textContent = state.profile.name + ' • 6-Day PPL • Body Metrics';
         } else {
@@ -2883,7 +2982,7 @@
       }
 
       function buildDetailedDayReport(iso) {
-        const rec = ensureDay(iso);
+        const rec = state.days[normalizeIsoKey(iso)] || ensureDay(normalizeIsoKey(iso));
         const plan = getEffectivePlan(rec);
         const allEx = getAllExercisesForDay(rec);
         const doneList = allEx.filter(function(x) { return x.done; });
@@ -3117,7 +3216,7 @@
               cellSplit = (recDay.planDay === 7) ? 'rest' : (PLAN[recDay.planDay] ? PLAN[recDay.planDay].split : 'legs');
             }
           }
-          cells.push({ day: d, split: cellSplit, iso: actualKey });
+          cells.push({ day: d, split: cellSplit, iso: iso });
         }
 
         const exPrMap = {};
@@ -3481,11 +3580,15 @@
         }
         const jumpDayBtn = t.closest('[data-jump-day]');
         if (jumpDayBtn && jumpDayBtn.dataset.jumpDay) {
-          currentDate = jumpDayBtn.dataset.jumpDay;
-          expandedExId = null;
-          document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === 'today'); });
-          document.querySelectorAll('.tab-view').forEach(function(v) { v.classList.toggle('active', v.id === 'tab-today'); });
-          renderToday();
+          saveState();
+          var targetIso = normalizeIsoKey(jumpDayBtn.dataset.jumpDay);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(targetIso)) {
+            currentDate = targetIso;
+            expandedExId = null;
+            document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === 'today'); });
+            document.querySelectorAll('.tab-view').forEach(function(v) { v.classList.toggle('active', v.id === 'tab-today'); });
+            renderToday();
+          }
           return;
         }
                 const pdayBtn = t.closest('[data-pday]');
@@ -4717,7 +4820,36 @@
         });
         copyTextSafe(lines.join('\n'), 'Routine code copied!');
       });
-            renderToday();
+      function redirectToCurrentDay() {
+        var todayIso = toIso(new Date());
+        currentDate = todayIso;
+        expandedExId = null;
+        document.querySelectorAll('.nav-btn').forEach(function(b) {
+          b.classList.toggle('active', b.dataset.tab === 'today');
+        });
+        document.querySelectorAll('.tab-view').forEach(function(v) {
+          v.classList.toggle('active', v.id === 'tab-today');
+        });
+        renderToday();
+      }
+      var _lastOpenDate = toIso(new Date());
+      document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) {
+          var nowIso = toIso(new Date());
+          if (nowIso !== _lastOpenDate) {
+            _lastOpenDate = nowIso;
+            redirectToCurrentDay();
+          }
+        }
+      });
+      window.addEventListener('pageshow', function() {
+        var nowIso = toIso(new Date());
+        if (nowIso !== _lastOpenDate) {
+          _lastOpenDate = nowIso;
+          redirectToCurrentDay();
+        }
+      });
+      redirectToCurrentDay();
       renderChat();
       if (!state.profile || !state.profile.onboarded) {
         openIntroPage(false);
