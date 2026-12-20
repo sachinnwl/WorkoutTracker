@@ -4,7 +4,7 @@
   <script>
     (function() {
       if (window.__WT_BOOTED) return;
-      var BUILTIN_VER = 6.22;
+      var BUILTIN_VER = 6.23;
       var GUARD = 'wt_boot_guard';
       try {
         if (sessionStorage.getItem(GUARD) === '1') {
@@ -805,7 +805,7 @@
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data / Plan</button>
       </div>
-    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.22</span></header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.23</span></header>
 
     <main>
       <!-- TODAY TAB -->
@@ -1208,7 +1208,7 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.22</span>
+          <span class="badge" id="appVersionBadge">v6.23</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
           Running built-in v6.12. Updates never touch your workouts or selfies.
@@ -1216,7 +1216,7 @@
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v6.22</span>
+            <span class="badge" id="currentChangelogVer">v6.23</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -1403,12 +1403,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.22';
+      const APP_VERSION = 'v6.23';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Fixed Download JSON with clear toast & automatic clipboard fallback inside Android WebView',
-        'Richness-aware loadState() picks the most complete state across TinyDB, localStorage & memory',
-        'Preserves all entered exercise/field values across every date without dropping edits'
+        'Removed WebView visibilitychange/pageshow auto-redirect so heatmap jumps stay on 19th',
+        'Strict per-date extra ID isolation & cloned read-only day views so 20th stays clean',
+        'Keeps v6.22 Download JSON clipboard fallback, richness-ranked loadState & all features'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -2061,6 +2061,23 @@
           merged[k].exercises = cloneJsonSafe(merged[k].exercises, {});
           merged[k].cardio = cloneJsonSafe(merged[k].cardio, []);
           merged[k].eveningCardio = cloneJsonSafe(merged[k].eveningCardio, []);
+        });
+        // Strict per-date isolation: wipe un-ended leaked extras on non-source days if duplicated
+        var seenExtraIds = {};
+        Object.keys(merged).sort().forEach(function(k) {
+          var dayObj = merged[k];
+          if (!dayObj || !Array.isArray(dayObj.extras)) return;
+          var kept = [];
+          dayObj.extras.forEach(function(ext) {
+            if (!ext || !ext.name) return;
+            var idKey = ext.id ? String(ext.id) : (k + '_' + normExKey(ext.name));
+            if (seenExtraIds[idKey] && seenExtraIds[idKey] !== k) {
+              return;
+            }
+            seenExtraIds[idKey] = k;
+            kept.push(ext);
+          });
+          dayObj.extras = kept;
         });
         state.days = merged;
       }
@@ -2733,7 +2750,17 @@
       function getDayReadOnly(iso) {
         var key = normalizeIsoKey(iso);
         if (state.days && state.days[key]) {
-          return state.days[key];
+          var src = state.days[key];
+          var copy = cloneJsonSafe(src, null);
+          if (copy) {
+            copy.exercises = copy.exercises || {};
+            copy.extras = Array.isArray(copy.extras) ? copy.extras.filter(function(ext) {
+              return ext && ext.id && String(ext.id).indexOf('ext_') === 0 && ext.name;
+            }) : [];
+            copy.cardio = Array.isArray(copy.cardio) ? copy.cardio : [];
+            copy.eveningCardio = Array.isArray(copy.eveningCardio) ? copy.eveningCardio : [];
+            return copy;
+          }
         }
         return {
           planDay: defaultPlanDayForDate(key),
@@ -3643,11 +3670,10 @@
         if (jumpDayBtn && jumpDayBtn.dataset.jumpDay) {
           var targetIso = normalizeIsoKey(jumpDayBtn.dataset.jumpDay);
           if (/^\d{4}-\d{2}-\d{2}$/.test(targetIso)) {
-            window.__WT_MANUAL_DATE_LOCK_UNTIL = Date.now() + 2500;
+            window.__WT_MANUAL_DATE_LOCK_UNTIL = Date.now() + 15000;
+            window.__WT_USER_SELECTED_DATE = targetIso;
             currentDate = targetIso;
             expandedExId = null;
-            normalizeAllDaysInState();
-            saveState();
             document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === 'today'); });
             document.querySelectorAll('.tab-view').forEach(function(v) { v.classList.toggle('active', v.id === 'tab-today'); });
             renderToday();
@@ -4915,24 +4941,7 @@
         renderToday();
       }
       var _lastOpenDate = toIso(new Date());
-      document.addEventListener('visibilitychange', function() {
-        if (!document.hidden) {
-          if (window.__WT_MANUAL_DATE_LOCK_UNTIL && Date.now() < window.__WT_MANUAL_DATE_LOCK_UNTIL) return;
-          var nowIso = toIso(new Date());
-          if (nowIso !== _lastOpenDate) {
-            _lastOpenDate = nowIso;
-            redirectToCurrentDay();
-          }
-        }
-      });
-      window.addEventListener('pageshow', function() {
-        if (window.__WT_MANUAL_DATE_LOCK_UNTIL && Date.now() < window.__WT_MANUAL_DATE_LOCK_UNTIL) return;
-        var nowIso = toIso(new Date());
-        if (nowIso !== _lastOpenDate) {
-          _lastOpenDate = nowIso;
-          redirectToCurrentDay();
-        }
-      });
+      
       redirectToCurrentDay();
       renderChat();
       if (!state.profile || !state.profile.onboarded) {
