@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1020" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
   <title>Workout Tracker — 6-Day PPL</title>
   <style>
     :root {
@@ -745,11 +748,19 @@
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data / Plan</button>
       </div>
-    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.27</span></header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">PWA v6.32</span></header>
 
     <main>
       <!-- TODAY TAB -->
       <section id="tab-today" class="tab-view active">
+        <div class="card" id="pwaBackupBanner" style="border-color:rgba(56,189,248,0.4);background:linear-gradient(135deg,rgba(56,189,248,0.12),var(--card));margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div style="font-size:12.5px;color:#e2e8f0;">
+              <strong style="color:#7dd3fc;">💾 PWA Backup Tip:</strong> Export/Copy JSON before big updates. Each gym bro stores data privately on their own phone.
+            </div>
+            <button class="pill-btn water" id="bannerCopyJsonBtn">Copy JSON</button>
+          </div>
+        </div>
         <div class="date-bar">
           <div class="date-nav">
             <button class="icon-btn" id="prevDateBtn">‹</button>
@@ -1152,7 +1163,7 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.27</span>
+          <span class="badge" id="appVersionBadge">v6.32-PWA</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
           Running built-in v6.12. Updates never touch your workouts or selfies.
@@ -1160,7 +1171,7 @@
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v6.27</span>
+            <span class="badge" id="currentChangelogVer">v6.32-PWA</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -1347,12 +1358,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.27';
+      const APP_VERSION = 'v6.32-PWA';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Added separate Submit Body Measurements button inside the Sunday check-in card',
-        'Shows "body measurement saved" toast so measurements and Sunday exercises save independently',
-        'Keeps v6.26 heatmap date-jump fix, Legs B restore & per-date extras isolation'
+        'Rebuilt clean PWA index.html (v6.32-PWA) with manifest, icons & service worker registered',
+        'Strict per-date ownerDate filtering so extras never bleed when switching days on Today screen',
+        'Keeps separate Submit Body Measurements button, Sunday check-in & heatmap date-jump fix'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -4935,6 +4946,18 @@ const pdayBtn = t.closest('[data-pday]');
       }
       var _lastOpenDate = toIso(new Date());
       
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('./sw.js').catch(function() {});
+        });
+      }
+      var bannerCopyBtn = document.getElementById('bannerCopyJsonBtn');
+      if (bannerCopyBtn) {
+        bannerCopyBtn.addEventListener('click', function() {
+          copyTextSafe(JSON.stringify(state), 'Backup JSON copied!');
+        });
+      }
       redirectToCurrentDay();
       renderChat();
       if (!state.profile || !state.profile.onboarded) {
