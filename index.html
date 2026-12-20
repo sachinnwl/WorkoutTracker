@@ -4,7 +4,7 @@
   <script>
     (function() {
       if (window.__WT_BOOTED) return;
-      var BUILTIN_VER = 6.20;
+      var BUILTIN_VER = 6.21;
       var GUARD = 'wt_boot_guard';
       try {
         if (sessionStorage.getItem(GUARD) === '1') {
@@ -805,7 +805,7 @@
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data / Plan</button>
       </div>
-    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.20</span></header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.21</span></header>
 
     <main>
       <!-- TODAY TAB -->
@@ -1208,7 +1208,7 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.20</span>
+          <span class="badge" id="appVersionBadge">v6.21</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
           Running built-in v6.12. Updates never touch your workouts or selfies.
@@ -1216,7 +1216,7 @@
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v6.20</span>
+            <span class="badge" id="currentChangelogVer">v6.21</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -1403,12 +1403,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.20';
+      const APP_VERSION = 'v6.21';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Always opens directly to the current day on launch & midnight/background resume',
-        'Read-only day viewer for past dates so browsing never creates empty records or injects fake weights',
-        'Keeps v6.19 normalized keys, exact heatmap click navigation, Sunday isolation & all features'
+        'Deep-clones day records & purges empty/garbage day entries on load to stop cross-day extra leaks',
+        'Adds 2.5s manual-navigation lock on Monthly Heatmap taps so WebView resume cannot snap back to today',
+        'Preserves 2026-12-19 data while keeping all v6.20 features, 5 themes & calculators'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -1983,6 +1983,27 @@
         };
       }
 
+      function cloneJsonSafe(obj, fallback) {
+        try { return JSON.parse(JSON.stringify(obj)); } catch (e) { return fallback; }
+      }
+      function stripExtrasFromOtherDays(keepIso, extrasList) {
+        if (!state || !state.days || !Array.isArray(extrasList) || !extrasList.length) return;
+        var sigs = {};
+        extrasList.forEach(function(ext) {
+          if (ext && ext.name) sigs[normExKey(ext.name) + '|' + (ext.superset ? '1' : '0')] = true;
+        });
+        Object.keys(state.days).forEach(function(iso) {
+          if (iso === keepIso) return;
+          var r = state.days[iso];
+          if (!r || !Array.isArray(r.extras) || !r.extras.length) return;
+          r.extras = r.extras.filter(function(ext) {
+            if (!ext || !ext.name) return false;
+            var sig = normExKey(ext.name) + '|' + (ext.superset ? '1' : '0');
+            // Remove leaked extras only if they are un-completed duplicates on other days
+            return !(sigs[sig] && !ext.done);
+          });
+        });
+      }
       function normalizeAllDaysInState() {
         if (!state || !state.days || typeof state.days !== 'object') {
           state = defaultState();
@@ -1991,7 +2012,20 @@
         var merged = {};
         Object.keys(state.days).forEach(function(rawKey) {
           var normKey = normalizeIsoKey(rawKey);
-          var clean = sanitizeDayRecord(state.days[rawKey], normKey);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(normKey)) return;
+          var clean = cloneJsonSafe(sanitizeDayRecord(state.days[rawKey], normKey), null);
+          if (!clean) return;
+          var hasMeaningfulData =
+            Object.keys(clean.exercises).length > 0 ||
+            clean.extras.length > 0 ||
+            clean.cardio.length > 0 ||
+            clean.eveningCardio.length > 0 ||
+            clean.waterMl > 0 ||
+            (clean.bodyWeight && clean.bodyWeight.trim() !== '') ||
+            (clean.notes && clean.notes.trim() !== '') ||
+            !!clean.ended ||
+            !!clean.selfie;
+          if (!hasMeaningfulData) return;
           var prev = merged[normKey];
           if (!prev) {
             merged[normKey] = clean;
@@ -2000,6 +2034,13 @@
             var curScore = Object.keys(clean.exercises).length + clean.extras.length + clean.cardio.length + clean.eveningCardio.length + (clean.waterMl > 0 ? 1 : 0) + (clean.ended ? 2 : 0);
             merged[normKey] = curScore >= prevScore ? clean : prev;
           }
+        });
+        // Deep-clone extras arrays so no two dates share references
+        Object.keys(merged).forEach(function(k) {
+          merged[k].extras = cloneJsonSafe(merged[k].extras, []);
+          merged[k].exercises = cloneJsonSafe(merged[k].exercises, {});
+          merged[k].cardio = cloneJsonSafe(merged[k].cardio, []);
+          merged[k].eveningCardio = cloneJsonSafe(merged[k].eveningCardio, []);
         });
         state.days = merged;
       }
@@ -2975,7 +3016,7 @@
           saveState(); renderToday(); showToast('Swapped to ' + exName);
         } else {
           const isSS = document.getElementById('libSupersetChk').checked;
-          rec.extras.push({ id: 'ext_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name: exName, done: false, superset: isSS, sets: 3, reps: 12, weight: state.lastWeights[exName] || '' });
+          rec.extras = cloneJsonSafe(rec.extras, []); rec.extras.push({ id: 'ext_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name: exName, done: false, superset: isSS, sets: 3, reps: 12, weight: state.lastWeights[exName] || '' });
           saveState(); renderToday(); showToast((isSS ? '⚡ Superset added: ' : 'Added: ') + exName);
         }
         document.getElementById('libModal').classList.remove('open');
@@ -3580,14 +3621,17 @@
         }
         const jumpDayBtn = t.closest('[data-jump-day]');
         if (jumpDayBtn && jumpDayBtn.dataset.jumpDay) {
-          saveState();
           var targetIso = normalizeIsoKey(jumpDayBtn.dataset.jumpDay);
           if (/^\d{4}-\d{2}-\d{2}$/.test(targetIso)) {
+            window.__WT_MANUAL_DATE_LOCK_UNTIL = Date.now() + 2500;
             currentDate = targetIso;
             expandedExId = null;
+            normalizeAllDaysInState();
+            saveState();
             document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === 'today'); });
             document.querySelectorAll('.tab-view').forEach(function(v) { v.classList.toggle('active', v.id === 'tab-today'); });
             renderToday();
+            showToast('Opened ' + targetIso);
           }
           return;
         }
@@ -4835,6 +4879,7 @@
       var _lastOpenDate = toIso(new Date());
       document.addEventListener('visibilitychange', function() {
         if (!document.hidden) {
+          if (window.__WT_MANUAL_DATE_LOCK_UNTIL && Date.now() < window.__WT_MANUAL_DATE_LOCK_UNTIL) return;
           var nowIso = toIso(new Date());
           if (nowIso !== _lastOpenDate) {
             _lastOpenDate = nowIso;
@@ -4843,6 +4888,7 @@
         }
       });
       window.addEventListener('pageshow', function() {
+        if (window.__WT_MANUAL_DATE_LOCK_UNTIL && Date.now() < window.__WT_MANUAL_DATE_LOCK_UNTIL) return;
         var nowIso = toIso(new Date());
         if (nowIso !== _lastOpenDate) {
           _lastOpenDate = nowIso;
