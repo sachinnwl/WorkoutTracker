@@ -4,7 +4,7 @@
   <script>
     (function() {
       if (window.__WT_BOOTED) return;
-      var BUILTIN_VER = 6.23;
+      var BUILTIN_VER = 6.25;
       var GUARD = 'wt_boot_guard';
       try {
         if (sessionStorage.getItem(GUARD) === '1') {
@@ -805,7 +805,7 @@
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data / Plan</button>
       </div>
-    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.23</span></header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.25</span></header>
 
     <main>
       <!-- TODAY TAB -->
@@ -890,7 +890,10 @@
         <!-- WORKOUT EXERCISES (AVAILABLE ON ALL DAYS INCLUDING SUNDAY) -->
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title" id="workoutCardTitle">Tap Exercises to Complete</h3><button type="button" class="info-btn" data-info-key="livepr" title="How Live PRs, Tags & Rest Timer work">i</button>
+            <div>
+              <h3 class="card-title" id="workoutCardTitle">Tap Exercises to Complete</h3><button type="button" class="info-btn" data-info-key="livepr" title="How Live PRs, Tags & Rest Timer work">i</button>
+              <div class="muted" id="workoutSplitSubLabel" style="margin-top:2px;">Split: PUSH • Push A</div>
+            </div>
             <span class="muted" id="workoutProgressText">0 / 0 done</span>
           </div>
           <div class="live-session-bar" id="liveSessionBar"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><span class="live-stat">Sets: <span id="liveSetsVal">0</span></span><span class="live-stat">Vol: <span id="liveVolVal">0 kg</span></span><span class="live-stat">PRs: <span id="livePrVal">0</span></span></div><button class="rest-toggle-btn on" id="toggleRestTimerBtn" title="Toggle auto rest timer">⏱ Rest: 90s ON</button></div>
@@ -1208,7 +1211,7 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.23</span>
+          <span class="badge" id="appVersionBadge">v6.25</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
           Running built-in v6.12. Updates never touch your workouts or selfies.
@@ -1216,7 +1219,7 @@
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v6.23</span>
+            <span class="badge" id="currentChangelogVer">v6.25</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -1403,12 +1406,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.23';
+      const APP_VERSION = 'v6.25';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Removed WebView visibilitychange/pageshow auto-redirect so heatmap jumps stay on 19th',
-        'Strict per-date extra ID isolation & cloned read-only day views so 20th stays clean',
-        'Keeps v6.22 Download JSON clipboard fallback, richness-ranked loadState & all features'
+        'Renamed day strip chips to actual weekdays (Mon–Sun) with Push/Pull/Legs/Recovery split labels',
+        'Added a dedicated Split indicator above the exercise list (PUSH / PULL / LEGS / RECOVERY)',
+        'Direct heatmap click handler using explicit YYYY-MM-DD cell dates so tapping 19 always opens 2026-12-19'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -2153,8 +2156,9 @@
         idbLoad(function(raw) {
           try {
             var p = JSON.parse(raw);
-            if (p && p.days && Object.keys(p.days).length > 0) {
+            if (p && p.days && Object.keys(p.days).length > 0 && scoreStateRichness(p) > scoreStateRichness(state)) {
               state = p;
+              normalizeAllDaysInState();
               if (!state.heightCm) state.heightCm = 171;
               if (!state.measureUnit) state.measureUnit = 'in';
               window.addEventListener('error', function(ev) {
@@ -2792,8 +2796,8 @@
 
         document.getElementById('datePicker').value = currentDate;
 
-        const shortLabels = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7'];
-        const subLabels = ['PushA', 'PullA', 'LegsA', 'PullB', 'PushB', 'LegsB', 'Sun'];
+        const shortLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const subLabels = ['Push A', 'Pull A', 'Legs A', 'Pull B', 'Push B', 'Legs B', 'Recovery'];
         const activeChip = rec.planDay;
         document.getElementById('dayStrip').innerHTML = shortLabels.map(function(lbl, idx) {
           const dNum = idx + 1;
@@ -2946,6 +2950,11 @@
           );
         }).join('');
 
+        var splitNames = { push: 'PUSH', pull: 'PULL', legs: 'LEGS', rest: 'RECOVERY' };
+        var splitSubEl = document.getElementById('workoutSplitSubLabel');
+        if (splitSubEl) {
+          splitSubEl.textContent = 'Split: ' + (splitNames[plan.split] || plan.split.toUpperCase()) + ' • ' + (rec.isRestOverride ? 'Rest / Light' : plan.short);
+        }
         document.getElementById('workoutProgressText').textContent = doneCount + ' / ' + allEx.length + ' done';
         const liveSt = calcDayStats(currentDate);
         const lSets = document.getElementById('liveSetsVal');
@@ -3408,8 +3417,24 @@
 
         const heads = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(function(h) { return '<div class="hm-head">' + h + '</div>'; }).join('');
         const blanks = new Array(ms.firstDow).fill('<div></div>').join('');
-        const daysHtml = ms.cells.map(function(c) { return '<button type="button" class="hm-cell ' + (c.split ? 'hm-' + c.split : '') + '" data-jump-day="' + (c.iso || '') + '" style="cursor:pointer;">' + c.day + '</button>'; }).join('');
-        document.getElementById('monthlyHeatmap').innerHTML = heads + blanks + daysHtml;
+        const daysHtml = ms.cells.map(function(c) {
+          var cellIso = target.getFullYear() + '-' + String(target.getMonth() + 1).padStart(2, '0') + '-' + String(c.day).padStart(2, '0');
+          return '<button type="button" class="hm-cell ' + (c.split ? 'hm-' + c.split : '') + '" data-jump-day="' + cellIso + '" style="cursor:pointer;">' + c.day + '</button>';
+        }).join('');
+        var hmEl = document.getElementById('monthlyHeatmap');
+        hmEl.innerHTML = heads + blanks + daysHtml;
+        hmEl.onclick = function(ev) {
+          var btn = ev.target && ev.target.closest('[data-jump-day]');
+          if (!btn) return;
+          var iso = normalizeIsoKey(btn.getAttribute('data-jump-day') || '');
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+          currentDate = iso;
+          expandedExId = null;
+          document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === 'today'); });
+          document.querySelectorAll('.tab-view').forEach(function(v) { v.classList.toggle('active', v.id === 'tab-today'); });
+          renderToday();
+          showToast('Opened ' + iso);
+        };
 
         // Fat Loss, BMI & Body Recomposition Section
         const rBox = document.getElementById('monthlyRecompBox');
@@ -3623,18 +3648,24 @@
 
       // Sunday Measurement Inputs
       function bindMeasureInput(elId, fieldKey) {
-        document.getElementById(elId).addEventListener('input', function(e) {
+        var el = document.getElementById(elId);
+        function persistMeasure(e) {
           const rec = ensureDay(currentDate);
+          var val = e.target.value;
           if (fieldKey === 'bodyWeight') {
-            rec.bodyWeight = e.target.value;
-            document.getElementById('bodyWeightInput').value = e.target.value;
+            rec.bodyWeight = val;
+            var bwInp = document.getElementById('bodyWeightInput');
+            if (bwInp) bwInp.value = val;
           } else {
-            rec.measurements[fieldKey] = e.target.value;
+            rec.measurements[fieldKey] = val;
             rec.measurements.unit = state.measureUnit || 'in';
           }
           saveState();
           updateSundayMeasurePreview(rec);
-        });
+        }
+        el.addEventListener('input', persistMeasure);
+        el.addEventListener('change', persistMeasure);
+        el.addEventListener('blur', persistMeasure);
       }
       bindMeasureInput('mWeight', 'bodyWeight');
       bindMeasureInput('mWaist', 'waist');
@@ -4191,7 +4222,7 @@
         reader.onload = function() {
           try {
             const parsed = JSON.parse(reader.result);
-            if (parsed && parsed.days) { state = parsed; saveState(); renderToday(); renderChat(); showToast('Backup restored!'); }
+            if (parsed && parsed.days) { state = parsed; normalizeAllDaysInState(); saveState(); renderToday(); renderChat(); showToast('Backup restored!'); }
           } catch (err) { showToast('Invalid JSON file'); }
         };
         reader.readAsText(file);
