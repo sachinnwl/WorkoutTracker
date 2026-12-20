@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1020" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-
   <title>Workout Tracker — 6-Day PPL</title>
   <style>
     :root {
@@ -748,7 +745,7 @@
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data / Plan</button>
       </div>
-    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">PWA v6.30</span></header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.27</span></header>
 
     <main>
       <!-- TODAY TAB -->
@@ -1350,7 +1347,7 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.30-PWA';
+      const APP_VERSION = 'v6.27';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
         'Added separate Submit Body Measurements button inside the Sunday check-in card',
@@ -1922,7 +1919,7 @@
             cleanEx[k] = Object.assign({}, v, { setLogs: v.setLogs || [] });
           });
         }
-        var cleanExtras = Array.isArray(r.extras) ? r.extras.filter(function(ext) {
+        var cleanExtras = Array.isArray(r.extras) ? r.extras.filter(function(ext) { if (ext && !ext.ownerDate) ext.ownerDate = key; return ext && (!ext.ownerDate || normalizeIsoKey(ext.ownerDate) === key); }).filter(function(ext) {
           return ext && String(ext.name || '').trim().length > 0;
         }) : [];
         var cleanCardio = Array.isArray(r.cardio) ? r.cardio.filter(function(c) {
@@ -2202,7 +2199,8 @@
         }).join(', ');
       }
 
-      function getAllExercisesForDay(rec) {
+      function getAllExercisesForDay(rec, isoOverride) {
+        var activeIso = normalizeIsoKey(isoOverride || currentDate);
         const plan = getEffectivePlan(rec);
         const list = plan.exercises.map(function(ex) {
           const saved = rec.exercises[ex.id] || {};
@@ -2219,7 +2217,11 @@
             weight: setLogs[0] ? setLogs[0].weight : defW
           };
         });
-        (rec.extras || []).forEach(function(ext) {
+        (rec.extras || []).filter(function(ext) {
+          if (!ext || !ext.name) return false;
+          if (ext.ownerDate && normalizeIsoKey(ext.ownerDate) !== activeIso) return false;
+          return true;
+        }).forEach(function(ext) {
           const defW = state.lastWeights[ext.name] !== undefined ? state.lastWeights[ext.name] : '';
           const setLogs = buildSetLogs(ext, 3, 12, defW);
           list.push({
@@ -3020,7 +3022,7 @@
           saveState(); renderToday(); showToast('Swapped to ' + exName);
         } else {
           const isSS = document.getElementById('libSupersetChk').checked;
-          rec.extras = cloneJsonSafe(rec.extras, []); rec.extras.push({ id: 'ext_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name: exName, done: false, superset: isSS, sets: 3, reps: 12, weight: state.lastWeights[exName] || '' });
+          rec.extras = cloneJsonSafe(rec.extras, []); rec.extras.push({ id: 'ext_' + Date.now() + '_' + Math.floor(Math.random() * 1000), ownerDate: normalizeIsoKey(currentDate), name: exName, done: false, superset: isSS, sets: 3, reps: 12, weight: state.lastWeights[exName] || '' });
           saveState(); renderToday(); showToast((isSS ? '⚡ Superset added: ' : 'Added: ') + exName);
         }
         document.getElementById('libModal').classList.remove('open');
