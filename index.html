@@ -4,7 +4,7 @@
   <script>
     (function() {
       if (window.__WT_BOOTED) return;
-      var BUILTIN_VER = 6.15;
+      var BUILTIN_VER = 6.16;
       var GUARD = 'wt_boot_guard';
       try {
         if (sessionStorage.getItem(GUARD) === '1') {
@@ -747,6 +747,13 @@
         <div class="intro-badge"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" aria-hidden="true"><rect x="2" y="8" width="4" height="8" rx="1.5" fill="#05101a"/><rect x="18" y="8" width="4" height="8" rx="1.5" fill="#05101a"/><rect x="5" y="6" width="3" height="12" rx="1.2" fill="#05101a"/><rect x="16" y="6" width="3" height="12" rx="1.2" fill="#05101a"/><rect x="8" y="10.5" width="8" height="3" rx="1" fill="#05101a"/></svg></div>
         <h2>Welcome to Workout Tracker</h2>
         <p>Set up your starting stats to calculate BMI, Ideal Weight &amp; track your weekly transformation.</p>
+        <div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid rgba(34,197,94,0.35);text-align:left;font-size:12px;line-height:1.5;color:#cbd5e1;">
+          <strong style="color:#86efac;display:block;margin-bottom:4px;">✨ What Makes This App Different (100% Free)</strong>
+          • Offline-first storage + GitHub updates (no APK rebuild)<br>
+          • Prev-session auto-fill, rest timer w/ Skip &amp; ON/OFF, W/D/F &amp; RPE tags<br>
+          • Live PR badges, MEV/MAV volume, Plateau Watch &amp; CSV/JSON export<br>
+          • Post-lock water &amp; evening cardio + 5 gym themes
+        </div>
       </div>
       <div class="measure-grid">
         <div class="field" style="grid-column: 1 / -1;">
@@ -781,7 +788,7 @@
       </div>
       <button class="primary-btn" id="saveIntroBtn">Save Profile &amp; Start Tracking →</button>
       <button class="secondary-btn" id="cancelIntroBtn" style="width:100%;margin-top:8px;display:none;">Cancel</button>
-      <div class="credit-footer" style="padding-bottom:0;">Made by <strong>Sachin Nawale</strong></div>
+      <div class="credit-footer" style="padding-bottom:0;font-size:11px;opacity:0.85;">Crafted by <strong>Sachin Nawale</strong></div>
     </div>
   </div>
 
@@ -798,7 +805,7 @@
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data / Plan</button>
       </div>
-    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.15</span></header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.16</span></header>
 
     <main>
       <!-- TODAY TAB -->
@@ -1201,7 +1208,7 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.15</span>
+          <span class="badge" id="appVersionBadge">v6.16</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
           Running built-in v6.12. Updates never touch your workouts or selfies.
@@ -1209,7 +1216,7 @@
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v6.15</span>
+            <span class="badge" id="currentChangelogVer">v6.16</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -1396,12 +1403,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.15';
+      const APP_VERSION = 'v6.16';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Added optional RPE (7–10) per set, Weekly MEV/MAV volume landmarks & Plateau Watch',
-        'Added CSV export & Routine Share Code, plus clickable (i) info modals on complex features',
-        'Keeps all 5 gym themes, Plate/Warm-up calculators, post-lock logging & offline-first speed'
+        'Fixed Monthly calendar heatmap date matching (including Dec 18 & Sunday logs) + tap-to-open day',
+        'Added first-time onboarding feature banner with subtle Sachin Nawale credit',
+        'Keeps v6.15 RPE, MEV/MAV, Plateau Watch, CSV/routine export, 5 themes & calculators'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -3083,13 +3090,29 @@
         let sessions = 0, sets = 0, cardio = 0, waterSum = 0, waterDays = 0;
         const cells = [];
 
+        const dayKeyLookup = {};
+        Object.keys(state.days || {}).forEach(function(k) {
+          var parts = String(k).split('-');
+          if (parts.length === 3) {
+            var norm = parts[0] + '-' + String(Number(parts[1])).padStart(2, '0') + '-' + String(Number(parts[2])).padStart(2, '0');
+            if (!dayKeyLookup[norm] || (state.days[k] && (Object.keys(state.days[k].exercises || {}).length || (state.days[k].extras || []).length || state.days[k].ended))) {
+              dayKeyLookup[norm] = k;
+            }
+          }
+        });
         for (let d = 1; d <= daysInMonth; d++) {
           const iso = monthPrefix + '-' + String(d).padStart(2, '0');
-          const st = calcDayStats(iso);
+          const actualKey = dayKeyLookup[iso] || iso;
+          const st = calcDayStats(actualKey);
+          const recDay = state.days[actualKey];
           if (st.hasWorkout && st.split !== 'rest') sessions++;
           sets += st.totalSets; cardio += st.cardioMin;
           if (st.waterMl > 0) { waterSum += st.waterMl; waterDays++; }
-          cells.push({ day: d, split: st.hasWorkout ? st.split : null });
+          var cellSplit = st.hasWorkout ? st.split : null;
+          if (!cellSplit && recDay && (recDay.ended || (recDay.waterMl > 0) || (recDay.cardio && recDay.cardio.length) || (recDay.eveningCardio && recDay.eveningCardio.length) || (recDay.planDay === 7 && recDay.bodyWeight))) {
+            cellSplit = (recDay.planDay === 7) ? 'rest' : 'push';
+          }
+          cells.push({ day: d, split: cellSplit, iso: actualKey });
         }
 
         const exPrMap = {};
@@ -3193,7 +3216,7 @@
 
         const heads = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(function(h) { return '<div class="hm-head">' + h + '</div>'; }).join('');
         const blanks = new Array(ms.firstDow).fill('<div></div>').join('');
-        const daysHtml = ms.cells.map(function(c) { return '<div class="hm-cell ' + (c.split ? 'hm-' + c.split : '') + '">' + c.day + '</div>'; }).join('');
+        const daysHtml = ms.cells.map(function(c) { return '<button type="button" class="hm-cell ' + (c.split ? 'hm-' + c.split : '') + '" data-jump-day="' + (c.iso || '') + '" style="cursor:pointer;">' + c.day + '</button>'; }).join('');
         document.getElementById('monthlyHeatmap').innerHTML = heads + blanks + daysHtml;
 
         // Fat Loss, BMI & Body Recomposition Section
@@ -3451,7 +3474,16 @@
           if (tab === 'chat') renderChat();
           return;
         }
-        const pdayBtn = t.closest('[data-pday]');
+        const jumpDayBtn = t.closest('[data-jump-day]');
+        if (jumpDayBtn && jumpDayBtn.dataset.jumpDay) {
+          currentDate = jumpDayBtn.dataset.jumpDay;
+          expandedExId = null;
+          document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === 'today'); });
+          document.querySelectorAll('.tab-view').forEach(function(v) { v.classList.toggle('active', v.id === 'tab-today'); });
+          renderToday();
+          return;
+        }
+                const pdayBtn = t.closest('[data-pday]');
         if (pdayBtn) {
           const rec = ensureDay(currentDate);
           rec.planDay = Number(pdayBtn.dataset.pday);
