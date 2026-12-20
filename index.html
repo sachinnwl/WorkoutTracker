@@ -4,7 +4,7 @@
   <script>
     (function() {
       if (window.__WT_BOOTED) return;
-      var BUILTIN_VER = 6.17;
+      var BUILTIN_VER = 6.18;
       var GUARD = 'wt_boot_guard';
       try {
         if (sessionStorage.getItem(GUARD) === '1') {
@@ -483,10 +483,10 @@
       font-size: 11px; font-weight: 700; border: 1px solid var(--border);
       background: var(--bg2); color: var(--muted);
     }
-    .heatmap .hm-cell.hm-push { background: rgba(34,197,94,0.42) !important; border-color: #22c55e !important; color: #ffffff !important; }
-    .heatmap .hm-cell.hm-pull { background: rgba(56,189,248,0.42) !important; border-color: #38bdf8 !important; color: #ffffff !important; }
-    .heatmap .hm-cell.hm-legs { background: rgba(245,158,11,0.45) !important; border-color: #f59e0b !important; color: #ffffff !important; }
-    .heatmap .hm-cell.hm-rest { background: rgba(168,85,247,0.42) !important; border-color: #a855f7 !important; color: #ffffff !important; }
+    .heatmap button.hm-cell.hm-push, .heatmap .hm-cell.hm-push { background: #15803d !important; border-color: #4ade80 !important; color: #ffffff !important; }
+    .heatmap button.hm-cell.hm-pull, .heatmap .hm-cell.hm-pull { background: #0369a1 !important; border-color: #38bdf8 !important; color: #ffffff !important; }
+    .heatmap button.hm-cell.hm-legs, .heatmap .hm-cell.hm-legs { background: #b45309 !important; border-color: #fbbf24 !important; color: #ffffff !important; }
+    .heatmap button.hm-cell.hm-rest, .heatmap .hm-cell.hm-rest { background: #6d28d9 !important; border-color: #c084fc !important; color: #ffffff !important; }
 
     .pr-card-row {
       background: var(--bg2); border: 1px solid var(--border);
@@ -805,7 +805,7 @@
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data / Plan</button>
       </div>
-    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.17</span></header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">Live v6.18</span></header>
 
     <main>
       <!-- TODAY TAB -->
@@ -1208,7 +1208,7 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.17</span>
+          <span class="badge" id="appVersionBadge">v6.18</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
           Running built-in v6.12. Updates never touch your workouts or selfies.
@@ -1216,7 +1216,7 @@
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v6.17</span>
+            <span class="badge" id="currentChangelogVer">v6.18</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -1403,12 +1403,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.17';
+      const APP_VERSION = 'v6.18';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Restricted Sunday Body Measurements card strictly to Day 7 (Sun) so D1–D6 stay clean',
-        'Fixed Monthly Consistency Heatmap colors with high-specificity rules & ended-day detection',
-        'Flushes state on date-picker changes so yesterday/logged sessions always stay visible'
+        'Solidified Monthly Heatmap colors with button-level CSS & completed-exercise fallback',
+        'Flushes state on prev/next date navigation so yesterday (Dec 19) stays intact',
+        'Keeps Sunday Body Measurements strictly on D7 (Sun) & all v6.17 features'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -1932,8 +1932,9 @@
       }
             function ensureDay(iso) {
         if (!state.days[iso]) {
+          var defDay = defaultPlanDayForDate(iso);
           state.days[iso] = {
-            planDay: defaultPlanDayForDate(iso),
+            planDay: defDay,
             isRestOverride: false,
             exercises: {},
             extras: [],
@@ -3109,8 +3110,12 @@
           sets += st.totalSets; cardio += st.cardioMin;
           if (st.waterMl > 0) { waterSum += st.waterMl; waterDays++; }
           var cellSplit = st.hasWorkout ? st.split : null;
-          if (!cellSplit && recDay && (recDay.ended || (recDay.waterMl > 0) || (recDay.cardio && recDay.cardio.length) || (recDay.eveningCardio && recDay.eveningCardio.length) || (recDay.planDay === 7 && recDay.bodyWeight))) {
-            cellSplit = (recDay.planDay === 7) ? 'rest' : 'push';
+          if (!cellSplit && recDay) {
+            var hasAnyEx = Object.keys(recDay.exercises || {}).some(function(k) { return recDay.exercises[k] && recDay.exercises[k].done; }) ||
+              (recDay.extras || []).some(function(x) { return x && x.done; });
+            if (hasAnyEx || recDay.ended || (recDay.waterMl > 0) || (recDay.cardio && recDay.cardio.length) || (recDay.eveningCardio && recDay.eveningCardio.length)) {
+              cellSplit = (recDay.planDay === 7) ? 'rest' : (PLAN[recDay.planDay] ? PLAN[recDay.planDay].split : 'legs');
+            }
           }
           cells.push({ day: d, split: cellSplit, iso: actualKey });
         }
@@ -3876,8 +3881,8 @@
       });
 
       document.getElementById('datePicker').addEventListener('change', function(e) { if (e.target.value) { saveState(); currentDate = e.target.value; expandedExId = null; renderToday(); } });
-      document.getElementById('prevDateBtn').addEventListener('click', function() { const d = parseIso(currentDate); d.setDate(d.getDate() - 1); currentDate = toIso(d); expandedExId = null; renderToday(); });
-      document.getElementById('nextDateBtn').addEventListener('click', function() { const d = parseIso(currentDate); d.setDate(d.getDate() + 1); currentDate = toIso(d); expandedExId = null; renderToday(); });
+      document.getElementById('prevDateBtn').addEventListener('click', function() { saveState(); const d = parseIso(currentDate); d.setDate(d.getDate() - 1); currentDate = toIso(d); expandedExId = null; renderToday(); });
+      document.getElementById('nextDateBtn').addEventListener('click', function() { saveState(); const d = parseIso(currentDate); d.setDate(d.getDate() + 1); currentDate = toIso(d); expandedExId = null; renderToday(); });
       document.getElementById('todayJumpBtn').addEventListener('click', function() { currentDate = toIso(new Date()); expandedExId = null; renderToday(); });
       document.getElementById('quickWaterPill').addEventListener('click', function() { if (isDayPassed(currentDate)) { showToast('Past day water is locked'); return; } const rec = ensureDay(currentDate); rec.waterMl = (rec.waterMl || 0) + 250; saveState(); renderToday(); showToast('+250 ml water'); });
 
