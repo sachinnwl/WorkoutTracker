@@ -770,14 +770,14 @@
       <div class="brand">
         <div>
           <h1>Workout Tracker</h1>
-          <small id="hdrSubtitle">6-Day PPL • Cardio • Body Metrics</small>
+          <small id="hdrSubtitle">6-Day PPL • Cardio</small>
         </div>
       </div>
       <div class="header-actions">
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data&nbsp;/&nbsp;Plan</button>
       </div>
-    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">PWA v6.40</span></header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">PWA v6.41</span></header>
 
     <main>
       <!-- TODAY TAB -->
@@ -892,7 +892,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title" id="workoutCardTitle">Tap Exercises to Complete</h3><button type="button" class="info-btn" data-info-key="livepr" title="How Live PRs, Tags & Rest Timer work">i</button>
+              <div style="display:flex;align-items:center;gap:6px;"><h3 class="card-title" id="workoutCardTitle" style="margin:0;">Tap Exercises to Complete</h3><button type="button" class="info-btn" data-info-key="livepr" title="How Live PRs, Tags & Rest Timer work" style="margin-left:0;flex-shrink:0;">i</button></div>
               <div class="muted" id="workoutSplitSubLabel" style="margin-top:2px;">Split: PUSH • Push A</div>
             </div>
             <span class="muted" id="workoutProgressText">0 / 0 done</span>
@@ -1193,7 +1193,7 @@
           <span style="font-size:12.5px;font-weight:700;">⚔️ RPG / System XP HUD</span>
           <button class="pill-btn" id="toggleRpgEnabledBtn" type="button">ON</button>
         </div>
-        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v6.40-PWA • sw: workout-tracker-pwa-v6.40</div>
+        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v6.40-PWA • sw: workout-tracker-pwa-v6.41</div>
         <div class="backup-meta-tag" id="modalBackupStale">Last backup: never</div>
       </div>
       <div class="card">
@@ -1235,7 +1235,7 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.40-PWA</span>
+          <span class="badge" id="appVersionBadge">v6.41-PWA</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
           Running built-in v6.12. Updates never touch your workouts or selfies.
@@ -1243,7 +1243,7 @@
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v6.40-PWA</span>
+            <span class="badge" id="currentChangelogVer">v6.41-PWA</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -1430,7 +1430,7 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.40-PWA';
+      const APP_VERSION = 'v6.41-PWA';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
         'Fixed Preset Catalog (6-Day PPL default, Upper/Lower, Bro Split, Double Muscle Daily Agonist, Cardio & Conditioning, Deload) with Sunday-gated switching & test-preview toggle',
@@ -1724,27 +1724,27 @@
           ]
         },
         4: {
-          dayName: 'Day 4 – Pull B', short: 'Pull B', split: 'pull',
-          muscles: 'Back, Biceps',
+          dayName: 'Day 4 – Push B', short: 'Push B', split: 'push',
+          muscles: 'Chest, Shoulders, Triceps',
           exercises: [
-            { id: 'd4_1', name: 'Seated Cable Row', alt: 'Chest-Supported Row', target: '3×8–12', sets: 3, reps: 10 },
-            { id: 'd4_2', name: 'Lat Pulldown', alt: 'Single Arm Pulldown', target: '3×8–12', sets: 3, reps: 10 },
-            { id: 'd4_3', name: 'Reverse Pec Deck', alt: 'Face Pull', target: '3×12–15', sets: 3, reps: 12 },
-            { id: 'd4_4', name: 'Shrugs', alt: "Farmer's Walk", target: '3×12–15', sets: 3, reps: 15 },
-            { id: 'd4_5', name: 'Biceps Curl', alt: 'Hammer Curl', target: '3×10–12', sets: 3, reps: 12 },
-            { id: 'd4_6', name: 'Concentration Curl', alt: 'Preacher Curl', target: '2×10–12', sets: 2, reps: 12 }
+            { id: 'd4_1', name: 'Incline DB Press', alt: 'Flat DB Press', target: '3×8–12', sets: 3, reps: 10 },
+            { id: 'd4_2', name: 'Cable Fly', alt: 'Pec Deck', target: '3×12–15', sets: 3, reps: 12 },
+            { id: 'd4_3', name: 'Dumbbell Shoulder Press', alt: 'Arnold Press', target: '3×8–12', sets: 3, reps: 10 },
+            { id: 'd4_4', name: 'Lateral Raises', alt: 'Cable Raise', target: '3×12–15', sets: 3, reps: 12 },
+            { id: 'd4_5', name: 'Triceps Pushdown', alt: 'Overhead Ext.', target: '3×10–15', sets: 3, reps: 12 },
+            { id: 'd4_6', name: 'Dips (if pain-free)', alt: 'Close-Grip Pushdown', target: '2×8–12', sets: 2, reps: 10 }
           ]
         },
         5: {
-          dayName: 'Day 5 – Push B', short: 'Push B', split: 'push',
-          muscles: 'Chest, Shoulders, Triceps',
+          dayName: 'Day 5 – Pull B', short: 'Pull B', split: 'pull',
+          muscles: 'Back, Biceps',
           exercises: [
-            { id: 'd5_1', name: 'Incline DB Press', alt: 'Flat DB Press', target: '3×8–12', sets: 3, reps: 10 },
-            { id: 'd5_2', name: 'Cable Fly', alt: 'Pec Deck', target: '3×12–15', sets: 3, reps: 12 },
-            { id: 'd5_3', name: 'Dumbbell Shoulder Press', alt: 'Arnold Press', target: '3×8–12', sets: 3, reps: 10 },
-            { id: 'd5_4', name: 'Lateral Raises', alt: 'Cable Raise', target: '3×12–15', sets: 3, reps: 12 },
-            { id: 'd5_5', name: 'Triceps Pushdown', alt: 'Overhead Ext.', target: '3×10–15', sets: 3, reps: 12 },
-            { id: 'd5_6', name: 'Dips (if pain-free)', alt: 'Close-Grip Pushdown', target: '2×8–12', sets: 2, reps: 10 }
+            { id: 'd5_1', name: 'Seated Cable Row', alt: 'Chest-Supported Row', target: '3×8–12', sets: 3, reps: 10 },
+            { id: 'd5_2', name: 'Lat Pulldown', alt: 'Single Arm Pulldown', target: '3×8–12', sets: 3, reps: 10 },
+            { id: 'd5_3', name: 'Reverse Pec Deck', alt: 'Face Pull', target: '3×12–15', sets: 3, reps: 12 },
+            { id: 'd5_4', name: 'Shrugs', alt: "Farmer's Walk", target: '3×12–15', sets: 3, reps: 15 },
+            { id: 'd5_5', name: 'Biceps Curl', alt: 'Hammer Curl', target: '3×10–12', sets: 3, reps: 12 },
+            { id: 'd5_6', name: 'Concentration Curl', alt: 'Preacher Curl', target: '2×10–12', sets: 2, reps: 12 }
           ]
         },
         6: {
@@ -2818,9 +2818,9 @@
         currentDate = normalizeIsoKey(currentDate);
         const rec = getDayReadOnly(currentDate);
         if (state.profile && state.profile.name) {
-          document.getElementById('hdrSubtitle').textContent = state.profile.name + ' • 6-Day PPL • Body Metrics';
+          document.getElementById('hdrSubtitle').textContent = state.profile.name + ' • 6-Day PPL';
         } else {
-          document.getElementById('hdrSubtitle').textContent = '6-Day PPL • Cardio • Body Metrics';
+          document.getElementById('hdrSubtitle').textContent = '6-Day PPL • Cardio';
         }
         const plan = getEffectivePlan(rec);
         const isRest = plan.split === 'rest';
@@ -2830,7 +2830,7 @@
         document.getElementById('datePicker').value = currentDate;
 
         const shortLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        const subLabels = ['Push A', 'Pull A', 'Legs A', 'Pull B', 'Push B', 'Legs B', 'Recovery'];
+        const subLabels = ['Push A', 'Pull A', 'Legs A', 'Push B', 'Pull B', 'Legs B', 'Recovery'];
         const activeChip = rec.planDay;
         document.getElementById('dayStrip').innerHTML = shortLabels.map(function(lbl, idx) {
           const dNum = idx + 1;
