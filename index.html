@@ -145,13 +145,15 @@
       padding: 12px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .brand-logo {
-      width: 34px; height: 34px; border-radius: 10px;
+      width: 38px; height: 38px; min-width: 38px; flex-shrink: 0; border-radius: 11px;
       background: linear-gradient(135deg, #22c55e, #0ea5e9);
       display: flex; align-items: center; justify-content: center;
       font-weight: 900; color: #05101a; font-size: 14px; letter-spacing: -0.5px;
+      padding: 6px;
     }
+    .brand-logo svg { width: 22px; height: 22px; display: block; flex-shrink: 0; }
     .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
     .brand small { display: block; font-size: 11px; color: var(--muted); }
     .header-actions { display: flex; align-items: center; gap: 8px; }
@@ -681,6 +683,32 @@
       border-radius: 9px; padding: 7px 10px; margin-bottom: 6px; font-size: 12px;
     }
 
+
+    /* v6.40-PWA: RPG HUD, Program Switcher, Backup Staleness & iOS Polish */
+    .rpg-hud {
+      background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(168,85,247,0.12));
+      border: 1px solid rgba(125,211,252,0.35);
+      border-radius: var(--radius); padding: 11px 13px; margin-bottom: 12px;
+    }
+    .rpg-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .rpg-rank-pill {
+      background: rgba(34,197,94,0.18); border: 1px solid rgba(74,222,128,0.55);
+      color: #bbf7d0; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 800;
+    }
+    .rpg-collapse {
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+      display: none;
+    }
+    .rpg-collapse.open { display: block; }
+    .rpg-stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; text-align: center;
+    }
+    .rpg-stat-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 9px; padding: 6px 4px; }
+    .rpg-stat-box small { display: block; font-size: 10px; color: var(--muted); }
+    .rpg-stat-box strong { font-size: 13px; color: #e2e8f0; }
+    .qol-toolbar { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
+    .backup-meta-tag { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+    .app-shell { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
   </style>
 </head>
 <body>
@@ -718,11 +746,11 @@
         </div>
         <div class="field">
           <label>Height (cm)</label>
-          <input type="number" step="0.5" id="introHeight" min="120" max="230" placeholder="e.g. 171" />
+          <input type="number" step="0.5" id="introHeight" min="120" max="230" placeholder="e.g. 171" / inputmode="decimal">
         </div>
         <div class="field">
           <label>Starting Weight (kg)</label>
-          <input type="number" step="0.1" id="introWeight" min="30" max="250" placeholder="e.g. 79.0" />
+          <input type="number" step="0.1" id="introWeight" min="30" max="250" placeholder="e.g. 79.0" / inputmode="decimal">
         </div>
       </div>
       <div class="bmi-preview-box">
@@ -740,7 +768,6 @@
   <div class="app-shell">
     <header>
       <div class="brand">
-        <div class="brand-logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><rect x="2" y="8" width="4" height="8" rx="1.5" fill="#05101a"/><rect x="18" y="8" width="4" height="8" rx="1.5" fill="#05101a"/><rect x="5" y="6" width="3" height="12" rx="1.2" fill="#05101a"/><rect x="16" y="6" width="3" height="12" rx="1.2" fill="#05101a"/><rect x="8" y="10.5" width="8" height="3" rx="1" fill="#05101a"/></svg></div>
         <div>
           <h1>Workout Tracker</h1>
           <small id="hdrSubtitle">6-Day PPL • Cardio • Body Metrics</small>
@@ -750,17 +777,37 @@
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data&nbsp;/&nbsp;Plan</button>
       </div>
-    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">PWA v6.33</span></header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">PWA v6.40</span></header>
 
     <main>
       <!-- TODAY TAB -->
       <section id="tab-today" class="tab-view active">
         <div class="card" id="pwaBackupBanner" style="border-color:rgba(56,189,248,0.4);background:linear-gradient(135deg,rgba(56,189,248,0.12),var(--card));margin-bottom:12px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-            <div style="font-size:12.5px;color:#e2e8f0;">
-              <strong style="color:#7dd3fc;">💾 PWA Backup Tip:</strong> Export/Copy JSON before big updates. Each gym bro stores data privately on their own phone.
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div style="font-size:12.5px;color:#e2e8f0;flex:1;min-width:190px;">
+              <strong style="color:#7dd3fc;">💾 Weekend Backup Reminder:</strong> Export/Copy JSON before Monday updates so no logs are lost.
+              <div class="backup-meta-tag" id="bannerBackupStale">Last backup: never</div>
             </div>
-            <button class="pill-btn water" id="bannerCopyJsonBtn">Copy JSON</button>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="pill-btn water" id="bannerCopyJsonBtn">Copy JSON</button>
+              <button class="mini-btn" id="dismissBackupBannerBtn" title="Dismiss for this weekend">✕</button>
+            </div>
+          </div>
+        </div>
+        <div class="rpg-hud" id="rpgHudCard">
+          <div class="rpg-hud-top">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="rpg-rank-pill" id="rpgRankBadge">Rank E • Lv 1</span>
+              <strong style="font-size:13px;" id="rpgXpText">0 XP</strong>
+            </div>
+            <button class="mini-btn blue" id="toggleRpgCardBtn" type="button">Quests &amp; Stats ▾</button>
+          </div>
+          <div class="progress-track" style="margin:7px 0 2px;height:7px;">
+            <div class="progress-fill fill-blue" id="rpgXpBar" style="width:0%;"></div>
+          </div>
+          <div class="rpg-collapse" id="rpgCollapsePanel">
+            <div class="rpg-stats-grid" id="rpgStatsGrid"></div>
+            <div class="muted" id="rpgQuestsList" style="font-size:12px;line-height:1.55;"></div>
           </div>
         </div>
         <div class="date-bar">
@@ -796,27 +843,27 @@
           <div class="measure-grid">
             <div class="field">
               <label>Body Weight (kg)</label>
-              <input type="number" step="0.1" id="mWeight" placeholder="e.g. 79.0" />
+              <input type="number" step="0.1" id="mWeight" placeholder="e.g. 79.0" / inputmode="decimal">
             </div>
             <div class="field">
               <label>Waist / Stomach (<span class="u-lbl">in</span>)</label>
-              <input type="number" step="0.1" id="mWaist" placeholder="At navel" />
+              <input type="number" step="0.1" id="mWaist" placeholder="At navel" / inputmode="decimal">
             </div>
             <div class="field">
               <label>Chest (<span class="u-lbl">in</span>)</label>
-              <input type="number" step="0.1" id="mChest" placeholder="Nipple line" />
+              <input type="number" step="0.1" id="mChest" placeholder="Nipple line" / inputmode="decimal">
             </div>
             <div class="field">
               <label>Arms / Biceps (<span class="u-lbl">in</span>)</label>
-              <input type="number" step="0.1" id="mArms" placeholder="Flexed peak" />
+              <input type="number" step="0.1" id="mArms" placeholder="Flexed peak" / inputmode="decimal">
             </div>
             <div class="field">
               <label>Neck (<span class="u-lbl">in</span>) — for BF%</label>
-              <input type="number" step="0.1" id="mNeck" placeholder="Below Adam's apple" />
+              <input type="number" step="0.1" id="mNeck" placeholder="Below Adam's apple" / inputmode="decimal">
             </div>
             <div class="field">
               <label>Thighs (<span class="u-lbl">in</span>)</label>
-              <input type="number" step="0.1" id="mThighs" placeholder="Mid-thigh" />
+              <input type="number" step="0.1" id="mThighs" placeholder="Mid-thigh" / inputmode="decimal">
             </div>
           </div>
           <div class="measure-summary-box" id="sundayMeasureCalcBox" style="grid-template-columns: repeat(2, 1fr);">
@@ -850,7 +897,7 @@
             </div>
             <span class="muted" id="workoutProgressText">0 / 0 done</span>
           </div>
-          <div class="live-session-bar" id="liveSessionBar"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><span class="live-stat">Sets: <span id="liveSetsVal">0</span></span><span class="live-stat">Vol: <span id="liveVolVal">0 kg</span></span><span class="live-stat">PRs: <span id="livePrVal">0</span></span></div><button class="rest-toggle-btn on" id="toggleRestTimerBtn" title="Toggle auto rest timer">⏱ Rest: 90s ON</button></div>
+          <div class="live-session-bar" id="liveSessionBar"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><span class="live-stat">Sets: <span id="liveSetsVal">0</span></span><span class="live-stat">Vol: <span id="liveVolVal">0 kg</span></span><span class="live-stat">PRs: <span id="livePrVal">0</span></span></div><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;"><button class="rest-toggle-btn" data-rest-preset="60">60s</button><button class="rest-toggle-btn" data-rest-preset="90">90s</button><button class="rest-toggle-btn" data-rest-preset="120">120s</button><button class="rest-toggle-btn on" id="toggleRestTimerBtn" title="Toggle auto rest timer">⏱ ON</button></div></div><div class="qol-toolbar"><button class="mini-btn blue" id="copyLastWorkoutBtn" type="button">↺ Copy Last Matching Split</button><button class="mini-btn" id="dupPrevSundayBtn" type="button" style="display:none;">📋 Prefill Last Sunday Check-In</button></div>
           <div id="exerciseList"></div>
         </div>
 
@@ -913,7 +960,7 @@
           <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-bottom:12px;">
             <div class="field">
               <label>Body Weight (kg)</label>
-              <input type="number" step="0.1" id="bodyWeightInput" placeholder="e.g. 79.0" />
+              <input type="number" step="0.1" id="bodyWeightInput" placeholder="e.g. 79.0" / inputmode="decimal">
             </div>
             <div class="field">
               <label>Daily Notes</label>
@@ -1126,6 +1173,29 @@
         <h3 class="card-title">Data Backup &amp; Settings</h3>
         <button class="pill-btn" id="closeModalBtn">Close</button>
       </div>
+      <div class="card" style="border-color:rgba(34,197,94,0.45);">
+        <div class="card-header" style="margin-bottom:8px;">
+          <div class="card-title">🏋️ Workout Presets (Sunday Gate)</div>
+          <span class="badge" id="activeProgramBadge">6-Day PPL</span>
+        </div>
+        <div class="muted" id="programGateNote" style="margin-bottom:8px;font-size:12px;">
+          Preset changes lock in on Sundays for next week. Crew members only pick presets.
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>Select Preset</label>
+          <select id="presetSelect"></select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <button class="primary-btn" id="applyPresetBtn" style="padding:9px;font-size:12.5px;">Queue / Apply Preset</button>
+          <button class="secondary-btn" id="togglePreviewPresetBtn" style="font-size:12px;">Test Preview: OFF</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px dashed var(--border);">
+          <span style="font-size:12.5px;font-weight:700;">⚔️ RPG / System XP HUD</span>
+          <button class="pill-btn" id="toggleRpgEnabledBtn" type="button">ON</button>
+        </div>
+        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v6.40-PWA • sw: workout-tracker-pwa-v6.40</div>
+        <div class="backup-meta-tag" id="modalBackupStale">Last backup: never</div>
+      </div>
       <div class="card">
         <div class="card-title" style="margin-bottom:6px;">Storage Status</div>
         <div id="storageStatusText" class="muted" style="font-size:12.5px;">Checking storage...</div>
@@ -1139,11 +1209,11 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
           <div class="field">
             <label>Water Goal (Liters)</label>
-            <input type="number" step="0.5" min="1" max="10" id="waterGoalInput" />
+            <input type="number" step="0.5" min="1" max="10" id="waterGoalInput" / inputmode="decimal">
           </div>
           <div class="field">
             <label>Height (cm) — for BMI/BF%</label>
-            <input type="number" step="1" min="120" max="230" id="heightCmInput" />
+            <input type="number" step="1" min="120" max="230" id="heightCmInput" / inputmode="decimal">
           </div>
         </div>
         <button class="secondary-btn" id="saveSettingsBtn" style="width:100%;">Save Settings</button>
@@ -1165,7 +1235,7 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.33-PWA</span>
+          <span class="badge" id="appVersionBadge">v6.40-PWA</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
           Running built-in v6.12. Updates never touch your workouts or selfies.
@@ -1173,7 +1243,7 @@
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v6.33-PWA</span>
+            <span class="badge" id="currentChangelogVer">v6.40-PWA</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -1360,12 +1430,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.33-PWA';
+      const APP_VERSION = 'v6.40-PWA';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Rebuilt clean PWA index.html (v6.33-PWA) with manifest, icons & service worker registered',
-        'Strict per-date ownerDate filtering so extras never bleed when switching days on Today screen',
-        'Keeps separate Submit Body Measurements button, Sunday check-in & heatmap date-jump fix'
+        'Fixed Preset Catalog (6-Day PPL default, Upper/Lower, Bro Split, Double Muscle Daily Agonist, Cardio & Conditioning, Deload) with Sunday-gated switching & test-preview toggle',
+        'Optional RPG/System XP HUD (compact bar + collapsible quest/stat card) with ON/OFF toggle',
+        'Weekend-only dismissible backup banner with last-backup staleness indicator, Copy Last Workout, 60/90/120s rest chips, CSV/JSON backup & iOS safe-area polish'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -4955,6 +5025,499 @@
         });
       }
       redirectToCurrentDay();
+
+      // === v6.40-PWA PRESETS, RPG XP & QoL ENGINE ===
+      const PRESET_CATALOG = {
+        ppl_6day: {
+          id: 'ppl_6day',
+          name: 'Default 6-Day PPL (Your Build)',
+          days: PLAN
+        },
+        upper_lower: {
+          id: 'upper_lower',
+          name: 'Upper / Lower (4-Day + Buffer)',
+          days: {
+            1: { dayName: 'Day 1 – Upper A', short: 'Upper A', split: 'push', muscles: 'Chest, Back, Shoulders, Arms', exercises: [
+              { id: 'ul1_1', name: 'Flat Dumbbell Chest Press', alt: 'Incline DB Press', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'ul1_2', name: 'Chest-Supported Row', alt: 'Seated Cable Row', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'ul1_3', name: 'Lateral Raises', alt: 'Cable Lateral Raise', target: '3×12–15', sets: 3, reps: 12 },
+              { id: 'ul1_4', name: 'Triceps Rope Pushdown', alt: 'Overhead Cable Extension', target: '3×10–12', sets: 3, reps: 12 },
+              { id: 'ul1_5', name: 'Dumbbell Biceps Curl', alt: 'Hammer Curl', target: '2×10–12', sets: 2, reps: 12 }
+            ]},
+            2: { dayName: 'Day 2 – Lower A', short: 'Lower A', split: 'legs', muscles: 'Quads, Glutes, Hamstrings, Core', exercises: [
+              { id: 'ul2_1', name: 'Leg Press', alt: 'Hack Squat', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'ul2_2', name: 'Walking Lunges (Dumbbell)', alt: 'Stationary Lunges', target: '3×10/leg', sets: 3, reps: 10 },
+              { id: 'ul2_3', name: 'Lying Leg Curl', alt: 'Seated Leg Curl', target: '3×10–15', sets: 3, reps: 12 },
+              { id: 'ul2_4', name: '45° Back Extensions', alt: 'Weighted Back Extensions', target: '3×10–15', sets: 3, reps: 12 },
+              { id: 'ul2_5', name: 'Standing Calf Raises', alt: 'Seated Calf Raises', target: '4×12–20', sets: 4, reps: 15 }
+            ]},
+            3: { dayName: 'Day 3 – Mobility & Walk', short: 'Walk', split: 'rest', muscles: 'Active Recovery', exercises: [
+              { id: 'ul3_1', name: 'Stretching / Mobility Flow', alt: 'Foam Rolling', target: '15–20 min', sets: 1, reps: 15 },
+              { id: 'ul3_2', name: 'Dead Bugs', alt: 'Plank', target: '3×12', sets: 3, reps: 12 }
+            ]},
+            4: { dayName: 'Day 4 – Upper B', short: 'Upper B', split: 'pull', muscles: 'Back, Chest, Shoulders, Arms', exercises: [
+              { id: 'ul4_1', name: 'Seated Cable Row', alt: 'Chest-Supported Row', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'ul4_2', name: 'Pull-Ups', alt: 'Lat Pulldown (Wide Grip)', target: '3×5–8', sets: 3, reps: 6 },
+              { id: 'ul4_3', name: 'Incline DB Press', alt: 'Cable Fly (Mid)', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'ul4_4', name: 'Rear Delt Fly (Dumbbell)', alt: 'Face Pull', target: '3×12–15', sets: 3, reps: 15 },
+              { id: 'ul4_5', name: 'Incline Dumbbell Curl', alt: 'Hammer Curl', target: '2×10–12', sets: 2, reps: 12 }
+            ]},
+            5: { dayName: 'Day 5 – Lower B', short: 'Lower B', split: 'legs', muscles: 'Hamstrings, Quads, Calves', exercises: [
+              { id: 'ul5_1', name: 'Seated Leg Curl', alt: 'Lying Leg Curl', target: '3×10–15', sets: 3, reps: 12 },
+              { id: 'ul5_2', name: 'Leg Extension', alt: 'Step-Ups', target: '3×12–15', sets: 3, reps: 12 },
+              { id: 'ul5_3', name: 'Weighted Back Extensions', alt: 'Glute Bridge', target: '3×10–15', sets: 3, reps: 12 },
+              { id: 'ul5_4', name: 'Seated Calf Raises', alt: 'Standing Calf Raises', target: '4×12–20', sets: 4, reps: 15 },
+              { id: 'ul5_5', name: 'Lying Leg Raises', alt: 'Decline Crunch', target: '3×10–15', sets: 3, reps: 12 }
+            ]},
+            6: { dayName: 'Day 6 – Conditioning & Arms', short: 'Cond', split: 'push', muscles: 'Cardio & Accessories', exercises: [
+              { id: 'ul6_1', name: 'Hammer Curl', alt: 'Dumbbell Biceps Curl', target: '3×10–12', sets: 3, reps: 12 },
+              { id: 'ul6_2', name: 'Triceps Rope Pushdown', alt: 'Overhead Dumbbell Extension', target: '3×10–12', sets: 3, reps: 12 },
+              { id: 'ul6_3', name: 'Pallof Press', alt: 'Dead Bugs', target: '3×12', sets: 3, reps: 12 }
+            ]},
+            7: PLAN[7]
+          }
+        },
+        bro_split: {
+          id: 'bro_split',
+          name: 'Bro Split (5-Day Classic)',
+          days: {
+            1: { dayName: 'Day 1 – Chest', short: 'Chest', split: 'push', muscles: 'Chest', exercises: [
+              { id: 'bs1_1', name: 'Flat Dumbbell Chest Press', alt: 'Incline DB Press', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'bs1_2', name: 'Incline DB Press', alt: 'Incline Machine Chest Press', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'bs1_3', name: 'Cable Fly (Mid)', alt: 'Pec Deck Machine', target: '3×12–15', sets: 3, reps: 12 },
+              { id: 'bs1_4', name: 'Parallel Bar Dips', alt: 'Chest Dips (Weighted)', target: '2×8–12', sets: 2, reps: 10 }
+            ]},
+            2: { dayName: 'Day 2 – Back', short: 'Back', split: 'pull', muscles: 'Back & Lower Back', exercises: [
+              { id: 'bs2_1', name: 'Pull-Ups', alt: 'Lat Pulldown (Wide Grip)', target: '3×5–8', sets: 3, reps: 6 },
+              { id: 'bs2_2', name: 'Chest-Supported Row', alt: 'Seated Cable Row', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'bs2_3', name: 'Lat Pulldown (Wide Grip)', alt: 'Single-Arm Lat Pulldown', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'bs2_4', name: 'Weighted Back Extensions', alt: '45° Back Extensions', target: '3×10–15', sets: 3, reps: 12 }
+            ]},
+            3: { dayName: 'Day 3 – Shoulders & Traps', short: 'Delts', split: 'push', muscles: 'Shoulders & Traps', exercises: [
+              { id: 'bs3_1', name: 'Dumbbell Shoulder Press', alt: 'Arnold Press', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'bs3_2', name: 'Dumbbell Lateral Raises', alt: 'Cable Lateral Raise', target: '3×12–15', sets: 3, reps: 15 },
+              { id: 'bs3_3', name: 'Rear Delt Fly (Dumbbell)', alt: 'Face Pull', target: '3×12–15', sets: 3, reps: 15 },
+              { id: 'bs3_4', name: 'Dumbbell Shrugs', alt: 'Barbell Shrugs', target: '3×12–15', sets: 3, reps: 15 }
+            ]},
+            4: { dayName: 'Day 4 – Legs & Core', short: 'Legs', split: 'legs', muscles: 'Quads, Hamstrings, Calves, Core', exercises: [
+              { id: 'bs4_1', name: 'Leg Press', alt: 'Hack Squat', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'bs4_2', name: 'Leg Extension', alt: 'Walking Lunges (Dumbbell)', target: '3×12–15', sets: 3, reps: 12 },
+              { id: 'bs4_3', name: 'Lying Leg Curl', alt: 'Seated Leg Curl', target: '3×10–15', sets: 3, reps: 12 },
+              { id: 'bs4_4', name: 'Standing Calf Raises', alt: 'Seated Calf Raises', target: '4×12–20', sets: 4, reps: 15 },
+              { id: 'bs4_5', name: 'Decline Crunch', alt: 'Lying Leg Raises', target: '3×15–20', sets: 3, reps: 15 }
+            ]},
+            5: { dayName: 'Day 5 – Arms', short: 'Arms', split: 'pull', muscles: 'Biceps, Triceps, Forearms', exercises: [
+              { id: 'bs5_1', name: 'EZ-Bar Curl', alt: 'Dumbbell Biceps Curl', target: '3×10–12', sets: 3, reps: 12 },
+              { id: 'bs5_2', name: 'Incline Dumbbell Curl', alt: 'Hammer Curl', target: '3×10–12', sets: 3, reps: 12 },
+              { id: 'bs5_3', name: 'Triceps Rope Pushdown', alt: 'Overhead Cable Extension', target: '3×10–15', sets: 3, reps: 12 },
+              { id: 'bs5_4', name: 'Overhead Dumbbell Extension', alt: 'Skull Crushers (EZ-Bar)', target: '2×10–12', sets: 2, reps: 12 }
+            ]},
+            6: { dayName: 'Day 6 – Cardio & Core', short: 'Cardio', split: 'rest', muscles: 'Core & Walking', exercises: [
+              { id: 'bs6_1', name: 'Pallof Press', alt: 'Dead Bugs', target: '3×12', sets: 3, reps: 12 },
+              { id: 'bs6_2', name: 'Stretching / Mobility Flow', alt: 'Foam Rolling', target: '15 min', sets: 1, reps: 15 }
+            ]},
+            7: PLAN[7]
+          }
+        },
+        double_muscle_agonist: {
+          id: 'double_muscle_agonist',
+          name: 'Double Muscle Daily (Agonist)',
+          days: {
+            1: { dayName: 'Day 1 – Chest & Triceps A', short: 'Ch+Tri A', split: 'push', muscles: 'Chest, Triceps', exercises: [
+              { id: 'dm1_1', name: 'Flat Dumbbell Chest Press', alt: 'Incline DB Press', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'dm1_2', name: 'Incline DB Press', alt: 'Cable Fly (Mid)', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'dm1_3', name: 'Triceps Rope Pushdown', alt: 'Overhead Cable Extension', target: '3×10–15', sets: 3, reps: 12 },
+              { id: 'dm1_4', name: 'Overhead Dumbbell Extension', alt: 'Bench Dips', target: '2×10–12', sets: 2, reps: 12 }
+            ]},
+            2: { dayName: 'Day 2 – Back & Biceps A', short: 'Bk+Bi A', split: 'pull', muscles: 'Back, Biceps', exercises: [
+              { id: 'dm2_1', name: 'Pull-Ups', alt: 'Lat Pulldown (Wide Grip)', target: '3×5–8', sets: 3, reps: 6 },
+              { id: 'dm2_2', name: 'Chest-Supported Row', alt: 'Seated Cable Row', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'dm2_3', name: 'Dumbbell Biceps Curl', alt: 'EZ-Bar Curl', target: '3×10–12', sets: 3, reps: 12 },
+              { id: 'dm2_4', name: 'Incline Dumbbell Curl', alt: 'Hammer Curl', target: '2×10–12', sets: 2, reps: 12 }
+            ]},
+            3: { dayName: 'Day 3 – Legs, Calves & Core A', short: 'Lg+Cr A', split: 'legs', muscles: 'Quads, Hamstrings, Calves, Core', exercises: [
+              { id: 'dm3_1', name: 'Leg Press', alt: 'Hack Squat', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'dm3_2', name: 'Walking Lunges (Dumbbell)', alt: 'Leg Extension', target: '3×10/leg', sets: 3, reps: 10 },
+              { id: 'dm3_3', name: 'Standing Calf Raises', alt: 'Seated Calf Raises', target: '4×12–20', sets: 4, reps: 15 },
+              { id: 'dm3_4', name: 'Decline Crunch', alt: 'Dead Bugs', target: '3×15–20', sets: 3, reps: 15 }
+            ]},
+            4: { dayName: 'Day 4 – Chest & Triceps B', short: 'Ch+Tri B', split: 'push', muscles: 'Chest, Triceps', exercises: [
+              { id: 'dm4_1', name: 'Incline DB Press', alt: 'Flat Dumbbell Chest Press', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'dm4_2', name: 'Pec Deck Machine', alt: 'Cable Fly (Mid)', target: '3×12–15', sets: 3, reps: 12 },
+              { id: 'dm4_3', name: 'Parallel Bar Dips', alt: 'Triceps Rope Pushdown', target: '2×8–12', sets: 2, reps: 10 },
+              { id: 'dm4_4', name: 'Skull Crushers (EZ-Bar)', alt: 'Overhead Cable Extension', target: '3×10–12', sets: 3, reps: 12 }
+            ]},
+            5: { dayName: 'Day 5 – Back & Biceps B', short: 'Bk+Bi B', split: 'pull', muscles: 'Back, Biceps', exercises: [
+              { id: 'dm5_1', name: 'Seated Cable Row', alt: 'Chest-Supported Row', target: '3×8–12', sets: 3, reps: 10 },
+              { id: 'dm5_2', name: 'Single-Arm Lat Pulldown', alt: 'Face Pull', target: '3×10–12', sets: 3, reps: 12 },
+              { id: 'dm5_3', name: 'Hammer Curl', alt: 'Concentration Curl', target: '3×10–12', sets: 3, reps: 12 },
+              { id: 'dm5_4', name: 'Concentration Curl', alt: 'Preacher Curl (EZ-Bar)', target: '2×10–12', sets: 2, reps: 12 }
+            ]},
+            6: { dayName: 'Day 6 – Legs, Calves & Core B', short: 'Lg+Cr B', split: 'legs', muscles: 'Hamstrings, Glutes, Calves, Core', exercises: [
+              { id: 'dm6_1', name: '45° Back Extensions', alt: 'Weighted Back Extensions', target: '3×10–15', sets: 3, reps: 12 },
+              { id: 'dm6_2', name: 'Lying Leg Curl', alt: 'Seated Leg Curl', target: '3×10–15', sets: 3, reps: 12 },
+              { id: 'dm6_3', name: 'Seated Calf Raises', alt: 'Standing Calf Raises', target: '4×12–20', sets: 4, reps: 15 },
+              { id: 'dm6_4', name: 'Lying Leg Raises', alt: 'Pallof Press', target: '3×10–15', sets: 3, reps: 12 }
+            ]},
+            7: PLAN[7]
+          }
+        },
+        cardio_cond: {
+          id: 'cardio_cond',
+          name: 'Cardio & Conditioning (Cut)',
+          days: {
+            1: { dayName: 'Day 1 – Conditioning A', short: 'Cardio A', split: 'rest', muscles: 'Cardio & Core', exercises: [
+              { id: 'cc1_1', name: 'Push-Ups', alt: 'Incline Push-Ups', target: '3×12–15', sets: 3, reps: 12 },
+              { id: 'cc1_2', name: 'Dead Bugs', alt: 'Plank', target: '3×12', sets: 3, reps: 12 }
+            ]},
+            2: { dayName: 'Day 2 – Low-Impact Circuit', short: 'Circuit', split: 'pull', muscles: 'Back & Core', exercises: [
+              { id: 'cc2_1', name: 'Lat Pulldown (Wide Grip)', alt: 'Seated Cable Row', target: '2×12–15', sets: 2, reps: 12 },
+              { id: 'cc2_2', name: 'Plank', alt: 'Dead Bugs', target: '3×45s', sets: 3, reps: 45 }
+            ]},
+            3: { dayName: 'Day 3 – Tempo Core', short: 'Core', split: 'rest', muscles: 'Abs & Mobility', exercises: [
+              { id: 'cc3_1', name: 'Decline Crunch', alt: 'Lying Leg Raises', target: '3×15–20', sets: 3, reps: 15 },
+              { id: 'cc3_2', name: 'Stretching / Mobility Flow', alt: 'Foam Rolling', target: '10 min', sets: 1, reps: 10 }
+            ]},
+            4: { dayName: 'Day 4 – Conditioning B', short: 'Cardio B', split: 'push', muscles: 'Chest & Core', exercises: [
+              { id: 'cc4_1', name: 'Flat Dumbbell Chest Press', alt: 'Push-Ups', target: '2×12–15', sets: 2, reps: 12 },
+              { id: 'cc4_2', name: 'Lying Leg Raises', alt: 'Pallof Press', target: '3×12–15', sets: 3, reps: 12 }
+            ]},
+            5: { dayName: 'Day 5 – Lower Recovery', short: 'Lower', split: 'legs', muscles: 'Glutes & Calves', exercises: [
+              { id: 'cc5_1', name: 'Glute Bridge', alt: '45° Back Extensions', target: '3×15–20', sets: 3, reps: 15 },
+              { id: 'cc5_2', name: 'Standing Calf Raises', alt: 'Seated Calf Raises', target: '3×15–20', sets: 3, reps: 15 }
+            ]},
+            6: { dayName: 'Day 6 – Mobility Ride', short: 'Mobility', split: 'rest', muscles: 'Mobility', exercises: [
+              { id: 'cc6_1', name: 'Stretching / Mobility Flow', alt: 'Foam Rolling', target: '15 min', sets: 1, reps: 15 }
+            ]},
+            7: PLAN[7]
+          }
+        },
+        deload_week: {
+          id: 'deload_week',
+          name: 'Recovery / Deload Week',
+          days: {
+            1: { dayName: 'Day 1 – Deload A', short: 'Deload A', split: 'rest', muscles: 'Light Recovery', exercises: [
+              { id: 'dl1_1', name: 'Flat Dumbbell Chest Press', alt: 'Push-Ups', target: '2×10', sets: 2, reps: 10 },
+              { id: 'dl1_2', name: 'Seated Cable Row', alt: 'Lat Pulldown (Wide Grip)', target: '2×10', sets: 2, reps: 10 }
+            ]},
+            2: { dayName: 'Day 2 – Deload B', short: 'Deload B', split: 'rest', muscles: 'Light Recovery', exercises: [
+              { id: 'dl2_1', name: 'Leg Press', alt: 'Bodyweight Squats', target: '2×10', sets: 2, reps: 10 },
+              { id: 'dl2_2', name: '45° Back Extensions', alt: 'Glute Bridge', target: '2×12', sets: 2, reps: 12 }
+            ]},
+            3: { dayName: 'Day 3 – Mobility', short: 'Mobility', split: 'rest', muscles: 'Recovery', exercises: [
+              { id: 'dl3_1', name: 'Stretching / Mobility Flow', alt: 'Foam Rolling', target: '15 min', sets: 1, reps: 15 }
+            ]},
+            4: { dayName: 'Day 4 – Deload C', short: 'Deload C', split: 'rest', muscles: 'Light Recovery', exercises: [
+              { id: 'dl4_1', name: 'Dumbbell Shoulder Press', alt: 'Lateral Raises', target: '2×10', sets: 2, reps: 10 },
+              { id: 'dl4_2', name: 'Triceps Rope Pushdown', alt: 'Dumbbell Biceps Curl', target: '2×12', sets: 2, reps: 12 }
+            ]},
+            5: { dayName: 'Day 5 – Deload D', short: 'Deload D', split: 'rest', muscles: 'Light Recovery', exercises: [
+              { id: 'dl5_1', name: 'Lying Leg Curl', alt: 'Seated Calf Raises', target: '2×12', sets: 2, reps: 12 },
+              { id: 'dl5_2', name: 'Dead Bugs', alt: 'Plank', target: '2×12', sets: 2, reps: 12 }
+            ]},
+            6: { dayName: 'Day 6 – Light Walk', short: 'Walk', split: 'rest', muscles: 'Recovery', exercises: [
+              { id: 'dl6_1', name: 'Stretching / Mobility Flow', alt: 'Foam Rolling', target: '15 min', sets: 1, reps: 15 }
+            ]},
+            7: PLAN[7]
+          }
+        }
+      };
+
+      if (!state.activeProgramId || !PRESET_CATALOG[state.activeProgramId]) state.activeProgramId = 'ppl_6day';
+      if (state.rpgEnabled === undefined) state.rpgEnabled = true;
+      if (!state.previewPresetMode) state.previewPresetMode = false;
+
+      // Promote pending program on Monday automatically
+      (function promotePendingProgramIfMonday() {
+        var today = new Date();
+        var todayIso = toIso(today);
+        if (today.getDay() === 1 && state.pendingProgramId && PRESET_CATALOG[state.pendingProgramId] && state.pendingEffectiveDate !== todayIso) {
+          state.activeProgramId = state.pendingProgramId;
+          state.pendingProgramId = '';
+          state.pendingEffectiveDate = todayIso;
+          saveState();
+        }
+      })();
+
+      var _origGetEffectivePlan = getEffectivePlan;
+      getEffectivePlan = function(rec) {
+        if (rec && rec.isRestOverride && rec.planDay !== 7) return REST_LIGHT_PLAN;
+        var prog = PRESET_CATALOG[state.activeProgramId] || PRESET_CATALOG.ppl_6day;
+        var pDays = (prog && prog.days) ? prog.days : PLAN;
+        return pDays[rec.planDay] || PLAN[rec.planDay] || PLAN[1];
+      };
+
+      function computeRpgSummary() {
+        var totalXp = 0;
+        var strXp = 0, endXp = 0, vitXp = 0, dexXp = 0;
+        var prSeen = {};
+        var dates = Object.keys(state.days || {}).sort();
+        dates.forEach(function(iso) {
+          var rec = state.days[iso];
+          if (!rec) return;
+          var allEx = getAllExercisesForDay(rec, iso);
+          var doneCnt = 0;
+          var daySetXp = 0;
+          allEx.forEach(function(ex) {
+            if (!ex.done) return;
+            doneCnt++;
+            var cls = classifyExercise(ex.name);
+            var isCore = cls.group.indexOf('Abs') !== -1 || cls.group.indexOf('Mobility') !== -1 || ex.isIso;
+            (ex.setLogs || []).forEach(function(sl) {
+              if (sl.tag === 'W') return;
+              var bonus = (sl.tag === 'D' || sl.tag === 'F') ? 20 : 15;
+              daySetXp += bonus;
+              if (isCore) dexXp += bonus; else strXp += bonus;
+              var w = Number(sl.weight) || 0;
+              var r = Number(sl.reps) || 0;
+              var k = normExKey(ex.name);
+              var score = ex.isIso ? r : calcEst1RM(w, r || 1);
+              if (score > 0) {
+                if (prSeen[k] !== undefined && score > prSeen[k]) {
+                  daySetXp += 100;
+                  strXp += 100;
+                }
+                if (prSeen[k] === undefined || score > prSeen[k]) prSeen[k] = score;
+              }
+            });
+          });
+          if (allEx.length > 0 && doneCnt === allEx.length) {
+            daySetXp += 75;
+            strXp += 75;
+          }
+          var cardioMin = getCombinedCardio(rec).reduce(function(a, c) { return a + (Number(c.min) || 0); }, 0);
+          var cardioXp = Math.min(90, cardioMin * 3);
+          endXp += cardioXp;
+          var waterXp = ((rec.waterMl || 0) >= (state.waterGoalMl || 3500)) ? 50 : 0;
+          vitXp += waterXp;
+          var m = rec.measurements || {};
+          var sundayXp = (m.waist || m.chest || m.arms || m.neck || m.thighs || rec.selfie) ? 120 : 0;
+          dexXp += sundayXp;
+          var recovXp = (doneCnt === 0 && (rec.isRestOverride || rec.planDay === 7)) ? 40 : 0;
+          vitXp += recovXp;
+          totalXp += daySetXp + cardioXp + waterXp + sundayXp + recovXp;
+        });
+        var level = Math.floor(Math.sqrt(totalXp / 100)) + 1;
+        var curLvBase = Math.pow(level - 1, 2) * 100;
+        var nextLvBase = Math.pow(level, 2) * 100;
+        var pct = Math.max(0, Math.min(100, Math.round(((totalXp - curLvBase) / Math.max(1, nextLvBase - curLvBase)) * 100)));
+        var rank = level >= 35 ? 'S' : level >= 25 ? 'A' : level >= 17 ? 'B' : level >= 10 ? 'C' : level >= 5 ? 'D' : 'E';
+        return { totalXp: totalXp, level: level, rank: rank, pct: pct, strXp: strXp, endXp: endXp, vitXp: vitXp, dexXp: dexXp };
+      }
+
+      function formatBackupAge() {
+        var ts = Number(state.lastBackupAt) || 0;
+        if (!ts) return 'Last backup: never';
+        var days = Math.floor((Date.now() - ts) / 86400000);
+        if (days <= 0) return 'Last backup: today';
+        return 'Last backup: ' + days + 'd ago';
+      }
+
+      function updateBackupTimestamps() {
+        state.lastBackupAt = Date.now();
+        saveState();
+        var txt = formatBackupAge();
+        var b1 = document.getElementById('bannerBackupStale');
+        var b2 = document.getElementById('modalBackupStale');
+        if (b1) b1.textContent = txt;
+        if (b2) b2.textContent = txt;
+      }
+
+      var _origCopyTextSafe = copyTextSafe;
+      copyTextSafe = function(txt, okMsg) {
+        _origCopyTextSafe(txt, okMsg);
+        if (okMsg && okMsg.toLowerCase().indexOf('backup') !== -1) updateBackupTimestamps();
+      };
+
+      var _origRenderToday = renderToday;
+      renderToday = function() {
+        _origRenderToday();
+        // Weekend-only dismissible backup banner
+        var banner = document.getElementById('pwaBackupBanner');
+        if (banner) {
+          var wd = parseIso(currentDate).getDay();
+          var isWeekend = (wd === 0 || wd === 6);
+          var dismissed = state.backupBannerDismissedDate === currentDate;
+          banner.style.display = (isWeekend && !dismissed) ? 'block' : 'none';
+          var bStale = document.getElementById('bannerBackupStale');
+          if (bStale) bStale.textContent = formatBackupAge();
+        }
+        // Sunday prefill check-in button
+        var dupSunBtn = document.getElementById('dupPrevSundayBtn');
+        if (dupSunBtn) {
+          var rec = getDayReadOnly(currentDate);
+          dupSunBtn.style.display = (rec.planDay === 7) ? 'inline-flex' : 'none';
+        }
+        // RPG HUD
+        var rpgCard = document.getElementById('rpgHudCard');
+        if (rpgCard) {
+          rpgCard.style.display = state.rpgEnabled ? 'block' : 'none';
+          if (state.rpgEnabled) {
+            var r = computeRpgSummary();
+            document.getElementById('rpgRankBadge').textContent = 'Rank ' + r.rank + ' • Lv ' + r.level;
+            document.getElementById('rpgXpText').textContent = r.totalXp.toLocaleString() + ' XP';
+            document.getElementById('rpgXpBar').style.width = r.pct + '%';
+            document.getElementById('rpgStatsGrid').innerHTML =
+              '<div class="rpg-stat-box"><small>STR</small><strong>' + r.strXp + '</strong></div>' +
+              '<div class="rpg-stat-box"><small>END</small><strong>' + r.endXp + '</strong></div>' +
+              '<div class="rpg-stat-box"><small>VIT</small><strong>' + r.vitXp + '</strong></div>' +
+              '<div class="rpg-stat-box"><small>DEX</small><strong>' + r.dexXp + '</strong></div>';
+            document.getElementById('rpgQuestsList').innerHTML =
+              '• Sets: +15 XP (D/F +20) • Full Clear: +75 XP • New PR: +100 XP<br>' +
+              '• Water Goal: +50 XP • Cardio: +3/min (max 90) • Sun Check-In: +120 XP';
+          }
+        }
+      };
+
+      document.getElementById('toggleRpgCardBtn').addEventListener('click', function() {
+        document.getElementById('rpgCollapsePanel').classList.toggle('open');
+      });
+
+      document.getElementById('dismissBackupBannerBtn').addEventListener('click', function() {
+        state.backupBannerDismissedDate = currentDate;
+        saveState();
+        renderToday();
+        showToast('Backup reminder dismissed for today');
+      });
+
+      document.querySelectorAll('[data-rest-preset]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var sec = Number(btn.dataset.restPreset) || 90;
+          state.restTimerSec = sec;
+          state.restTimerEnabled = true;
+          saveState();
+          updateRestTimerUI();
+          showToast('Rest timer set to ' + sec + 's');
+        });
+      });
+
+      document.getElementById('copyLastWorkoutBtn').addEventListener('click', function() {
+        var rec = ensureDay(currentDate);
+        var targetPlanDay = rec.planDay;
+        var dates = Object.keys(state.days || {}).sort().reverse();
+        var srcRec = null;
+        for (var i = 0; i < dates.length; i++) {
+          if (dates[i] >= currentDate) continue;
+          var cand = state.days[dates[i]];
+          if (cand && cand.planDay === targetPlanDay && Object.keys(cand.exercises || {}).length > 0) {
+            srcRec = cand;
+            break;
+          }
+        }
+        if (!srcRec) { showToast('No previous matching split found'); return; }
+        Object.keys(srcRec.exercises || {}).forEach(function(k) {
+          var s = srcRec.exercises[k];
+          if (!s) return;
+          rec.exercises[k] = Object.assign({}, cloneJsonSafe(s, {}), { done: false });
+        });
+        saveState();
+        renderToday();
+        showToast('Copied last matching split structure');
+      });
+
+      document.getElementById('dupPrevSundayBtn').addEventListener('click', function() {
+        var dates = Object.keys(state.days || {}).sort().reverse();
+        for (var i = 0; i < dates.length; i++) {
+          if (dates[i] >= currentDate) continue;
+          var cand = state.days[dates[i]];
+          if (cand && cand.planDay === 7 && cand.measurements) {
+            var rec = ensureDay(currentDate);
+            rec.measurements = Object.assign({}, rec.measurements, {
+              neck: cand.measurements.neck || rec.measurements.neck,
+              unit: cand.measurements.unit || state.measureUnit || 'in'
+            });
+            saveState();
+            renderToday();
+            showToast('Prefilled neck & unit from ' + dates[i]);
+            return;
+          }
+        }
+        showToast('No previous Sunday check-in found');
+      });
+
+      function syncPresetModalUi() {
+        var sel = document.getElementById('presetSelect');
+        if (sel) {
+          sel.innerHTML = Object.keys(PRESET_CATALOG).map(function(k) {
+            var p = PRESET_CATALOG[k];
+            return '<option value="' + k + '"' + (state.activeProgramId === k ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>';
+          }).join('');
+        }
+        var curProg = PRESET_CATALOG[state.activeProgramId] || PRESET_CATALOG.ppl_6day;
+        var badge = document.getElementById('activeProgramBadge');
+        if (badge) badge.textContent = curProg.name.split(' (')[0];
+        var gateNote = document.getElementById('programGateNote');
+        var isSun = new Date().getDay() === 0;
+        var hasNoLogs = Object.keys(state.days || {}).length === 0;
+        if (gateNote) {
+          if (state.pendingProgramId && PRESET_CATALOG[state.pendingProgramId]) {
+            gateNote.textContent = 'Queued for Monday: ' + PRESET_CATALOG[state.pendingProgramId].name + '. Past logs stay untouched.';
+          } else if (isSun || hasNoLogs || state.previewPresetMode) {
+            gateNote.textContent = 'Switching ready (Sunday / onboarding / preview mode). Past YYYY-MM-DD logs stay untouched.';
+          } else {
+            gateNote.textContent = 'Weekday lock: normal switches queue for Sunday/Monday. Toggle Test Preview to preview now.';
+          }
+        }
+        var prevBtn = document.getElementById('togglePreviewPresetBtn');
+        if (prevBtn) prevBtn.textContent = 'Test Preview: ' + (state.previewPresetMode ? 'ON' : 'OFF');
+        var rpgBtn = document.getElementById('toggleRpgEnabledBtn');
+        if (rpgBtn) rpgBtn.textContent = state.rpgEnabled ? 'ON' : 'OFF';
+        var readyEl = document.getElementById('crewReadinessLine');
+        if (readyEl) {
+          readyEl.textContent = 'Readiness: ' + APP_VERSION + ' • days: ' + Object.keys(state.days || {}).length + ' • ' + storageMode;
+        }
+        var mStale = document.getElementById('modalBackupStale');
+        if (mStale) mStale.textContent = formatBackupAge();
+      }
+
+      var _origOpenSettings3 = openSettingsModal;
+      openSettingsModal = function() {
+        _origOpenSettings3();
+        syncPresetModalUi();
+      };
+      document.getElementById('editWaterGoalBtn').removeEventListener('click', _origOpenSettings3);
+      document.getElementById('openModalBtn').removeEventListener('click', _origOpenSettings3);
+      document.getElementById('editWaterGoalBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('openModalBtn').addEventListener('click', openSettingsModal);
+
+      document.getElementById('applyPresetBtn').addEventListener('click', function() {
+        var chosen = document.getElementById('presetSelect').value;
+        if (!PRESET_CATALOG[chosen]) return;
+        var isSun = new Date().getDay() === 0;
+        var hasNoLogs = Object.keys(state.days || {}).length === 0;
+        if (isSun || hasNoLogs || state.previewPresetMode) {
+          state.activeProgramId = chosen;
+          state.pendingProgramId = '';
+          saveState();
+          syncPresetModalUi();
+          renderToday();
+          showToast('Active preset: ' + PRESET_CATALOG[chosen].name);
+        } else {
+          state.pendingProgramId = chosen;
+          saveState();
+          syncPresetModalUi();
+          showToast('Queued for next week: ' + PRESET_CATALOG[chosen].name);
+        }
+      });
+
+      document.getElementById('togglePreviewPresetBtn').addEventListener('click', function() {
+        state.previewPresetMode = !state.previewPresetMode;
+        saveState();
+        syncPresetModalUi();
+        showToast('Test Preview ' + (state.previewPresetMode ? 'ON' : 'OFF'));
+      });
+
+      document.getElementById('toggleRpgEnabledBtn').addEventListener('click', function() {
+        state.rpgEnabled = !state.rpgEnabled;
+        saveState();
+        syncPresetModalUi();
+        renderToday();
+        showToast('RPG HUD ' + (state.rpgEnabled ? 'ON' : 'OFF'));
+      });
+
+      // Re-run renderToday once with v6.40 RPG HUD & weekend banner active
+      renderToday();
+
       renderChat();
       if (!state.profile || !state.profile.onboarded) {
         openIntroPage(false);
