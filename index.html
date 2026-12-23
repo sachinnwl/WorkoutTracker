@@ -684,7 +684,7 @@
     }
 
 
-    /* v6.41-PWA: RPG HUD, Program Switcher, Backup Staleness & iOS Polish */
+    /* v6.42-PWA: RPG HUD, Program Switcher, Backup Staleness & iOS Polish */
     .rpg-hud {
       background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(168,85,247,0.12));
       border: 1px solid rgba(125,211,252,0.35);
@@ -709,6 +709,14 @@
     .qol-toolbar { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
     .backup-meta-tag { font-size: 11px; color: #94a3b8; margin-top: 3px; }
     .app-shell { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
+
+    /* v6.42-PWA: Rest chip active state, inline title lock & toast undo */
+    .rest-toggle-btn.active-preset { border-color: rgba(34,197,94,0.65); background: var(--green-dim); color: #bbf7d0; }
+    .toast-undo-btn {
+      margin-left: 10px; background: #052e16; color: #86efac;
+      border: 1px solid rgba(134,239,172,0.5); border-radius: 999px;
+      padding: 2px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -770,14 +778,14 @@
       <div class="brand">
         <div>
           <h1>Workout Tracker</h1>
-          <small id="hdrSubtitle">6-Day PPL • Cardio • Body Metrics</small>
+          <small id="hdrSubtitle">6-Day PPL • Cardio</small>
         </div>
       </div>
       <div class="header-actions">
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data&nbsp;/&nbsp;Plan</button>
       </div>
-    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">PWA v6.41</span></header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">PWA v6.42</span></header>
 
     <main>
       <!-- TODAY TAB -->
@@ -892,12 +900,12 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title" id="workoutCardTitle">Tap Exercises to Complete</h3><button type="button" class="info-btn" data-info-key="livepr" title="How Live PRs, Tags & Rest Timer work">i</button>
+              <h3 class="card-title" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;"><span id="workoutCardTitle">Tap Exercises to Complete</span><button type="button" class="info-btn" data-info-key="livepr" title="How Live PRs, Tags & Rest Timer work" style="margin-left:0;flex-shrink:0;">i</button></h3>
               <div class="muted" id="workoutSplitSubLabel" style="margin-top:2px;">Split: PUSH • Push A</div>
             </div>
             <span class="muted" id="workoutProgressText">0 / 0 done</span>
           </div>
-          <div class="live-session-bar" id="liveSessionBar"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><span class="live-stat">Sets: <span id="liveSetsVal">0</span></span><span class="live-stat">Vol: <span id="liveVolVal">0 kg</span></span><span class="live-stat">PRs: <span id="livePrVal">0</span></span></div><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;"><button class="rest-toggle-btn" data-rest-preset="60">60s</button><button class="rest-toggle-btn" data-rest-preset="90">90s</button><button class="rest-toggle-btn" data-rest-preset="120">120s</button><button class="rest-toggle-btn on" id="toggleRestTimerBtn" title="Toggle auto rest timer">⏱ ON</button></div></div><div class="qol-toolbar"><button class="mini-btn blue" id="copyLastWorkoutBtn" type="button">↺ Copy Last Matching Split</button><button class="mini-btn" id="dupPrevSundayBtn" type="button" style="display:none;">📋 Prefill Last Sunday Check-In</button></div>
+          <div class="live-session-bar" id="liveSessionBar"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><span class="live-stat">Sets: <span id="liveSetsVal">0</span></span><span class="live-stat">Vol: <span id="liveVolVal">0 kg</span></span><span class="live-stat">PRs: <span id="livePrVal">0</span></span></div><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;"><button class="rest-toggle-btn" data-rest-preset="60">60s</button><button class="rest-toggle-btn" data-rest-preset="90">90s</button><button class="rest-toggle-btn" data-rest-preset="120">120s</button><button class="rest-toggle-btn on" id="toggleRestTimerBtn" title="Toggle auto rest timer">⏱ ON</button></div></div><div class="qol-toolbar"><button class="mini-btn blue" id="copyLastWorkoutBtn" type="button">↺ Copy Last Matching Split</button><button class="mini-btn" id="clearChecksBtn" type="button" title="Uncheck exercises while keeping weights &amp; sets">☐ Clear Checks</button><button class="mini-btn" id="dupPrevSundayBtn" type="button" style="display:none;">📋 Prefill Last Sunday Check-In</button></div>
           <div id="exerciseList"></div>
         </div>
 
@@ -1193,7 +1201,7 @@
           <span style="font-size:12.5px;font-weight:700;">⚔️ RPG / System XP HUD</span>
           <button class="pill-btn" id="toggleRpgEnabledBtn" type="button">ON</button>
         </div>
-        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v6.41-PWA • sw: workout-tracker-pwa-v6.41</div>
+        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v6.42-PWA • sw: workout-tracker-pwa-v6.42</div>
         <div class="backup-meta-tag" id="modalBackupStale">Last backup: never</div>
       </div>
       <div class="card">
@@ -1235,7 +1243,7 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.41-PWA</span>
+          <span class="badge" id="appVersionBadge">v6.42-PWA</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
           Running built-in v6.12. Updates never touch your workouts or selfies.
@@ -1243,7 +1251,7 @@
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v6.41-PWA</span>
+            <span class="badge" id="currentChangelogVer">v6.42-PWA</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -1430,12 +1438,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.41-PWA';
+      const APP_VERSION = 'v6.42-PWA';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Fixed Preset Catalog (6-Day PPL default, Upper/Lower, Bro Split, Double Muscle Daily Agonist, Cardio & Conditioning, Deload) with Sunday-gated switching & test-preview toggle',
-        'Optional RPG/System XP HUD (compact bar + collapsible quest/stat card) with ON/OFF toggle',
-        'Weekend-only dismissible backup banner with last-backup staleness indicator, Copy Last Workout, 60/90/120s rest chips, CSV/JSON backup & iOS safe-area polish'
+        'Header cleanup: removed Body Metrics from subtitle & locked info (i) button beside Tap Exercises to Complete',
+        'Active rest chip highlight (60s/90s/120s), Clear Checks (keep weights/sets) & 1-step Undo toast',
+        'Includes v6.41 expanded 212-exercise library, fixed presets with Sunday gating & optional RPG XP HUD'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -2841,9 +2849,9 @@
         currentDate = normalizeIsoKey(currentDate);
         const rec = getDayReadOnly(currentDate);
         if (state.profile && state.profile.name) {
-          document.getElementById('hdrSubtitle').textContent = state.profile.name + ' • 6-Day PPL • Body Metrics';
+          document.getElementById('hdrSubtitle').textContent = state.profile.name + ' • 6-Day PPL';
         } else {
-          document.getElementById('hdrSubtitle').textContent = '6-Day PPL • Cardio • Body Metrics';
+          document.getElementById('hdrSubtitle').textContent = '6-Day PPL • Cardio';
         }
         const plan = getEffectivePlan(rec);
         const isRest = plan.split === 'rest';
@@ -5049,7 +5057,7 @@
       }
       redirectToCurrentDay();
 
-      // === v6.41-PWA PRESETS, RPG XP & QoL ENGINE ===
+      // === v6.42-PWA PRESETS, RPG XP & QoL ENGINE ===
       const PRESET_CATALOG = {
         ppl_6day: {
           id: 'ppl_6day',
@@ -5537,6 +5545,74 @@
         renderToday();
         showToast('RPG HUD ' + (state.rpgEnabled ? 'ON' : 'OFF'));
       });
+
+
+      // === v6.42-PWA QoL ENHANCEMENTS ===
+      let lastUndoSnapshot = null;
+      function saveUndoSnapshot() {
+        try { lastUndoSnapshot = JSON.stringify(state); } catch (e) { lastUndoSnapshot = null; }
+      }
+      function showUndoToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.innerHTML = escapeHtml(msg) + ' <button type="button" class="toast-undo-btn" id="toastUndoBtn">Undo</button>';
+        el.classList.add('show');
+        const ub = document.getElementById('toastUndoBtn');
+        if (ub) {
+          ub.onclick = function(ev) {
+            ev.stopPropagation();
+            if (lastUndoSnapshot) {
+              try {
+                state = JSON.parse(lastUndoSnapshot);
+                lastUndoSnapshot = null;
+                saveState();
+                renderToday();
+                el.classList.remove('show');
+                showToast('Undone!');
+              } catch (err) {}
+            }
+          };
+        }
+        clearTimeout(el._t);
+        el._t = setTimeout(function() { el.classList.remove('show'); }, 4500);
+      }
+
+      // Highlight active rest timer preset chip (60s / 90s / 120s)
+      var _origUpdateRestTimerUI_v642 = updateRestTimerUI;
+      updateRestTimerUI = function() {
+        _origUpdateRestTimerUI_v642();
+        var curDur = getRestDuration();
+        document.querySelectorAll('[data-rest-preset]').forEach(function(btn) {
+          btn.classList.toggle('active-preset', Number(btn.dataset.restPreset) === curDur);
+        });
+      };
+      updateRestTimerUI();
+
+      // Clear checkmarks while keeping logged weights & sets
+      var clearChecksBtnEl = document.getElementById('clearChecksBtn');
+      if (clearChecksBtnEl) {
+        clearChecksBtnEl.addEventListener('click', function() {
+          var rec = ensureDay(currentDate);
+          var hadDone = false;
+          Object.keys(rec.exercises || {}).forEach(function(k) {
+            if (rec.exercises[k] && rec.exercises[k].done) hadDone = true;
+          });
+          (rec.extras || []).forEach(function(ext) {
+            if (ext && ext.done) hadDone = true;
+          });
+          if (!hadDone) { showToast('No checkmarks to clear today'); return; }
+          saveUndoSnapshot();
+          Object.keys(rec.exercises || {}).forEach(function(k) {
+            if (rec.exercises[k]) rec.exercises[k].done = false;
+          });
+          (rec.extras || []).forEach(function(ext) {
+            if (ext) ext.done = false;
+          });
+          saveState();
+          renderToday();
+          showUndoToast('Cleared checkmarks');
+        });
+      }
 
       // Re-run renderToday once with v6.40 RPG HUD & weekend banner active
       renderToday();
