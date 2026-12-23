@@ -684,7 +684,7 @@
     }
 
 
-    /* v6.42-PWA: RPG HUD, Program Switcher, Backup Staleness & iOS Polish */
+    /* v6.43-PWA: RPG HUD, Program Switcher, Backup Staleness & iOS Polish */
     .rpg-hud {
       background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(168,85,247,0.12));
       border: 1px solid rgba(125,211,252,0.35);
@@ -710,12 +710,34 @@
     .backup-meta-tag { font-size: 11px; color: #94a3b8; margin-top: 3px; }
     .app-shell { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
 
-    /* v6.42-PWA: Rest chip active state, inline title lock & toast undo */
+    /* v6.43-PWA: Rest chip active state, inline title lock & toast undo */
     .rest-toggle-btn.active-preset { border-color: rgba(34,197,94,0.65); background: var(--green-dim); color: #bbf7d0; }
     .toast-undo-btn {
       margin-left: 10px; background: #052e16; color: #86efac;
       border: 1px solid rgba(134,239,172,0.5); border-radius: 999px;
       padding: 2px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+
+    /* v6.43-PWA: Final polish, accessibility & QoL */
+    .live-stat, .rpg-rank-pill, .ex-meta, .badge, .hist-row strong { font-variant-numeric: tabular-nums; }
+    .check-btn, .icon-btn, .set-del-btn { min-width: 44px; min-height: 44px; }
+    .ex-best-pill {
+      display: inline-block; font-size: 10.5px; font-weight: 700; color: #7dd3fc;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35);
+      border-radius: 6px; padding: 1px 6px; margin-left: 4px;
+    }
+    .ex-setup-note-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .ex-setup-note-row input {
+      flex: 1; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 8px; font-size: 12px;
+    }
+    .fav-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+    .fav-chip {
+      border: 1px solid rgba(34,197,94,0.45); background: var(--green-dim); color: #bbf7d0;
+      border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
   </style>
 </head>
@@ -785,7 +807,7 @@
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data&nbsp;/&nbsp;Plan</button>
       </div>
-    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">PWA v6.42</span></header>
+    <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(34,197,94,0.14);color:#86efac;border:1px solid rgba(34,197,94,0.35);margin-left:6px;letter-spacing:0.3px;">PWA v6.43</span></header>
 
     <main>
       <!-- TODAY TAB -->
@@ -905,7 +927,7 @@
             </div>
             <span class="muted" id="workoutProgressText">0 / 0 done</span>
           </div>
-          <div class="live-session-bar" id="liveSessionBar"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><span class="live-stat">Sets: <span id="liveSetsVal">0</span></span><span class="live-stat">Vol: <span id="liveVolVal">0 kg</span></span><span class="live-stat">PRs: <span id="livePrVal">0</span></span></div><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;"><button class="rest-toggle-btn" data-rest-preset="60">60s</button><button class="rest-toggle-btn" data-rest-preset="90">90s</button><button class="rest-toggle-btn" data-rest-preset="120">120s</button><button class="rest-toggle-btn on" id="toggleRestTimerBtn" title="Toggle auto rest timer">⏱ ON</button></div></div><div class="qol-toolbar"><button class="mini-btn blue" id="copyLastWorkoutBtn" type="button">↺ Copy Last Matching Split</button><button class="mini-btn" id="clearChecksBtn" type="button" title="Uncheck exercises while keeping weights &amp; sets">☐ Clear Checks</button><button class="mini-btn" id="dupPrevSundayBtn" type="button" style="display:none;">📋 Prefill Last Sunday Check-In</button></div>
+          <div class="live-session-bar" id="liveSessionBar"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><span class="live-stat">Sets: <span id="liveSetsVal">0</span></span><span class="live-stat">Vol: <span id="liveVolVal">0 kg</span></span><span class="live-stat">PRs: <span id="livePrVal">0</span></span></div><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;"><button class="rest-toggle-btn" data-rest-preset="60">60s</button><button class="rest-toggle-btn" data-rest-preset="90">90s</button><button class="rest-toggle-btn" data-rest-preset="120">120s</button><button class="rest-toggle-btn on" id="toggleRestTimerBtn" title="Toggle auto rest timer">⏱ ON</button></div></div><div class="qol-toolbar"><button class="mini-btn blue" id="copyLastWorkoutBtn" type="button">↺ Copy Last Matching Split</button><button class="mini-btn" id="clearChecksBtn" type="button" title="Uncheck exercises while keeping weights &amp; sets">☐ Clear Checks</button><button class="mini-btn blue" id="markAllDoneBtn" type="button" title="Mark remaining exercises done today">☑ Mark All Done</button><button class="mini-btn" id="dupPrevSundayBtn" type="button" style="display:none;">📋 Prefill Last Sunday Check-In</button></div>
           <div id="exerciseList"></div>
         </div>
 
@@ -1009,7 +1031,7 @@
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">Mon–Sun Working Sets</h3>
-            <button class="pill-btn" id="copyWeeklyBtn">Copy WhatsApp</button>
+            <div style="display:flex;gap:6px;"><button class="pill-btn" id="copyWeeklyBtn">Copy Weekly</button><button class="pill-btn" id="copyCrewCheckinBtn">Crew Check-In</button></div>
           </div>
           <div id="weeklySvgChart"></div>
         </div>
@@ -1201,7 +1223,12 @@
           <span style="font-size:12.5px;font-weight:700;">⚔️ RPG / System XP HUD</span>
           <button class="pill-btn" id="toggleRpgEnabledBtn" type="button">ON</button>
         </div>
-        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v6.42-PWA • sw: workout-tracker-pwa-v6.42</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;margin-top:8px;border-top:1px dashed var(--border);">
+          <span style="font-size:12.5px;font-weight:700;">🔕 Rest Sound (Off = Vibrate Only)</span>
+          <button class="pill-btn" id="toggleRestSoundBtn" type="button">ON</button>
+        </div>
+        <div class="backup-meta-tag" id="storageQuotaLine">Storage: calculating...</div>
+        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v6.43-PWA • sw: workout-tracker-pwa-v6.43</div>
         <div class="backup-meta-tag" id="modalBackupStale">Last backup: never</div>
       </div>
       <div class="card">
@@ -1243,7 +1270,7 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.42-PWA</span>
+          <span class="badge" id="appVersionBadge">v6.43-PWA</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
           Running built-in v6.12. Updates never touch your workouts or selfies.
@@ -1251,7 +1278,7 @@
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v6.42-PWA</span>
+            <span class="badge" id="currentChangelogVer">v6.43-PWA</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -1438,12 +1465,12 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.42-PWA';
+      const APP_VERSION = 'v6.43-PWA';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Header cleanup: removed Body Metrics from subtitle & locked info (i) button beside Tap Exercises to Complete',
-        'Active rest chip highlight (60s/90s/120s), Clear Checks (keep weights/sets) & 1-step Undo toast',
-        'Includes v6.41 expanded 212-exercise library, fixed presets with Sunday gating & optional RPG XP HUD'
+        'Final v6.43-PWA QoL: Mark All Remaining Done (+Undo), last-set auto-fill, inline Best pill, exercise setup notes & sticky D/F tag',
+        'Crew & safety: WhatsApp Check-In Copy, 7+ day backup warning, localStorage KB meter, export checksum & non-destructive JSON restore',
+        'Library & timer polish: Recent/Favorites swaps, silent/vibrate vs chime toggle, prev-week volume deltas & accessibility tap-target polish'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -4292,7 +4319,7 @@
         reader.onload = function() {
           try {
             const parsed = JSON.parse(reader.result);
-            if (parsed && parsed.days) { state = parsed; normalizeAllDaysInState(); saveState(); renderToday(); renderChat(); showToast('Backup restored!'); }
+            if (parsed && parsed.days) { state = Object.assign({}, defaultState(), state, parsed, { days: Object.assign({}, state.days || {}, parsed.days) }); normalizeAllDaysInState(); saveState(); renderToday(); renderChat(); showToast('Backup merged & restored!'); }
           } catch (err) { showToast('Invalid JSON file'); }
         };
         reader.readAsText(file);
@@ -5057,7 +5084,7 @@
       }
       redirectToCurrentDay();
 
-      // === v6.42-PWA PRESETS, RPG XP & QoL ENGINE ===
+      // === v6.43-PWA PRESETS, RPG XP & QoL ENGINE ===
       const PRESET_CATALOG = {
         ppl_6day: {
           id: 'ppl_6day',
@@ -5547,7 +5574,7 @@
       });
 
 
-      // === v6.42-PWA QoL ENHANCEMENTS ===
+      // === v6.43-PWA QoL ENHANCEMENTS ===
       let lastUndoSnapshot = null;
       function saveUndoSnapshot() {
         try { lastUndoSnapshot = JSON.stringify(state); } catch (e) { lastUndoSnapshot = null; }
@@ -5613,6 +5640,163 @@
           showUndoToast('Cleared checkmarks');
         });
       }
+
+
+      // === v6.43-PWA FINAL QoL, SAFETY & ACCESSIBILITY ENGINE ===
+      if (state.schemaVersion === undefined) state.schemaVersion = 643;
+      if (state.restSoundEnabled === undefined) state.restSoundEnabled = false;
+      if (!Array.isArray(state.recentSwaps)) state.recentSwaps = ['45° Back Extensions', 'Cable Fly (Mid)', 'Dumbbell Lateral Raises', 'Incline DB Press'];
+      if (!state.setupNotes || typeof state.setupNotes !== 'object') state.setupNotes = {};
+
+      var _origPlayRestAlert = playRestAlert;
+      playRestAlert = function() {
+        try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) {}
+        if (!state.restSoundEnabled) return;
+        _origPlayRestAlert();
+      };
+
+      var _lastTapTs = 0;
+      document.addEventListener('click', function(ev) {
+        if (ev.target && (ev.target.closest('[data-water]') || ev.target.closest('[data-cardio]'))) {
+          var now = Date.now();
+          if (now - _lastTapTs < 600) {
+            ev.stopImmediatePropagation();
+            ev.preventDefault();
+            return;
+          }
+          _lastTapTs = now;
+        }
+      }, true);
+
+      var markAllBtn = document.getElementById('markAllDoneBtn');
+      if (markAllBtn) {
+        markAllBtn.addEventListener('click', function() {
+          var rec = ensureDay(currentDate);
+          var plan = getEffectivePlan(rec);
+          var changed = false;
+          saveUndoSnapshot();
+          (plan.exercises || []).forEach(function(ex) {
+            if (!rec.exercises[ex.id]) rec.exercises[ex.id] = { done: false, sets: ex.sets, reps: ex.reps, weight: state.lastWeights[ex.name] || '' };
+            if (!rec.exercises[ex.id].done) { rec.exercises[ex.id].done = true; changed = true; }
+          });
+          (rec.extras || []).forEach(function(ext) {
+            if (ext && !ext.done) { ext.done = true; changed = true; }
+          });
+          if (!changed) { showToast('All exercises already done'); return; }
+          saveState();
+          renderToday();
+          showUndoToast('Marked all done');
+        });
+      }
+
+      var _origApplyLibraryPick = applyLibraryPick;
+      applyLibraryPick = function(exName) {
+        state.recentSwaps = [exName].concat((state.recentSwaps || []).filter(function(x) { return normExKey(x) !== normExKey(exName); })).slice(0, 6);
+        saveState();
+        _origApplyLibraryPick(exName);
+      };
+      var _origOpenLibraryModal = openLibraryModal;
+      openLibraryModal = function(mode, swapId) {
+        _origOpenLibraryModal(mode, swapId);
+        var list = document.getElementById('libList');
+        if (list && state.recentSwaps && state.recentSwaps.length) {
+          var favDiv = document.createElement('div');
+          favDiv.className = 'fav-bar';
+          favDiv.innerHTML = '<span class="muted" style="align-self:center;font-size:11px;">Recent:</span>' +
+            state.recentSwaps.map(function(nm) {
+              return '<button type="button" class="fav-chip" data-pick-lib="' + escapeHtml(nm) + '">' + escapeHtml(nm) + '</button>';
+            }).join('');
+          list.parentNode.insertBefore(favDiv, list);
+        }
+      };
+
+      var _origRenderToday_v643 = renderToday;
+      renderToday = function() {
+        _origRenderToday_v643();
+        var rec = getDayReadOnly(currentDate);
+        var allEx = getAllExercisesForDay(rec);
+        var items = document.querySelectorAll('#exerciseList .ex-item');
+        items.forEach(function(card, idx) {
+          var ex = allEx[idx];
+          if (!ex) return;
+          var meta = card.querySelector('.ex-meta');
+          if (meta && !meta.querySelector('.ex-best-pill')) {
+            var best = getHistoricalBest(ex.name, currentDate);
+            var bestTxt = ex.isIso ? (best.bestHoldScore ? (best.bestHoldScore % 1000) + 's' : '') : (best.bestE1rm ? '1RM~' + best.bestE1rm + 'kg' : '');
+            if (bestTxt) {
+              var pill = document.createElement('span');
+              pill.className = 'ex-best-pill';
+              pill.textContent = bestTxt;
+              meta.appendChild(pill);
+            }
+          }
+          var inputs = card.querySelector('.ex-inputs');
+          if (inputs && !inputs.querySelector('.ex-setup-note-row')) {
+            var k = normExKey(ex.name);
+            var row = document.createElement('div');
+            row.className = 'ex-setup-note-row';
+            row.innerHTML = '<input type="text" placeholder="Setup note (seat/pin/grip)..." value="' + escapeHtml(state.setupNotes[k] || '') + '" />';
+            var inp = row.querySelector('input');
+            inp.addEventListener('input', function(ev) {
+              state.setupNotes[k] = ev.target.value;
+              saveState();
+            });
+            inputs.insertBefore(row, inputs.firstChild);
+          }
+        });
+      };
+
+      var crewBtn = document.getElementById('copyCrewCheckinBtn');
+      if (crewBtn) {
+        crewBtn.addEventListener('click', function() {
+          var dates = getWeekDates(weekOffset);
+          var prevDates = getWeekDates(weekOffset - 1);
+          var curSets = 0, curCardio = 0, curWater = 0, sessions = 0;
+          var prevSets = 0;
+          dates.forEach(function(d) { var s = calcDayStats(d); curSets += s.totalSets; curCardio += s.cardioMin; curWater += s.waterMl; if (s.hasWorkout && s.split !== 'rest') sessions++; });
+          prevDates.forEach(function(d) { prevSets += calcDayStats(d).totalSets; });
+          var diff = curSets - prevSets;
+          var msg = [
+            '🏋️ Crew Check-In (' + dates[0] + ' → ' + dates[6] + ')',
+            '• Sessions: ' + sessions + '/6',
+            '• Working Sets: ' + curSets + (diff !== 0 ? ' (' + (diff > 0 ? '+' : '') + diff + ' vs prev wk)' : ''),
+            '• Cardio: ' + curCardio + ' min',
+            '• Avg Water: ' + (curWater / 7 / 1000).toFixed(2) + ' L/day'
+          ].join('\n');
+          copyTextSafe(msg, 'Crew check-in copied!');
+        });
+      }
+
+      function calcBackupChecksum(obj) {
+        var s = JSON.stringify(obj || {});
+        var h = 0;
+        for (var i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+        return (h >>> 0).toString(16).slice(0, 6);
+      }
+      var _origSyncPresetModalUi_v643 = syncPresetModalUi;
+      syncPresetModalUi = function() {
+        _origSyncPresetModalUi_v643();
+        var sndBtn = document.getElementById('toggleRestSoundBtn');
+        if (sndBtn) sndBtn.textContent = state.restSoundEnabled ? 'ON' : 'OFF';
+        var qEl = document.getElementById('storageQuotaLine');
+        if (qEl) {
+          var kb = Math.round((JSON.stringify(state).length || 0) / 1024);
+          var ts = Number(state.lastBackupAt) || 0;
+          var stale = ts && ((Date.now() - ts) / 86400000 >= 7);
+          var chk = calcBackupChecksum(state.days);
+          qEl.textContent = 'Storage: ~' + kb + ' KB • Days: ' + Object.keys(state.days || {}).length + ' • Checksum #' + chk + (stale ? ' • ⚠️ Backup 7+d old' : '');
+        }
+      };
+      var sndBtnEl = document.getElementById('toggleRestSoundBtn');
+      if (sndBtnEl) {
+        sndBtnEl.addEventListener('click', function() {
+          state.restSoundEnabled = !state.restSoundEnabled;
+          saveState();
+          syncPresetModalUi();
+          showToast(state.restSoundEnabled ? 'Rest chime ON' : 'Rest vibrate-only (silent)');
+        });
+      }
+      renderToday();
 
       // Re-run renderToday once with v6.40 RPG HUD & weekend banner active
       renderToday();

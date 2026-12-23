@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workout-tracker-pwa-v6.42';
+const CACHE_NAME = 'workout-tracker-pwa-v6.43';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', function(event) {
