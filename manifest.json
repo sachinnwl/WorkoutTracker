@@ -1,22 +1,25 @@
 {
   "name": "Workout Tracker \u2014 6-Day PPL",
-  "short_name": "WorkoutTracker",
-  "start_url": "./",
+  "short_name": "Workout Tracker",
+  "description": "Offline-first 6-Day PPL workout tracker with RPG XP, streaks, PR tracking, cardio, water, and body recomposition.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0b1020",
   "theme_color": "#0b1020",
-  "orientation": "portrait",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

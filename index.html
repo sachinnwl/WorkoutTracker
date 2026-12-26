@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1020" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Workout Tracker" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
 
@@ -684,7 +687,7 @@
     }
 
 
-    /* v6.47-PWA: RPG HUD, Program Switcher, Backup Staleness & iOS Polish */
+    /* v7.1-NYE: RPG HUD, Program Switcher, Backup Staleness & iOS Polish */
     .rpg-hud {
       background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(168,85,247,0.12));
       border: 1px solid rgba(125,211,252,0.35);
@@ -710,7 +713,7 @@
     .backup-meta-tag { font-size: 11px; color: #94a3b8; margin-top: 3px; }
     .app-shell { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
 
-    /* v6.47-PWA: Rest chip active state, inline title lock & toast undo */
+    /* v7.1-NYE: Rest chip active state, inline title lock & toast undo */
     .rest-toggle-btn.active-preset { border-color: rgba(34,197,94,0.65); background: var(--green-dim); color: #bbf7d0; }
     .toast-undo-btn {
       margin-left: 10px; background: #052e16; color: #86efac;
@@ -718,7 +721,7 @@
       padding: 2px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
 
-    /* v6.47-PWA: Final polish, accessibility & QoL */
+    /* v7.1-NYE: Final polish, accessibility & QoL */
     .live-stat, .rpg-rank-pill, .ex-meta, .badge, .hist-row strong { font-variant-numeric: tabular-nums; }
     .check-btn, .icon-btn, .set-del-btn { min-width: 44px; min-height: 44px; }
     .ex-best-pill {
@@ -740,7 +743,7 @@
       *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
 
-    /* v6.47-PWA: Bug fixes, mobile grid overflow fix, Light theme contrast & Wake Lock */
+    /* v7.1-NYE: Bug fixes, mobile grid overflow fix, Light theme contrast & Wake Lock */
     .set-header-row-v615, .set-row-v615 {
       grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 52px 44px;
       gap: 4px;
@@ -829,7 +832,7 @@
     body[data-theme="light"] .delta-good { color: #15803d; }
     body[data-theme="light"] .delta-warn { color: #b45309; }
 
-    /* === v6.47-PWA: Unified Theme Variables, 4 New Trendy Themes, Glass UI, UI Fixes & GPU Animations === */
+    /* === v7.1-NYE: Unified Theme Variables, 4 New Trendy Themes, Glass UI, UI Fixes & GPU Animations === */
     :root {
       --header-bg: rgba(11, 16, 32, 0.80);
       --nav-bg: rgba(11, 16, 32, 0.88);
@@ -1153,7 +1156,7 @@
     body[data-theme="sunset"] #wtLiveSyncPill,
     body[data-theme="iron"] #wtLiveSyncPill { color: var(--text) !important; border-color: var(--green) !important; }
 
-    /* === v6.47-PWA: Nav pill stacking, themed Rest Bar & dynamic mobile viewport === */
+    /* === v7.1-NYE: Nav pill stacking, themed Rest Bar & dynamic mobile viewport === */
     html, body { min-height: 100vh; min-height: 100dvh; }
     .modal-sheet { max-height: 90vh; max-height: 90dvh; }
     .nav-btn { isolation: isolate; }
@@ -1166,6 +1169,316 @@
     }
     .rest-timer-time { color: var(--blue) !important; }
     body[data-theme="light"] .rest-timer-bar { background: rgba(255,255,255,0.96) !important; }
+
+    /* === v7.1-NYE: Streaks, Daily Quests, Trophy Room, Confetti, Flex Card & NY 2027 Banner === */
+    #wtConfettiCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 140; display: none;
+    }
+    #wtCelebrateBanner {
+      position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%;
+      transform: translate(-50%, -140%); opacity: 0;
+      z-index: 145; max-width: min(92vw, 420px); width: max-content;
+      background: var(--card); border: 1.5px solid var(--green);
+      border-radius: 16px; padding: 10px 16px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+      display: flex; align-items: center; gap: 10px;
+      pointer-events: none;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    #wtCelebrateBanner.show { transform: translate(-50%, 0); opacity: 1; }
+    .cel-ico { font-size: 22px; line-height: 1; flex-shrink: 0; }
+    .cel-title { font-size: 13.5px; font-weight: 800; color: var(--green); line-height: 1.2; }
+    .cel-sub { font-size: 11.5px; color: var(--text); opacity: 0.9; margin-top: 2px; }
+
+    .ny-banner {
+      background: linear-gradient(135deg, var(--green-dim), var(--blue-dim));
+      border: 1px solid var(--green);
+      border-radius: var(--radius); padding: 12px 13px; margin-bottom: 12px;
+      box-shadow: var(--card-sheen); display: none;
+    }
+    .ny-banner-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .ny-banner h4 { margin: 0; font-size: 14px; font-weight: 800; color: var(--text); }
+    .ny-banner p { margin: 3px 0 8px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .ny-goal-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 5px 9px; font-size: 11.5px; color: var(--text);
+      margin-bottom: 8px; width: 100%; justify-content: space-between;
+    }
+
+    .rpg-streak-pill {
+      background: var(--amber-dim); border: 1px solid var(--amber);
+      color: var(--text); border-radius: 999px; padding: 3px 9px;
+      font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+    .rpg-mult-pill {
+      background: var(--blue-dim); border: 1px solid var(--blue);
+      color: var(--text); border-radius: 999px; padding: 2px 7px;
+      font-size: 10.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+    .rpg-badge-pill {
+      background: var(--purple-dim); border: 1px solid var(--purple);
+      color: var(--text); border-radius: 999px; padding: 3px 8px;
+      font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+
+    .quest-list { display: grid; gap: 6px; margin-bottom: 8px; }
+    .quest-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 10px; font-size: 12px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .quest-item.done { border-color: var(--green); background: var(--green-dim); }
+    .quest-item .q-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .quest-item .q-xp { font-size: 11px; font-weight: 800; color: var(--green); white-space: nowrap; }
+    .quest-chest {
+      text-align: center; padding: 7px 10px; border-radius: 9px; font-size: 12px; font-weight: 800;
+      background: var(--bg2); border: 1px dashed var(--border); color: var(--muted);
+    }
+    .quest-chest.unlocked {
+      background: var(--green-dim); border: 1px solid var(--green); color: var(--text);
+    }
+
+    .trophy-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .trophy-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 6px; text-align: center;
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+    .trophy-card.locked { opacity: 0.48; filter: grayscale(0.75); }
+    .trophy-card.unlocked {
+      border-color: var(--green);
+      background: linear-gradient(180deg, var(--green-dim), var(--bg2));
+    }
+    .trophy-ico { font-size: 22px; line-height: 1.1; margin-bottom: 4px; }
+    .trophy-name { font-size: 11px; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .trophy-desc { font-size: 9.5px; color: var(--muted); margin-top: 2px; line-height: 1.25; }
+
+    .flex-card-preview {
+      width: 100%; max-width: 340px; margin: 6px auto 12px; display: block;
+      border-radius: 14px; border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    body[data-theme="light"] .rpg-streak-pill { color: #92400e; }
+    body[data-theme="light"] .rpg-mult-pill { color: #075985; }
+    body[data-theme="light"] .rpg-badge-pill { color: #5b21b6; }
+    body[data-theme="light"] .cel-title { color: #15803d; }
+    body[data-theme="light"] .quest-item .q-xp { color: #15803d; }
+    @media (max-width: 360px) {
+      .trophy-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* === v7.1-NYE: Pro UI Alignment & Symmetry Pass === */
+    .header-actions { align-items: center; }
+    .header-actions .pill-btn, #wtLiveSyncPill {
+      height: 32px; display: inline-flex; align-items: center; justify-content: center;
+      box-sizing: border-box; line-height: 1;
+    }
+
+    /* Unified 40px Date Bar (Prev / Calendar Input / Next / Today) */
+    .date-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px;
+    }
+    .date-nav {
+      display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;
+    }
+    .icon-btn {
+      width: 40px; height: 40px; min-width: 40px; min-height: 40px;
+      border-radius: 11px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 18px; line-height: 1; flex-shrink: 0;
+    }
+    .date-input {
+      height: 40px; flex: 1; min-width: 0;
+      border-radius: 11px; padding: 0 12px;
+      font-size: 13.5px; font-weight: 700;
+      text-align: center; box-sizing: border-box;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    #todayJumpBtn {
+      height: 40px; padding: 0 14px; border-radius: 11px;
+      font-size: 12.5px; font-weight: 700; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* Crisp equal-height Day Strip */
+    .day-strip { gap: 5px; }
+    .day-chip {
+      min-height: 46px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 1px;
+      padding: 5px 2px; border-radius: 10px;
+    }
+
+    /* Split Action Row (Rest / Add Exercise) */
+    #toggleRestModeBtn, #openAddExBtn {
+      min-height: 40px; border-radius: 11px; padding: 6px 10px;
+      font-size: 12px; line-height: 1.2; text-align: center;
+    }
+
+    /* Live Session Bar & Rest Presets */
+    .live-session-bar {
+      display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+      padding: 9px 11px; border-radius: 11px;
+    }
+    .live-session-bar > div:first-child {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .live-session-bar > div:last-child {
+      display: flex; gap: 5px; flex-wrap: nowrap; align-items: center; justify-content: space-between;
+    }
+    .rest-toggle-btn {
+      height: 30px; padding: 0 8px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; white-space: nowrap; flex: 1;
+    }
+    #toggleRestTimerBtn { flex: 1.45; }
+
+    /* Symmetrical 3-column QoL Toolbar (no orphan button on row 2) */
+    .qol-toolbar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      margin-bottom: 10px;
+    }
+    .qol-toolbar .mini-btn {
+      height: 34px; padding: 0 6px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11.5px; width: 100%; overflow: hidden; text-overflow: ellipsis;
+    }
+    #dupPrevSundayBtn { grid-column: 1 / -1; }
+
+    /* Exercise Card Alignment */
+    .check-btn { width: 42px; height: 42px; min-width: 42px; min-height: 42px; border-radius: 11px; }
+    .ex-actions .mini-btn {
+      height: 32px; padding: 0 9px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* === v7.1-NYE: Pro Designer Overhaul & 60fps Android WebView Performance === */
+    /* Eliminate scroll-jank from fixed background & heavy backdrop-filter blurs */
+    body {
+      background: var(--bg) !important;
+      background-image: var(--bg-glow) !important;
+      background-repeat: no-repeat !important;
+      background-attachment: scroll !important;
+      background-size: 100% 340px !important;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    header, nav.bottom-nav, .rest-timer-bar, .modal-backdrop {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    header {
+      background: var(--bg) !important;
+      border-bottom: 1px solid var(--border);
+      padding: 11px 14px;
+    }
+    nav.bottom-nav {
+      background: var(--bg2) !important;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.28);
+    }
+    body[data-theme="light"] nav.bottom-nav {
+      background: #ffffff !important;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.07);
+    }
+
+    /* Refined Typography & Elevated Card System */
+    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .card {
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 13px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+    }
+    body[data-theme="light"] .card {
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .card-title { font-size: 15px; font-weight: 800; letter-spacing: -0.015em; }
+    .split-banner {
+      border-radius: 15px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .split-banner h2 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+
+    /* Native-Style Bottom Sheet Drag Handle */
+    .modal-sheet {
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 12px 16px 28px;
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.45);
+    }
+    .modal-sheet::before {
+      content: '';
+      display: block;
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--muted);
+      opacity: 0.35;
+      margin: 0 auto 12px;
+    }
+
+    /* Crisp Exercise Cards & Input Polish */
+    .ex-item {
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 9px;
+      border: 1px solid var(--border);
+    }
+    .ex-item.done {
+      border-left: 3.5px solid var(--green);
+    }
+    .ex-name { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
+    .ex-meta { font-size: 12px; margin-top: 3px; }
+    .kpi {
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .kpi .label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi .val { font-size: 21px; font-weight: 900; letter-spacing: -0.02em; margin-top: 3px; }
+    .rpg-hud { border-radius: 16px; padding: 12px 14px; }
+    .primary-btn { border-radius: 13px; font-weight: 800; letter-spacing: -0.01em; }
+    .secondary-btn { border-radius: 11px; }
+
+    /* === v7.1-NYE: Android 15/16 Capacitor 8 SystemBars + iOS Safari Safe-Area & Input Polish === */
+    :root { --wt-safe-top: 0px; --wt-safe-bottom: 0px; }
+    html { background-color: var(--bg); overscroll-behavior-y: none; }
+    header {
+      padding-top: calc(11px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px), var(--wt-safe-top, 0px))) !important;
+      padding-bottom: 11px !important;
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+    }
+    .intro-overlay {
+      padding-top: calc(20px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px), var(--wt-safe-top, 0px))) !important;
+    }
+    #wtCelebrateBanner {
+      top: calc(14px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px), var(--wt-safe-top, 0px))) !important;
+    }
+    nav.bottom-nav {
+      padding-bottom: calc(10px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px), var(--wt-safe-bottom, 0px))) !important;
+    }
+    .modal-sheet {
+      padding-bottom: calc(28px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px), var(--wt-safe-bottom, 0px))) !important;
+    }
+    .date-input {
+      -webkit-appearance: none;
+      appearance: none;
+      line-height: 38px;
+    }
+    button, input, select { touch-action: manipulation; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
@@ -1184,6 +1497,22 @@
       if (t !== 'dark') document.body.setAttribute('data-theme', t);
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', m[t]);
+      document.documentElement.style.backgroundColor = m[t];
+      var cap = window.Capacitor;
+      if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+        var pTop = document.createElement('div');
+        pTop.style.cssText = 'position:fixed;top:0;left:0;height:max(var(--safe-area-inset-top,0px),env(safe-area-inset-top,0px));width:0;visibility:hidden;pointer-events:none;';
+        var pBot = document.createElement('div');
+        pBot.style.cssText = 'position:fixed;bottom:0;left:0;height:max(var(--safe-area-inset-bottom,0px),env(safe-area-inset-bottom,0px));width:0;visibility:hidden;pointer-events:none;';
+        document.body.appendChild(pTop);
+        document.body.appendChild(pBot);
+        var measuredTop = pTop.getBoundingClientRect().height || 0;
+        var measuredBot = pBot.getBoundingClientRect().height || 0;
+        pTop.remove();
+        pBot.remove();
+        if (measuredTop < 12) document.documentElement.style.setProperty('--wt-safe-top', '34px');
+        if (measuredBot < 8) document.documentElement.style.setProperty('--wt-safe-bottom', '14px');
+      }
     } catch (e) {}
   })();
 </script>
@@ -1251,7 +1580,7 @@
       <div class="header-actions">
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data&nbsp;/&nbsp;Plan</button>
-        <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--green-dim);color:#86efac;border:1px solid rgba(34,197,94,0.35);letter-spacing:0.2px;white-space:nowrap;flex-shrink:0;">v6.47</span>
+        <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--green-dim);color:#86efac;border:1px solid rgba(34,197,94,0.35);letter-spacing:0.2px;white-space:nowrap;flex-shrink:0;">v7.1</span>
       </div>
     </header>
 
@@ -1270,11 +1599,26 @@
             </div>
           </div>
         </div>
+        <div class="ny-banner" id="ny2027Banner">
+          <div class="ny-banner-top">
+            <div>
+              <h4>🎆 Happy New Year 2027 — Crew Edition!</h4>
+              <p>New Streaks (up to 2× XP), Daily Quests, 12 Trophy Badges, PR Fireworks &amp; Shareable Flex Cards are live. Let's make 2027 our strongest year yet!</p>
+            </div>
+            <button class="mini-btn" id="dismissNyBannerBtn" type="button" title="Dismiss">✕</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="pill-btn" id="setNyGoalBtn" type="button" style="border-color:var(--green);">🎯 Set My 2027 Goal</button>
+          </div>
+        </div>
         <div class="rpg-hud" id="rpgHudCard">
           <div class="rpg-hud-top">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span class="rpg-rank-pill" id="rpgRankBadge">Rank E • Lv 1</span>
-              <strong style="font-size:13px;" id="rpgXpText">0 XP</strong>
+              <span class="rpg-streak-pill" id="rpgStreakBadge" title="Consecutive gym streak (Sundays &amp; 1 weekly freeze protected)">🔥 0d</span>
+              <span class="rpg-mult-pill" id="rpgMultBadge" style="display:none;">1.0×</span>
+              <span class="rpg-badge-pill" id="rpgTrophyCount">🏅 0/12</span>
+              <strong style="font-size:12.5px;" id="rpgXpText">0 XP</strong>
             </div>
             <button class="mini-btn blue" id="toggleRpgCardBtn" type="button">Quests &amp; Stats ▾</button>
           </div>
@@ -1282,8 +1626,10 @@
             <div class="progress-fill fill-blue" id="rpgXpBar" style="width:0%;"></div>
           </div>
           <div class="rpg-collapse" id="rpgCollapsePanel">
+            <div id="rpgGoal2027Host"></div>
+            <div id="rpgDailyQuestsHost"></div>
             <div class="rpg-stats-grid" id="rpgStatsGrid"></div>
-            <div class="muted" id="rpgQuestsList" style="font-size:12px;line-height:1.55;"></div>
+            <div class="muted" id="rpgQuestsList" style="font-size:11.5px;line-height:1.5;"></div>
           </div>
         </div>
         <div class="date-bar">
@@ -1373,7 +1719,7 @@
             </div>
             <span class="muted" id="workoutProgressText">0 / 0 done</span>
           </div>
-          <div class="live-session-bar" id="liveSessionBar"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><span class="live-stat">Sets: <span id="liveSetsVal">0</span></span><span class="live-stat">Vol: <span id="liveVolVal">0 kg</span></span><span class="live-stat">PRs: <span id="livePrVal">0</span></span></div><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;"><button class="rest-toggle-btn" data-rest-preset="60">60s</button><button class="rest-toggle-btn" data-rest-preset="90">90s</button><button class="rest-toggle-btn" data-rest-preset="120">120s</button><button class="rest-toggle-btn" id="toggleWakeLockBtn" title="Keep screen awake during workout">📱 Awake</button><button class="rest-toggle-btn on" id="toggleRestTimerBtn" title="Toggle auto rest timer">⏱ ON</button></div></div><div class="qol-toolbar"><button class="mini-btn blue" id="copyLastWorkoutBtn" type="button">↺ Copy Last Matching Split</button><button class="mini-btn" id="clearChecksBtn" type="button" title="Uncheck exercises while keeping weights &amp; sets">☐ Clear Checks</button><button class="mini-btn blue" id="markAllDoneBtn" type="button" title="Mark remaining exercises done today">☑ Mark All Done</button><button class="mini-btn" id="dupPrevSundayBtn" type="button" style="display:none;">📋 Prefill Last Sunday Check-In</button></div>
+          <div class="live-session-bar" id="liveSessionBar"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><span class="live-stat">Sets: <span id="liveSetsVal">0</span></span><span class="live-stat">Vol: <span id="liveVolVal">0 kg</span></span><span class="live-stat">PRs: <span id="livePrVal">0</span></span></div><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;"><button class="rest-toggle-btn" data-rest-preset="60">60s</button><button class="rest-toggle-btn" data-rest-preset="90">90s</button><button class="rest-toggle-btn" data-rest-preset="120">120s</button><button class="rest-toggle-btn" id="toggleWakeLockBtn" title="Keep screen awake during workout">📱 Awake</button><button class="rest-toggle-btn on" id="toggleRestTimerBtn" title="Toggle auto rest timer">⏱ ON</button></div></div><div class="qol-toolbar"><button class="mini-btn blue" id="copyLastWorkoutBtn" type="button" title="Copy Last Matching Split">↺ Copy Last</button><button class="mini-btn" id="clearChecksBtn" type="button" title="Uncheck exercises while keeping weights &amp; sets">☐ Clear</button><button class="mini-btn blue" id="markAllDoneBtn" type="button" title="Mark remaining exercises done today">☑ All Done</button><button class="mini-btn" id="dupPrevSundayBtn" type="button" style="display:none;">📋 Prefill Last Sunday Check-In</button></div>
           <div id="exerciseList"></div>
         </div>
 
@@ -1527,6 +1873,15 @@
           <div id="monthlyTransformBox"></div>
         </div>
 
+        <!-- TROPHY ROOM / ACHIEVEMENT BADGES (v7.1-NYE) -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🏅 Trophy Room (Achievements)</h3>
+            <span class="muted" id="trophyCountLabel">0 / 12 unlocked</span>
+          </div>
+          <div class="trophy-grid" id="monthlyTrophyGrid"></div>
+        </div>
+
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">📊 Weekly Muscle Volume (MEV / MAV) <button type="button" class="info-btn" data-info-key="mev" title="What MEV and MAV mean">i</button></h3>
@@ -1639,6 +1994,7 @@
       <div id="reportShareActions" style="display:none;grid-template-columns:1fr 1fr;gap:8px;">
         <button class="secondary-btn" id="copyDayReportBtn">📋 Copy Report</button>
         <button class="primary-btn" id="shareDayReportBtn" style="padding:10px;">📤 Share Report</button>
+        <button class="secondary-btn" id="openFlexCardBtn" style="grid-column:1 / -1;border-color:var(--green);">📸 Generate Gym Flex Card (PNG)</button>
       </div>
     </div>
   </div>
@@ -1675,7 +2031,8 @@
           <button class="pill-btn" id="toggleRestSoundBtn" type="button">ON</button>
         </div>
         <div class="backup-meta-tag" id="storageQuotaLine">Storage: calculating...</div>
-        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v6.47-PWA • sw: workout-tracker-pwa-v6.47</div>
+        <div class="backup-meta-tag" id="crewReadinessLine">Readiness: v7.1-NYE • sw: workout-tracker-pwa-v7.1</div>
+        <div class="backup-meta-tag" id="capNativeStatusLine">Runtime: Browser PWA</div>
         <div class="backup-meta-tag" id="modalBackupStale">Last backup: never</div>
       </div>
       <div class="card">
@@ -1721,15 +2078,15 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v6.47-PWA</span>
+          <span class="badge" id="appVersionBadge">v7.1-NYE</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
-          Running built-in v6.47-PWA. Updates never touch your workouts or selfies.
+          Running built-in v7.1-NYE. Updates never touch your workouts or selfies.
         </div>
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v6.47-PWA</span>
+            <span class="badge" id="currentChangelogVer">v7.1-NYE</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -1900,6 +2257,21 @@
     </div>
   </div>
 
+  <!-- GYM FLEX CARD PNG MODAL (v7.1-NYE) -->
+  <div class="modal-backdrop" id="flexCardModal">
+    <div class="modal-sheet">
+      <div class="card-header">
+        <h3 class="card-title">📸 Gym Flex Card</h3>
+        <button class="pill-btn" id="closeFlexCardModalBtn">Close</button>
+      </div>
+      <img id="flexCardImg" class="flex-card-preview" alt="Workout Flex Card" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="secondary-btn" id="downloadFlexCardBtn">⬇ Save PNG</button>
+        <button class="primary-btn" id="shareFlexCardBtn" style="padding:10px;">📤 Share to Crew</button>
+      </div>
+    </div>
+  </div>
+
   <!-- QUICK INFO MODAL (v6.15) -->
   <div class="modal-backdrop" id="infoModal">
     <div class="modal-sheet">
@@ -1911,18 +2283,20 @@
     </div>
   </div>
 
+  <canvas id="wtConfettiCanvas" aria-hidden="true"></canvas>
+  <div id="wtCelebrateBanner" role="status" aria-live="polite"></div>
   <div class="toast" id="toast"></div>
 
 </div>
 
   <script>
     (function() {
-      const APP_VERSION = 'v6.47-PWA';
+      const APP_VERSION = 'v7.1-NYE';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
-        'Accuracy & data fixes: RPG PR XP awarded once per exercise per day (no pyramid inflation), Seated Curl maps to Hamstrings, female BF% clearly marked as estimate, and backup timestamp logs only on copy success',
-        'UX & reliability fixes: 3.5s Service Worker timeout for flaky gym Wi-Fi, stop orphan hold timers on card switch/manual/quick log, prevent duplicate locked day reports, sync modal preview duration, separate water & cardio tap guards, and full theme restore from IndexedDB',
-        'UI polish: active nav pill stacking fix, theme-matched Rest Timer bar & reload screen, updated 9-theme intro text, 100dvh mobile viewport sizing, and a11y button roles'
+        'Official New Year 2027 Release (Android APK + iOS/Android PWA): Dual-repo ready (Beta repo for Android OTA, Main repo for universal iOS & Android PWA)',
+        'Android 15/16 & iOS Safe-Area Polish: Syncs Capacitor 8 SystemBars + StatusBar, supports --safe-area-inset-* + env() + iOS date inputs & persistent storage',
+        'Deep Audit Fixes: Fixed Android 14/15 rest notification icon crash, wired native file share/export for JSON & CSV in APK, and guarded Flex Card canvas gradients'
       ];
       const STORAGE_KEY = 'workout_tracker_v3';
       const OVERRIDE_KEY = 'wt_app_override_html';
@@ -2390,7 +2764,7 @@
           restSoundEnabled: false,
           wakeLockEnabled: false,
           theme: 'dark',
-          schemaVersion: 647,
+          schemaVersion: 700,
           recentSwaps: ['45° Back Extensions', 'Cable Fly (Mid)', 'Dumbbell Lateral Raises', 'Incline DB Press'],
           setupNotes: {},
           lastWeights: {},
@@ -4925,10 +5299,14 @@
       });
 
       document.getElementById('copyJsonBtn').addEventListener('click', function() { copyTextSafe(JSON.stringify(buildExportPayload()), 'Backup JSON copied!'); });
-      document.getElementById('exportJsonBtn').addEventListener('click', function() {
+      document.getElementById('exportJsonBtn').addEventListener('click', async function() {
         try {
           var payload = JSON.stringify(buildExportPayload(), null, 2);
           var fname = 'workout_tracker_backup_' + toIso(new Date()) + '.json';
+          if (window.WTNative && window.WTNative.isNative) {
+            var okJson = await window.WTNative.saveAndShareFile(fname, payload, false, 'Workout Tracker Backup');
+            if (okJson) { updateBackupTimestamps(); showToast('Saved to Documents/WorkoutTracker!'); return; }
+          }
           if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
             copyTextSafe(payload, 'WebView blocks direct file downloads — JSON backup copied to clipboard!');
             return;
@@ -5193,30 +5571,79 @@
       document.getElementById('sundaySelfieInput').addEventListener('change', function(e) {
         var file = e.target.files && e.target.files[0];
         if (!file) return;
-        var reader = new FileReader();
-        reader.onload = function(ev) {
-          var img = new Image();
-          img.onload = function() {
-            var maxSide = 480;
-            var w = img.width, h = img.height;
+        showToast('Processing selfie...');
+        function finalizeBitmapOrImg(srcObj, w0, h0, cleanupFn) {
+          try {
+            var maxSide = 640;
+            var w = w0 || 480, h = h0 || 480;
             if (w > maxSide || h > maxSide) {
-              if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
-              else { w = Math.round(w * maxSide / h); h = maxSide; }
+              if (w > h) { h = Math.max(1, Math.round(h * maxSide / w)); w = maxSide; }
+              else { w = Math.max(1, Math.round(w * maxSide / h)); h = maxSide; }
             }
             var canvas = document.createElement('canvas');
             canvas.width = w; canvas.height = h;
             var ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            var compressed = canvas.toDataURL('image/jpeg', 0.68);
+            ctx.fillStyle = '#0b1020';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(srcObj, 0, 0, w, h);
+            var compressed = canvas.toDataURL('image/jpeg', 0.72);
+            if (!compressed || compressed.length < 100) {
+              showToast('Could not encode photo — try a JPG/PNG');
+              if (cleanupFn) cleanupFn();
+              return;
+            }
             var rec = ensureDay(currentDate);
             rec.selfie = { dataUrl: compressed, date: currentDate };
             saveState();
             updateSundayMeasurePreview(rec);
-            showToast('Sunday selfie saved (' + currentDate + ')!');
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+            renderToday();
+            showToast('Selfie saved (' + currentDate + ')!');
+          } catch (err) {
+            showToast('Photo processing failed — try a smaller image');
+          } finally {
+            if (cleanupFn) cleanupFn();
+          }
+        }
+        function fallbackLoadViaObjectUrl() {
+          var objUrl = null;
+          try { objUrl = URL.createObjectURL(file); } catch (err) {}
+          if (objUrl) {
+            var img = new Image();
+            img.onload = function() {
+              finalizeBitmapOrImg(img, img.naturalWidth || img.width, img.naturalHeight || img.height, function() {
+                try { URL.revokeObjectURL(objUrl); } catch (ex) {}
+              });
+            };
+            img.onerror = function() {
+              try { URL.revokeObjectURL(objUrl); } catch (ex) {}
+              showToast('Unsupported image format — use JPG or PNG');
+            };
+            img.src = objUrl;
+          } else {
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+              var img2 = new Image();
+              img2.onload = function() {
+                finalizeBitmapOrImg(img2, img2.naturalWidth || img2.width, img2.naturalHeight || img2.height, null);
+              };
+              img2.onerror = function() { showToast('Unsupported image format — use JPG or PNG'); };
+              img2.src = ev.target.result;
+            };
+            reader.onerror = function() { showToast('Could not read photo file'); };
+            reader.readAsDataURL(file);
+          }
+        }
+        if (typeof createImageBitmap === 'function') {
+          createImageBitmap(file).then(function(bmp) {
+            finalizeBitmapOrImg(bmp, bmp.width, bmp.height, function() {
+              try { if (bmp.close) bmp.close(); } catch (ex) {}
+            });
+          }).catch(function() {
+            fallbackLoadViaObjectUrl();
+          });
+        } else {
+          fallbackLoadViaObjectUrl();
+        }
         e.target.value = '';
       });
 
@@ -5619,6 +6046,20 @@
         }
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', THEME_META_COLORS[tName]);
+        document.documentElement.style.backgroundColor = THEME_META_COLORS[tName];
+        try {
+          var cap = window.Capacitor;
+          if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins) {
+            var barStyle = tName === 'light' ? 'LIGHT' : 'DARK';
+            if (cap.Plugins.SystemBars && cap.Plugins.SystemBars.setStyle) {
+              cap.Plugins.SystemBars.setStyle({ style: barStyle }).catch(function() {});
+            }
+            if (cap.Plugins.StatusBar) {
+              cap.Plugins.StatusBar.setBackgroundColor({ color: THEME_META_COLORS[tName] }).catch(function() {});
+              cap.Plugins.StatusBar.setStyle({ style: barStyle }).catch(function() {});
+            }
+          }
+        } catch (e) {}
         document.querySelectorAll('#themeGrid .theme-chip').forEach(function(btn) {
           btn.classList.toggle('active', btn.dataset.themePick === tName);
         });
@@ -5640,26 +6081,36 @@
       document.getElementById('openWarmupCalcBtn').addEventListener('click', function() { openCalcModal('warmup'); });
       document.getElementById('closeCalcModalBtn').addEventListener('click', function() { document.getElementById('calcModal').classList.remove('open'); });
       document.getElementById('runPlateCalcBtn').addEventListener('click', function() {
-        var target = parseFloat(document.getElementById('plateTargetKg').value) || 0;
-        var bar = parseFloat(document.getElementById('plateBarKg').value) || 20;
+        var targetRaw = parseFloat(document.getElementById('plateTargetKg').value);
+        var barRaw = parseFloat(document.getElementById('plateBarKg').value);
+        var target = isNaN(targetRaw) ? 0 : Math.max(0, targetRaw);
+        var bar = isNaN(barRaw) ? 20 : Math.max(0, barRaw);
+        if (target <= 0) {
+          document.getElementById('plateCalcResult').textContent = 'Enter a target weight above 0 kg.';
+          return;
+        }
         var perSide = Math.round(((target - bar) / 2) * 100) / 100;
         if (perSide <= 0) {
-          document.getElementById('plateCalcResult').textContent = 'Target is at or below bar weight (' + bar + ' kg).';
+          document.getElementById('plateCalcResult').textContent = 'Target (' + target + ' kg) is at or below bar weight (' + bar + ' kg). No plates needed.';
           return;
         }
         var plates = [25, 20, 15, 10, 5, 2.5, 1.25];
         var rem = perSide;
+        var loadedPerSide = 0;
         var parts = [];
         plates.forEach(function(p) {
           var cnt = Math.floor(rem / p + 1e-6);
           if (cnt > 0) {
-            parts.push(cnt + '×' + p + 'kg');
+            parts.push(cnt + ' × ' + p + ' kg');
+            loadedPerSide = Math.round((loadedPerSide + cnt * p) * 100) / 100;
             rem = Math.round((rem - cnt * p) * 100) / 100;
           }
         });
+        var actualTotal = Math.round((bar + loadedPerSide * 2) * 100) / 100;
         document.getElementById('plateCalcResult').textContent =
-          'Per side: ' + (parts.length ? parts.join(', ') : 'None') +
-          (rem > 0 ? ' (Remainder: ' + rem + ' kg)' : '');
+          'Per side (' + loadedPerSide + ' kg): ' + (parts.length ? parts.join(' + ') : 'None') +
+          '\nTotal loaded: ' + actualTotal + ' kg (Bar: ' + bar + ' kg)' +
+          (rem > 0 ? '\nNote: ' + rem + ' kg/side cannot be made with standard 1.25 kg+ plates.' : '');
       });
       document.getElementById('runWarmupCalcBtn').addEventListener('click', function() {
         var topW = parseFloat(document.getElementById('warmupTopKg').value) || 0;
@@ -5667,19 +6118,29 @@
           document.getElementById('warmupCalcResult').textContent = 'Enter a top working set weight above 0 kg.';
           return;
         }
-        var barW = parseFloat(document.getElementById('plateBarKg').value) || 20;
+        var barRaw = parseFloat(document.getElementById('plateBarKg').value);
+        var barW = isNaN(barRaw) ? 20 : Math.max(0, barRaw);
         var round25 = function(x) { return Math.round(x / 2.5) * 2.5; };
-        if (topW <= barW) {
-          document.getElementById('warmupCalcResult').textContent = '• Lighter dumbbell / empty bar × 10 reps\n• ' + topW + ' kg working set';
+        if (barW > 0 && topW <= barW) {
+          document.getElementById('warmupCalcResult').textContent =
+            '• Light dumbbells / mobility × 10 reps\n• ' + topW + ' kg working set';
           return;
         }
-        var lines = [
-          '• Bar only (' + barW + ' kg) × 10 reps',
-          '• ' + Math.max(barW, round25(topW * 0.5)) + ' kg (~50%) × 6 reps',
-          '• ' + Math.max(barW, round25(topW * 0.7)) + ' kg (~70%) × 4 reps',
-          '• ' + Math.max(barW, round25(topW * 0.85)) + ' kg (~85%) × 2 reps'
+        var steps = [];
+        if (barW > 0) steps.push({ w: barW, lbl: 'Bar only (' + barW + ' kg) × 10 reps' });
+        var pcts = [
+          { p: 0.5, r: 6, tag: '~50%' },
+          { p: 0.7, r: 4, tag: '~70%' },
+          { p: 0.85, r: 2, tag: '~85%' }
         ];
-        document.getElementById('warmupCalcResult').textContent = lines.join('\n');
+        pcts.forEach(function(it) {
+          var w = Math.max(barW, round25(topW * it.p));
+          if (w > 0 && w < topW && !steps.some(function(s) { return s.w === w; })) {
+            steps.push({ w: w, lbl: w + ' kg (' + it.tag + ') × ' + it.r + ' reps' });
+          }
+        });
+        steps.push({ w: topW, lbl: topW + ' kg — Working Set' });
+        document.getElementById('warmupCalcResult').textContent = steps.map(function(s) { return '• ' + s.lbl; }).join('\n');
       });
       if (state.theme) applyAppTheme(state.theme);
             const INFO_DOCS = {
@@ -5737,11 +6198,19 @@
             });
           });
         });
-        var blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+        var csvText = rows.join('\n');
+        var csvName = 'workout_tracker_' + toIso(new Date()) + '.csv';
+        if (window.WTNative && window.WTNative.isNative) {
+          window.WTNative.saveAndShareFile(csvName, csvText, false, 'Workout Tracker CSV Export').then(function(ok) {
+            if (ok) showToast('CSV saved to Documents/WorkoutTracker!');
+          });
+          return;
+        }
+        var blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = 'workout_tracker_' + toIso(new Date()) + '.csv';
+        a.download = csvName;
         document.body.appendChild(a);
         a.click();
         setTimeout(function() {
@@ -5775,6 +6244,7 @@
       var _lastOpenDate = toIso(new Date());
       
 
+      try { if (navigator.storage && typeof navigator.storage.persist === 'function') navigator.storage.persist().catch(function() {}); } catch (e) {}
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function() {
           navigator.serviceWorker.register('./sw.js').catch(function() {});
@@ -5788,7 +6258,7 @@
       }
       redirectToCurrentDay();
 
-      // === v6.47-PWA PRESETS, RPG XP & QoL ENGINE ===
+      // === v7.1-NYE PRESETS, RPG XP & QoL ENGINE ===
       const PRESET_CATALOG = {
         ppl_6day: {
           id: 'ppl_6day',
@@ -6299,7 +6769,7 @@
       });
 
 
-      // === v6.47-PWA QoL ENHANCEMENTS ===
+      // === v7.1-NYE QoL ENHANCEMENTS ===
       let lastUndoSnapshot = null;
       function saveUndoSnapshot() {
         try {
@@ -6373,8 +6843,8 @@
       }
 
 
-      // === v6.47-PWA FINAL QoL, SAFETY & ACCESSIBILITY ENGINE ===
-      if (state.schemaVersion === undefined) state.schemaVersion = 647;
+      // === v7.1-NYE FINAL QoL, SAFETY & ACCESSIBILITY ENGINE ===
+      if (state.schemaVersion === undefined) state.schemaVersion = 700;
       if (state.restSoundEnabled === undefined) state.restSoundEnabled = false;
       if (!Array.isArray(state.recentSwaps)) state.recentSwaps = ['45° Back Extensions', 'Cable Fly (Mid)', 'Dumbbell Lateral Raises', 'Incline DB Press'];
       if (!state.setupNotes || typeof state.setupNotes !== 'object') state.setupNotes = {};
@@ -6453,7 +6923,7 @@
         items.forEach(function(card, idx) {
           var ex = allEx[idx];
           if (!ex) return;
-          /* .ex-best-pill rendered once by v6.46 wrapper */
+          /* .ex-best-pill rendered once by v7.0 wrapper */
           var inputs = card.querySelector('.ex-inputs');
           if (inputs && !inputs.querySelector('.ex-setup-note-row')) {
             var k = normExKey(ex.name);
@@ -6520,7 +6990,7 @@
           showToast(state.restSoundEnabled ? 'Rest chime ON' : 'Rest vibrate-only (silent)');
         });
       }
-      // === v6.47-PWA WALL-CLOCK TIMERS, WAKE LOCK, DYNAMIC PRESETS, SHARE BACKUP & UNDO ===
+      // === v7.1-NYE WALL-CLOCK TIMERS, WAKE LOCK, DYNAMIC PRESETS, SHARE BACKUP & UNDO ===
       // 1. Wall-clock Rest Timer (no drift when screen locks or app backgrounds)
       let restTimerEndAt = 0;
       startRestTimer = function(sec) {
@@ -6692,6 +7162,10 @@
         shareJsonBtn.addEventListener('click', async function() {
           var payload = JSON.stringify(buildExportPayload(), null, 2);
           var fname = 'workout_tracker_backup_' + toIso(new Date()) + '.json';
+          if (window.WTNative && window.WTNative.isNative) {
+            var okNat = await window.WTNative.saveAndShareFile(fname, payload, false, 'Workout Tracker Backup (' + toIso(new Date()) + ')');
+            if (okNat) { updateBackupTimestamps(); showToast('Backup saved & shared!'); return; }
+          }
           try {
             if (navigator.share && typeof File === 'function') {
               var file = new File([payload], fname, { type: 'application/json' });
@@ -6944,7 +7418,781 @@
 
       if (wakeLockWanted) requestWakeLock();
 
-      // Final single renderToday with v6.47-PWA active
+
+      // =========================================================================
+      // === v7.1-NYE: CAPACITOR NATIVE BRIDGE, STREAKS, QUESTS, TROPHIES & FLEX CARD ===
+      // =========================================================================
+      const OTA_MANIFEST_URL = 'https://raw.githubusercontent.com/sachinnwl/Workout-Tracker-Beta/refs/heads/main/ota-manifest.json';
+
+      const WTNative = (function() {
+        var cap = window.Capacitor;
+        var isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+        var P = (cap && cap.Plugins) ? cap.Plugins : {};
+        var REST_NOTIF_ID = 7047;
+        var notifPermAsked = false;
+
+        // Immediately signal LiveUpdate.ready() on native boot so auto-rollback never false-triggers
+        if (isNative && P.LiveUpdate && typeof P.LiveUpdate.ready === 'function') {
+          try { P.LiveUpdate.ready().catch(function() {}); } catch (e) {}
+        }
+
+        function haptic(kind) {
+          if (isNative && P.Haptics) {
+            try {
+              if (kind === 'success' && P.Haptics.notification) { P.Haptics.notification({ type: 'SUCCESS' }).catch(function() {}); return; }
+              if (kind === 'heavy' && P.Haptics.impact) { P.Haptics.impact({ style: 'HEAVY' }).catch(function() {}); return; }
+              if (P.Haptics.impact) { P.Haptics.impact({ style: 'LIGHT' }).catch(function() {}); return; }
+            } catch (e) {}
+          }
+          try {
+            if (navigator.vibrate) {
+              if (kind === 'success') navigator.vibrate([45, 45, 90]);
+              else if (kind === 'heavy') navigator.vibrate([80, 50, 80]);
+              else navigator.vibrate(22);
+            }
+          } catch (e) {}
+        }
+
+        async function scheduleRestNotif(sec) {
+          if (!isNative || !P.LocalNotifications || sec <= 0) return;
+          try {
+            if (!notifPermAsked) {
+              notifPermAsked = true;
+              if (P.LocalNotifications.checkPermissions && P.LocalNotifications.requestPermissions) {
+                var st = await P.LocalNotifications.checkPermissions();
+                if (st && st.display !== 'granted') await P.LocalNotifications.requestPermissions();
+              }
+            }
+            await P.LocalNotifications.cancel({ notifications: [{ id: REST_NOTIF_ID }] }).catch(function() {});
+            await P.LocalNotifications.schedule({
+              notifications: [{
+                id: REST_NOTIF_ID,
+                title: '⏰ Rest Done — Next Set!',
+                body: 'Time to crush your next working set.',
+                schedule: { at: new Date(Date.now() + sec * 1000), allowWhileIdle: true },
+                sound: state.restSoundEnabled ? undefined : null
+              }]
+            });
+          } catch (e) {}
+        }
+
+        function cancelRestNotif() {
+          if (!isNative || !P.LocalNotifications) return;
+          try { P.LocalNotifications.cancel({ notifications: [{ id: REST_NOTIF_ID }] }).catch(function() {}); } catch (e) {}
+        }
+
+        async function saveAndShareFile(filename, dataStr, isBase64, shareTitle) {
+          if (!isNative || !P.Filesystem) return false;
+          try {
+            var writeOpts = {
+              path: 'WorkoutTracker/' + filename,
+              data: dataStr,
+              directory: 'DOCUMENTS',
+              recursive: true
+            };
+            if (!isBase64) writeOpts.encoding = 'utf8';
+            var res = await P.Filesystem.writeFile(writeOpts);
+            if (P.Share && res && res.uri) {
+              await P.Share.share({ title: shareTitle || filename, url: res.uri });
+            }
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        async function checkSelfHostedOta() {
+          if (!isNative || !P.LiveUpdate) return { supported: false };
+          try {
+            var resp = await fetch(OTA_MANIFEST_URL + '?t=' + Date.now(), { cache: 'no-store' });
+            if (!resp.ok) return { supported: true, error: 'Manifest HTTP ' + resp.status };
+            var mf = await resp.json();
+            if (!mf || !mf.version || !mf.url) return { supported: true, error: 'Invalid ota-manifest.json' };
+            if (compareVersions(mf.version, APP_VERSION) <= 0) {
+              return { supported: true, upToDate: true, version: mf.version };
+            }
+            setUpdateProgress(45, 'Downloading OTA bundle ' + mf.version + '...', false);
+            await P.LiveUpdate.downloadBundle({ bundleId: mf.version, url: mf.url });
+            setUpdateProgress(85, 'Staging ' + mf.version + ' (auto-rollback armed)...', false);
+            await P.LiveUpdate.setNextBundle({ bundleId: mf.version });
+            setUpdateProgress(100, 'OTA ' + mf.version + ' ready! Reloading...', true);
+            showToast('OTA ' + mf.version + ' installed! Reloading...');
+            setTimeout(function() { P.LiveUpdate.reload().catch(function() { location.reload(); }); }, 700);
+            return { supported: true, updated: true, version: mf.version };
+          } catch (err) {
+            return { supported: true, error: String(err && err.message ? err.message : err) };
+          }
+        }
+
+        return {
+          isNative: isNative,
+          haptic: haptic,
+          scheduleRestNotif: scheduleRestNotif,
+          cancelRestNotif: cancelRestNotif,
+          saveAndShareFile: saveAndShareFile,
+          checkSelfHostedOta: checkSelfHostedOta
+        };
+      })();
+      window.WTNative = WTNative;
+
+      // Wire native lock-screen rest notifications into Rest Timer lifecycle
+      var _origStartRest_v7 = startRestTimer;
+      startRestTimer = function(sec) {
+        _origStartRest_v7(sec);
+        if (getRestEnabled() && restTimerRemaining > 0) WTNative.scheduleRestNotif(restTimerRemaining);
+      };
+      var _origStopRest_v7 = stopRestTimer;
+      stopRestTimer = function() {
+        _origStopRest_v7();
+        WTNative.cancelRestNotif();
+      };
+      var _rMin7 = document.getElementById('restMinusBtn');
+      var _rPls7 = document.getElementById('restPlusBtn');
+      if (_rMin7) _rMin7.addEventListener('click', function() { if (restTimerRemaining > 0) WTNative.scheduleRestNotif(restTimerRemaining); });
+      if (_rPls7) _rPls7.addEventListener('click', function() { if (restTimerRemaining > 0) WTNative.scheduleRestNotif(restTimerRemaining); });
+
+      // 1. Confetti & Celebration Banner Engine (GPU canvas, auto-stops, reduced-motion safe)
+      var _confettiRaf = null;
+      function fireConfetti() {
+        try {
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          var cvs = document.getElementById('wtConfettiCanvas');
+          if (!cvs) return;
+          var ctx = cvs.getContext('2d');
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var W = window.innerWidth, H = window.innerHeight;
+          cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          cvs.style.display = 'block';
+          var cs = getComputedStyle(document.body);
+          var colors = [
+            cs.getPropertyValue('--green').trim() || '#22c55e',
+            cs.getPropertyValue('--blue').trim() || '#38bdf8',
+            cs.getPropertyValue('--amber').trim() || '#f59e0b',
+            '#f43f5e', '#facc15', '#ffffff'
+          ];
+          var parts = [];
+          for (var i = 0; i < 65; i++) {
+            var ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
+            var spd = 6 + Math.random() * 10;
+            parts.push({
+              x: W * (0.25 + Math.random() * 0.5),
+              y: H * 0.22 + (Math.random() - 0.5) * 30,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 2,
+              w: 6 + Math.random() * 5,
+              h: 4 + Math.random() * 4,
+              rot: Math.random() * Math.PI * 2,
+              vr: (Math.random() - 0.5) * 0.28,
+              col: colors[i % colors.length],
+              a: 1
+            });
+          }
+          var start = performance.now();
+          if (_confettiRaf) cancelAnimationFrame(_confettiRaf);
+          function tick(now) {
+            var elapsed = now - start;
+            ctx.clearRect(0, 0, W, H);
+            var alive = false;
+            parts.forEach(function(p) {
+              p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.vx *= 0.99; p.rot += p.vr;
+              if (elapsed > 950) p.a = Math.max(0, 1 - (elapsed - 950) / 550);
+              if (p.a > 0.02 && p.y < H + 30) {
+                alive = true;
+                ctx.save();
+                ctx.globalAlpha = p.a;
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.col;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+              }
+            });
+            if (alive && elapsed < 1550) {
+              _confettiRaf = requestAnimationFrame(tick);
+            } else {
+              ctx.clearRect(0, 0, W, H);
+              cvs.style.display = 'none';
+              _confettiRaf = null;
+            }
+          }
+          _confettiRaf = requestAnimationFrame(tick);
+        } catch (e) {}
+      }
+
+      var _celTimer = null;
+      function showCelebrationBanner(ico, title, sub) {
+        var el = document.getElementById('wtCelebrateBanner');
+        if (!el) return;
+        el.innerHTML = '<div class="cel-ico">' + ico + '</div><div><div class="cel-title">' + escapeHtml(title) + '</div><div class="cel-sub">' + escapeHtml(sub) + '</div></div>';
+        el.classList.add('show');
+        clearTimeout(_celTimer);
+        _celTimer = setTimeout(function() { el.classList.remove('show'); }, 3200);
+      }
+
+      // 2. Streak Engine (Sunday-safe + 1 weekly Freeze Shield + XP Multiplier)
+      function computeStreakInfo() {
+        var today = new Date();
+        var todayIso = toIso(today);
+        var activeDates = {};
+        var restDates = {};
+        Object.keys(state.days || {}).forEach(function(iso) {
+          if (iso > todayIso) return;
+          var r = state.days[iso];
+          if (!r) return;
+          var st = calcDayStats(iso);
+          if (st.doneEx > 0 || st.cardioMin >= 15) activeDates[iso] = true;
+          else if (r.isRestOverride || r.planDay === 7) restDates[iso] = true;
+        });
+
+        function walkStreakFrom(startDateObj) {
+          var cur = 0;
+          var freezesLeft = 1; // 1 grace day per 7-day block
+          var daysSinceFreeze = 0;
+          var d = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), startDateObj.getDate());
+          for (var i = 0; i < 400; i++) {
+            var iso = toIso(d);
+            var dow = d.getDay();
+            if (activeDates[iso]) {
+              cur++;
+              daysSinceFreeze++;
+              if (daysSinceFreeze >= 7 && freezesLeft < 1) { freezesLeft = 1; daysSinceFreeze = 0; }
+            } else if (dow === 0 || restDates[iso]) {
+              // Sunday / intentional rest never breaks streak
+            } else if (freezesLeft > 0) {
+              freezesLeft--;
+              daysSinceFreeze = 0;
+            } else {
+              break;
+            }
+            d.setDate(d.getDate() - 1);
+          }
+          return cur;
+        }
+
+        // If today has activity, walk from today; else preserve live streak from yesterday
+        var startD = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        if (!activeDates[todayIso]) startD.setDate(startD.getDate() - 1);
+        var current = walkStreakFrom(startD);
+
+        // Longest streak across history
+        var allSorted = Object.keys(activeDates).sort();
+        var best = current;
+        if (allSorted.length > 0) {
+          var run = 0;
+          var prevD = null;
+          allSorted.forEach(function(iso) {
+            var curD = parseIso(iso);
+            if (!prevD) { run = 1; }
+            else {
+              var gap = Math.round((curD - prevD) / 86400000);
+              if (gap <= 2) run++; // allows Sunday or 1 rest day
+              else run = 1;
+            }
+            if (run > best) best = run;
+            prevD = curD;
+          });
+        }
+
+        var mult = current >= 30 ? 2.0 : (current >= 14 ? 1.5 : (current >= 7 ? 1.25 : (current >= 3 ? 1.1 : 1.0)));
+        return { current: current, best: best, mult: mult, todayActive: !!activeDates[todayIso] };
+      }
+
+      // 3. Daily Quests Engine
+      function computeDailyQuests(iso) {
+        var norm = normalizeIsoKey(iso);
+        var rec = getDayReadOnly(norm);
+        var st = calcDayStats(norm);
+        var goalMl = state.waterGoalMl || 3500;
+        var q1 = st.doneEx >= 3;
+        var q2 = st.totalEx > 0 && st.doneEx >= st.totalEx;
+        var q3 = st.waterMl >= goalMl;
+        var q4 = st.cardioMin >= 15;
+        var quests = [
+          { id: 'q_iron', ico: '🏋️', label: 'Iron Duty (3+ exercises)', xp: 50, done: q1 },
+          { id: 'q_clear', ico: '💯', label: 'Full Split Clear (' + st.doneEx + '/' + st.totalEx + ')', xp: 75, done: q2 },
+          { id: 'q_water', ico: '💧', label: 'Hydration Goal (' + (st.waterMl / 1000).toFixed(1) + '/' + (goalMl / 1000).toFixed(1) + 'L)', xp: 50, done: q3 },
+          { id: 'q_cardio', ico: '🏃', label: 'Cardio Burn (15+ min)', xp: 40, done: q4 }
+        ];
+        var doneCnt = quests.filter(function(q) { return q.done; }).length;
+        return { quests: quests, doneCnt: doneCnt, allClear: doneCnt === 4 };
+      }
+
+      // 4. 12 Unlockable Gym Trophy Badges
+      function computeAchievements() {
+        var dates = Object.keys(state.days || {}).sort();
+        var totalWorkouts = 0, totalVolume = 0, waterGoalDays = 0, earlyBird = false, hasSunday = false, ny2027 = false;
+        var monthCounts = {}, weekCardioMap = {};
+        var prCount = 0;
+        var prSeen = {};
+        var goalMl = state.waterGoalMl || 3500;
+
+        dates.forEach(function(iso) {
+          var r = state.days[iso];
+          if (!r) return;
+          var st = calcDayStats(iso);
+          if (st.doneEx > 0) {
+            totalWorkouts++;
+            var ym = iso.slice(0, 7);
+            monthCounts[ym] = (monthCounts[ym] || 0) + 1;
+            if (iso >= '2026-12-24' && iso <= '2027-01-31') ny2027 = true;
+          }
+          totalVolume += st.volume;
+          if (st.waterMl >= goalMl) waterGoalDays++;
+          if (r.startedAt) {
+            var hr = new Date(r.startedAt).getHours();
+            if (hr >= 4 && hr < 7) earlyBird = true;
+          }
+          var m = r.measurements || {};
+          if (r.selfie || m.waist || m.chest || m.arms) hasSunday = true;
+          if (st.cardioMin > 0) {
+            var wkKey = toIso(getMondayOf(parseIso(iso)));
+            weekCardioMap[wkKey] = (weekCardioMap[wkKey] || 0) + st.cardioMin;
+          }
+          // Count PRs (once per exercise per day)
+          getAllExercisesForDay(r, iso).forEach(function(ex) {
+            if (!ex.done) return;
+            var k = normExKey(ex.name);
+            var sBest = 0;
+            (ex.setLogs || []).forEach(function(sl) {
+              if (sl.tag === 'W') return;
+              var w = Math.max(0, Number(sl.weight) || 0);
+              var rp = Math.max(0, Number(sl.reps) || 0);
+              var sc = ex.isIso ? (rp > 0 ? w * 1000 + rp : 0) : (w > 0 && rp > 0 ? calcEst1RM(w, rp) : rp);
+              if (sc > sBest) sBest = sc;
+            });
+            if (sBest > 0) {
+              if (prSeen[k] !== undefined && sBest > prSeen[k]) prCount++;
+              if (prSeen[k] === undefined || sBest > prSeen[k]) prSeen[k] = sBest;
+            }
+          });
+        });
+
+        var maxMonth = Object.keys(monthCounts).reduce(function(a, k) { return Math.max(a, monthCounts[k]); }, 0);
+        var maxWeekCardio = Object.keys(weekCardioMap).reduce(function(a, k) { return Math.max(a, weekCardioMap[k]); }, 0);
+        var streak = computeStreakInfo();
+
+        return [
+          { id: 'first_blood', ico: '🔥', name: 'First Blood', desc: 'Log 1+ workout', unlocked: totalWorkouts >= 1 },
+          { id: 'streak_7', ico: '⚡', name: '7-Day Warrior', desc: 'Hit a 7-day streak', unlocked: streak.best >= 7 },
+          { id: 'iron_month', ico: '👑', name: 'Iron Month', desc: '20+ sessions in 1 mo', unlocked: maxMonth >= 20 },
+          { id: 'pr_hunter', ico: '🏆', name: 'PR Hunter', desc: 'Beat 3+ lift PRs', unlocked: prCount >= 3 },
+          { id: 'pr_monarch', ico: '💎', name: 'PR Monarch', desc: 'Beat 10+ lift PRs', unlocked: prCount >= 10 },
+          { id: 'hydro_homie', ico: '💧', name: 'Hydro Homie', desc: '7+ water-goal days', unlocked: waterGoalDays >= 7 },
+          { id: 'cardio_eng', ico: '🏃', name: 'Cardio Engine', desc: '150+ min in 1 week', unlocked: maxWeekCardio >= 150 },
+          { id: 'dawn_club', ico: '🌅', name: '5:30 AM Club', desc: 'Train before 7 AM', unlocked: earlyBird },
+          { id: 'tonnage_10k', ico: '⚖️', name: 'Tonnage Club', desc: '10,000+ kg lifted', unlocked: totalVolume >= 10000 },
+          { id: 'titan_100k', ico: '🦾', name: '100k Titan', desc: '100,000+ kg lifted', unlocked: totalVolume >= 100000 },
+          { id: 'sunday_acc', ico: '📸', name: 'Accountable', desc: 'Sunday check-in/selfie', unlocked: hasSunday },
+          { id: 'ny_2027', ico: '🎆', name: 'New Year 2027', desc: 'NYE / Jan 2027 grind', unlocked: ny2027 }
+        ];
+      }
+
+      // Wrap computeRpgSummary to apply Streak Multiplier + Daily All-Clear Chest Bonus
+      var _origComputeRpg_v7 = computeRpgSummary;
+      computeRpgSummary = function() {
+        var base = _origComputeRpg_v7();
+        var streak = computeStreakInfo();
+        var chestBonus = 0;
+        Object.keys(state.days || {}).forEach(function(iso) {
+          var q = computeDailyQuests(iso);
+          if (q.allClear) chestBonus += 100;
+        });
+        var totalXp = Math.round((base.totalXp + chestBonus) * streak.mult);
+        var level = Math.floor(Math.sqrt(totalXp / 100)) + 1;
+        var curLvBase = Math.pow(level - 1, 2) * 100;
+        var nextLvBase = Math.pow(level, 2) * 100;
+        var pct = Math.max(0, Math.min(100, Math.round(((totalXp - curLvBase) / Math.max(1, nextLvBase - curLvBase)) * 100)));
+        var rank = level >= 35 ? 'S' : level >= 25 ? 'A' : level >= 17 ? 'B' : level >= 10 ? 'C' : level >= 5 ? 'D' : 'E';
+        return Object.assign({}, base, {
+          totalXp: totalXp, level: level, rank: rank, pct: pct,
+          streak: streak, chestBonus: chestBonus
+        });
+      };
+
+      // Milestone watcher: celebrate NEW Level/Rank or newly unlocked Trophy Badges once!
+      var _bootedMilestones = false;
+      function checkAndCelebrateMilestones() {
+        var rpg = computeRpgSummary();
+        var badges = computeAchievements();
+        var unlockedIds = badges.filter(function(b) { return b.unlocked; }).map(function(b) { return b.id; });
+        if (!Array.isArray(state.seenBadges)) {
+          state.seenBadges = unlockedIds.slice();
+          state.lastKnownLevel = rpg.level;
+          state.lastKnownRank = rpg.rank;
+          saveState();
+          return;
+        }
+        if (!_bootedMilestones) {
+          _bootedMilestones = true;
+          if (!state.lastKnownLevel) state.lastKnownLevel = rpg.level;
+          if (!state.lastKnownRank) state.lastKnownRank = rpg.rank;
+          return;
+        }
+        var dirty = false;
+        if (state.lastKnownRank && rpg.rank !== state.lastKnownRank && rpg.level > (state.lastKnownLevel || 1)) {
+          showCelebrationBanner('⚔️', 'RANK UP! Rank ' + state.lastKnownRank + ' → Rank ' + rpg.rank, 'Level ' + rpg.level + ' • ' + rpg.totalXp.toLocaleString() + ' XP');
+          fireConfetti();
+          WTNative.haptic('success');
+          state.lastKnownRank = rpg.rank;
+          state.lastKnownLevel = rpg.level;
+          dirty = true;
+        } else if (state.lastKnownLevel && rpg.level > state.lastKnownLevel) {
+          showCelebrationBanner('⚡', 'LEVEL UP! Level ' + rpg.level, 'Rank ' + rpg.rank + ' • Keep the streak alive!');
+          fireConfetti();
+          WTNative.haptic('success');
+          state.lastKnownLevel = rpg.level;
+          dirty = true;
+        }
+        var newlyUnlocked = badges.filter(function(b) { return b.unlocked && state.seenBadges.indexOf(b.id) === -1; });
+        if (newlyUnlocked.length > 0) {
+          newlyUnlocked.forEach(function(b) { state.seenBadges.push(b.id); });
+          var firstB = newlyUnlocked[0];
+          showCelebrationBanner(firstB.ico, 'Badge Unlocked: ' + firstB.name + '!', firstB.desc);
+          fireConfetti();
+          WTNative.haptic('success');
+          dirty = true;
+        }
+        if (dirty) saveState();
+      }
+
+      // Trigger crisp haptic + PR / Full-Clear celebration when checking off an exercise
+      document.addEventListener('click', function(ev) {
+        var tog = ev.target && ev.target.closest('[data-toggle-ex]');
+        if (!tog) return;
+        setTimeout(function() {
+          var parts = tog.dataset.toggleEx.split('|');
+          var exId = parts[0];
+          var rec = getDayReadOnly(currentDate);
+          var allEx = getAllExercisesForDay(rec, currentDate);
+          var exObj = allEx.find(function(x) { return x.id === exId; });
+          if (exObj && exObj.done) {
+            WTNative.haptic('light');
+            var allDone = allEx.length > 0 && allEx.every(function(x) { return x.done; });
+            if (checkExerciseLivePr(exObj, currentDate)) {
+              showCelebrationBanner('🏆', 'NEW PR SMASHED!', exObj.name + ' • ' + formatSetSummary(exObj.setLogs, exObj.isIso));
+              fireConfetti();
+              WTNative.haptic('success');
+            } else if (allDone) {
+              showCelebrationBanner('💯', 'FULL WORKOUT CLEAR!', 'All ' + allEx.length + ' exercises crushed (+75 XP)');
+              fireConfetti();
+              WTNative.haptic('success');
+            }
+          }
+          checkAndCelebrateMilestones();
+        }, 60);
+      }, false);
+
+      // 5. Render NY 2027 Banner, Streak Pill, Multiplier, Daily Quests & Badge Counter on Today tab
+      var _origRenderToday_v7 = renderToday;
+      renderToday = function() {
+        _origRenderToday_v7();
+        // Seasonal New Year 2027 Welcome Banner (Dec 24 - Jan 15 unless dismissed)
+        var nyEl = document.getElementById('ny2027Banner');
+        if (nyEl) {
+          var nowIso = toIso(new Date());
+          var inSeason = (nowIso >= '2026-12-24' && nowIso <= '2027-01-15');
+          nyEl.style.display = (inSeason && !state.ny2027Dismissed) ? 'block' : 'none';
+        }
+        // Streak, Multiplier, Trophy Count & Daily Quests in RPG HUD
+        var streak = computeStreakInfo();
+        var badges = computeAchievements();
+        var unlockedCnt = badges.filter(function(b) { return b.unlocked; }).length;
+        var sBadge = document.getElementById('rpgStreakBadge');
+        var mBadge = document.getElementById('rpgMultBadge');
+        var tBadge = document.getElementById('rpgTrophyCount');
+        if (sBadge) sBadge.textContent = '🔥 ' + streak.current + 'd' + (streak.best > streak.current ? (' (Best ' + streak.best + ')') : '');
+        if (mBadge) {
+          mBadge.style.display = streak.mult > 1 ? 'inline-flex' : 'none';
+          mBadge.textContent = streak.mult + '× XP';
+        }
+        if (tBadge) tBadge.textContent = '🏅 ' + unlockedCnt + '/' + badges.length;
+
+        var goalHost = document.getElementById('rpgGoal2027Host');
+        if (goalHost) {
+          if (state.nyGoal2027) {
+            goalHost.innerHTML = '<div class="ny-goal-pill"><span>🎯 <strong>2027 Goal:</strong> ' + escapeHtml(state.nyGoal2027) + '</span><button class="mini-btn" id="editNyGoalInlineBtn" type="button">✎</button></div>';
+          } else {
+            goalHost.innerHTML = '';
+          }
+        }
+
+        var qHost = document.getElementById('rpgDailyQuestsHost');
+        if (qHost) {
+          var qData = computeDailyQuests(currentDate);
+          qHost.innerHTML =
+            '<div class="quest-list">' +
+              qData.quests.map(function(q) {
+                return '<div class="quest-item ' + (q.done ? 'done' : '') + '"><span class="q-left"><span>' + (q.done ? '✅' : '⬜') + '</span><span>' + q.ico + ' ' + escapeHtml(q.label) + '</span></span><span class="q-xp">+' + q.xp + ' XP</span></div>';
+              }).join('') +
+            '</div>' +
+            '<div class="quest-chest ' + (qData.allClear ? 'unlocked' : '') + '">' +
+              (qData.allClear ? '🎁 Daily Quest Chest UNLOCKED! (+100 Bonus XP)' : ('🎁 Complete all 4 quests (' + qData.doneCnt + '/4) for +100 Bonus XP')) +
+            '</div>';
+        }
+      };
+
+      // Render Trophy Room inside Monthly tab
+      var _origRenderMonthly_v7 = renderMonthly;
+      renderMonthly = function() {
+        _origRenderMonthly_v7();
+        var grid = document.getElementById('monthlyTrophyGrid');
+        var lbl = document.getElementById('trophyCountLabel');
+        if (!grid) return;
+        var badges = computeAchievements();
+        var unlockedCnt = badges.filter(function(b) { return b.unlocked; }).length;
+        if (lbl) lbl.textContent = unlockedCnt + ' / ' + badges.length + ' unlocked';
+        grid.innerHTML = badges.map(function(b) {
+          return (
+            '<div class="trophy-card ' + (b.unlocked ? 'unlocked' : 'locked') + '">' +
+              '<div class="trophy-ico">' + b.ico + '</div>' +
+              '<div class="trophy-name">' + escapeHtml(b.name) + '</div>' +
+              '<div class="trophy-desc">' + escapeHtml(b.desc) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      };
+
+      // Update Capacitor runtime status in Data/Plan modal
+      var _origSyncPreset_v7 = syncPresetModalUi;
+      syncPresetModalUi = function() {
+        _origSyncPreset_v7();
+        var capLine = document.getElementById('capNativeStatusLine');
+        if (capLine) {
+          capLine.textContent = WTNative.isNative
+            ? 'Runtime: Native Capacitor Android Shell (Haptics + Lock-Screen Alerts + Self-Hosted OTA)'
+            : 'Runtime: Browser PWA (Install Capacitor APK for lock-screen alerts & native file backups)';
+        }
+      };
+
+      // New Year 2027 banner & goal buttons
+      var dismissNyBtn = document.getElementById('dismissNyBannerBtn');
+      if (dismissNyBtn) {
+        dismissNyBtn.addEventListener('click', function() {
+          state.ny2027Dismissed = true;
+          saveState();
+          renderToday();
+          showToast('New Year banner dismissed');
+        });
+      }
+      function promptSet2027Goal() {
+        var g = prompt('Set your 2027 Fitness Goal (e.g. "74 kg & 10 strict pull-ups"):', state.nyGoal2027 || '');
+        if (g === null) return;
+        state.nyGoal2027 = g.trim();
+        if (state.nyGoal2027) state.ny2027Dismissed = true;
+        saveState();
+        renderToday();
+        if (state.nyGoal2027) {
+          showCelebrationBanner('🎯', '2027 Goal Locked In!', state.nyGoal2027);
+          fireConfetti();
+          WTNative.haptic('success');
+        }
+      }
+      var setNyGoalBtn = document.getElementById('setNyGoalBtn');
+      if (setNyGoalBtn) setNyGoalBtn.addEventListener('click', promptSet2027Goal);
+      document.addEventListener('click', function(ev) {
+        if (ev.target && ev.target.id === 'editNyGoalInlineBtn') promptSet2027Goal();
+      });
+
+      // 6. Shareable Gym Flex Card (Canvas PNG Generator)
+      var _lastFlexDataUrl = '';
+      function generateFlexCardDataUrl(iso) {
+        var rec = getDayReadOnly(iso);
+        var plan = getEffectivePlan(rec);
+        var st = calcDayStats(iso);
+        var rpg = computeRpgSummary();
+        var allEx = getAllExercisesForDay(rec, iso).filter(function(x) { return x.done; });
+        var prHits = 0;
+        var topLift = 'Rest / Mobility';
+        var best1rm = 0;
+        allEx.forEach(function(ex) {
+          if (checkExerciseLivePr(ex, iso)) prHits++;
+          (ex.setLogs || []).forEach(function(sl) {
+            if (sl.tag === 'W') return;
+            var e = calcEst1RM(sl.weight, sl.reps);
+            if (e > best1rm) { best1rm = e; topLift = ex.name + ' (' + sl.weight + 'kg × ' + sl.reps + ')'; }
+          });
+        });
+        if (best1rm === 0 && allEx.length > 0) topLift = allEx[0].name + ' • ' + formatSetSummary(allEx[0].setLogs, allEx[0].isIso);
+
+        var cs = getComputedStyle(document.body);
+        var bg = cs.getPropertyValue('--bg').trim() || '#0b1020';
+        var card = cs.getPropertyValue('--card').trim() || '#16203d';
+        var accent = cs.getPropertyValue('--green').trim() || '#22c55e';
+        var blue = cs.getPropertyValue('--blue').trim() || '#38bdf8';
+        var txt = cs.getPropertyValue('--text').trim() || '#f1f5f9';
+        var muted = cs.getPropertyValue('--muted').trim() || '#94a3b8';
+
+        var W = 720, H = 900;
+        var cvs = document.createElement('canvas');
+        cvs.width = W; cvs.height = H;
+        var ctx = cvs.getContext('2d');
+
+        // Background + subtle ambient glow
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+        var rad = ctx.createRadialGradient(W * 0.5, 0, 20, W * 0.5, 120, 520);
+        rad.addColorStop(0, (accent && accent.charAt(0) === '#' && accent.length === 7) ? (accent + '44') : 'rgba(34,197,94,0.26)');
+        rad.addColorStop(1, 'transparent');
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, W, H);
+
+        function roundRect(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+        }
+
+        // Header badge & title
+        ctx.fillStyle = accent;
+        ctx.font = '800 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('WORKOUT TRACKER • 2027', 44, 72);
+        ctx.fillStyle = muted;
+        ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(iso + (state.profile && state.profile.name ? ('  •  ' + state.profile.name) : ''), 44, 108);
+
+        // Main Split Hero
+        ctx.fillStyle = txt;
+        ctx.font = '900 44px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        var splitTitle = rec.isRestOverride ? 'Rest / Recovery' : plan.dayName;
+        ctx.fillText(splitTitle.slice(0, 26), 44, 174);
+
+        // Rank & Streak Pill
+        roundRect(44, 200, 632, 74, 18);
+        ctx.fillStyle = card; ctx.fill();
+        ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = accent;
+        ctx.font = '800 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('⚔️ Rank ' + rpg.rank + ' • Lv ' + rpg.level + '   |   🔥 ' + rpg.streak.current + 'd Streak', 68, 246);
+
+        // 2x2 KPI Grid
+        var kpis = [
+          { lbl: 'WORKING SETS', val: String(st.totalSets), col: accent },
+          { lbl: 'TOTAL VOLUME', val: Math.round(st.volume).toLocaleString() + ' kg', col: blue },
+          { lbl: 'NEW PRs HIT', val: prHits > 0 ? ('🏆 ' + prHits) : '0', col: '#facc15' },
+          { lbl: 'CARDIO / WATER', val: st.cardioMin + 'm • ' + (st.waterMl / 1000).toFixed(1) + 'L', col: txt }
+        ];
+        kpis.forEach(function(k, idx) {
+          var col = idx % 2, row = Math.floor(idx / 2);
+          var x = 44 + col * 324, y = 304 + row * 156;
+          roundRect(x, y, 308, 136, 18);
+          ctx.fillStyle = card; ctx.fill();
+          ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = muted;
+          ctx.font = '700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          ctx.fillText(k.lbl, x + 24, y + 44);
+          ctx.fillStyle = k.col;
+          ctx.font = '900 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+          ctx.fillText(k.val, x + 24, y + 100);
+        });
+
+        // Top Lift Card
+        roundRect(44, 636, 632, 128, 18);
+        ctx.fillStyle = card; ctx.fill();
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = muted;
+        ctx.font = '700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('TOP PERFORMANCE', 68, 678);
+        ctx.fillStyle = txt;
+        ctx.font = '800 25px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(topLift.slice(0, 38), 68, 726);
+
+        // Footer / 2027 Goal
+        ctx.fillStyle = muted;
+        ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        var foot = state.nyGoal2027 ? ('🎯 2027 Goal: ' + state.nyGoal2027.slice(0, 44)) : 'Consistency beats intensity. Show up every day.';
+        ctx.fillText(foot, 44, 834);
+        ctx.fillStyle = accent;
+        ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(APP_VERSION + '  •  Made by Sachin Nawale', 44, 868);
+
+        return cvs.toDataURL('image/png');
+      }
+
+      var openFlexBtn = document.getElementById('openFlexCardBtn');
+      if (openFlexBtn) {
+        openFlexBtn.addEventListener('click', function() {
+          _lastFlexDataUrl = generateFlexCardDataUrl(currentDate);
+          var img = document.getElementById('flexCardImg');
+          if (img) img.src = _lastFlexDataUrl;
+          document.getElementById('flexCardModal').classList.add('open');
+        });
+      }
+      var closeFlexBtn = document.getElementById('closeFlexCardModalBtn');
+      if (closeFlexBtn) closeFlexBtn.addEventListener('click', function() { document.getElementById('flexCardModal').classList.remove('open'); });
+      var dlFlexBtn = document.getElementById('downloadFlexCardBtn');
+      if (dlFlexBtn) {
+        dlFlexBtn.addEventListener('click', async function() {
+          if (!_lastFlexDataUrl) return;
+          var fname = 'workout_flex_' + currentDate + '.png';
+          if (WTNative.isNative) {
+            var b64 = _lastFlexDataUrl.split(',')[1] || '';
+            var ok = await WTNative.saveAndShareFile(fname, b64, true, 'Gym Flex Card');
+            if (ok) { showToast('Saved to Documents/WorkoutTracker!'); return; }
+          }
+          var a = document.createElement('a');
+          a.href = _lastFlexDataUrl; a.download = fname;
+          document.body.appendChild(a); a.click();
+          setTimeout(function() { try { document.body.removeChild(a); } catch (e) {} }, 800);
+          showToast('Flex Card saved!');
+        });
+      }
+      var shareFlexBtn = document.getElementById('shareFlexCardBtn');
+      if (shareFlexBtn) {
+        shareFlexBtn.addEventListener('click', async function() {
+          if (!_lastFlexDataUrl) return;
+          var fname = 'workout_flex_' + currentDate + '.png';
+          if (WTNative.isNative) {
+            var b64 = _lastFlexDataUrl.split(',')[1] || '';
+            var ok = await WTNative.saveAndShareFile(fname, b64, true, 'Gym Flex Card (' + currentDate + ')');
+            if (ok) return;
+          }
+          try {
+            var res = await fetch(_lastFlexDataUrl);
+            var blob = await res.blob();
+            if (navigator.share && typeof File === 'function') {
+              var file = new File([blob], fname, { type: 'image/png' });
+              if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                await navigator.share({ title: 'Workout Flex Card', files: [file] });
+                return;
+              }
+            }
+          } catch (e) { if (e && e.name === 'AbortError') return; }
+          // Fallback to download
+          if (dlFlexBtn) dlFlexBtn.click();
+        });
+      }
+
+      // Hook Native Capacitor OTA into Check for Update button when inside Capacitor APK
+      var _origWireUpdate_v7 = wireUpdateButtons;
+      wireUpdateButtons = function() {
+        _origWireUpdate_v7();
+        if (!WTNative.isNative) return;
+        var fb = document.getElementById('fetchUpdateBtn');
+        if (fb && !fb.dataset.capOtaWired) {
+          fb.dataset.capOtaWired = '1';
+          fb.addEventListener('click', async function(ev) {
+            ev.stopImmediatePropagation();
+            fb.disabled = true;
+            setUpdateProgress(15, 'Checking GitHub OTA manifest...', false);
+            var out = await WTNative.checkSelfHostedOta();
+            fb.disabled = false;
+            if (out && out.upToDate) {
+              setUpdateProgress(100, 'Already on latest OTA (' + APP_VERSION + ')', true);
+              showToast('Already up to date (' + APP_VERSION + ')');
+            } else if (out && out.error) {
+              setUpdateProgress(0, 'OTA check failed: ' + out.error, false);
+              showToast('OTA check failed');
+            }
+          }, true);
+        }
+      };
+
+      // Boot milestone baseline silently before first render
+      checkAndCelebrateMilestones();
+
+      // Final single renderToday with v7.1-NYE active
       renderToday();
 
       renderChat();
