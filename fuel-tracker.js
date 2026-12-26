@@ -295,7 +295,7 @@
 
   function showToast(msg) {
     var t = document.getElementById('ft-toast');
-    if (!t) { t = document.createElement('div'); t.id = 'ft-toast'; t.className = 'ft-toast'; document.body.appendChild(t); }
+    if (!t) { t = document.createElement('div'); t.id = 'ft-toast'; t.className = 'ft-toast'; (document.getElementById('wtAppRoot') || document.body).appendChild(t); }
     t.textContent = msg; t.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
   }
@@ -338,7 +338,7 @@
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'ft-overlay'; ov.className = 'ft-overlay';
       ov.onclick = function (e) { if (e.target === ov) closeDrawer(); };
-      document.body.appendChild(ov);
+      (document.getElementById('wtAppRoot') || document.body).appendChild(ov);
     }
 
     if (drawerMode === 'goals') {
