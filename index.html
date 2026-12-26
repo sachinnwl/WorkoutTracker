@@ -1918,6 +1918,10 @@
         </div>
         <div class="credit-footer">Made by <strong>Sachin Nawale</strong></div>
       </section>
+      <!-- FUEL TAB (Indian Diet & Calorie Tracker) -->
+<section id="tab-fuel" class="tab-view">
+  <div id="fuel-tracker-root"></div>
+</section>
     </main>
   </div>
 
@@ -1938,6 +1942,12 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
       Monthly
     </button>
+    <button class="nav-btn" data-tab="fuel">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+  </svg>
+  Fuel
+</button>
   </nav>
 
   <!-- EXERCISE LIBRARY PICKER MODAL -->
@@ -8201,5 +8211,31 @@
       }
     })();
   </script>
+  <script src="fuel-tracker.js"></script>
+<script>
+  (function () {
+    try {
+      var saved = JSON.parse(localStorage.getItem('workout_tracker_v3') || '{}');
+      var prof = (saved && saved.profile) || {};
+      var h = Number(prof.heightCm || prof.height) || 171;
+      var w = Number(prof.weightKg || prof.weight) || 78;
+      FuelTracker.init({
+        containerId: 'fuel-tracker-root',
+        profile: {
+          heightCm: h,
+          weightKg: w,
+          goal: 'recomp',
+          kcal: 2100,
+          protein: Math.round(w * 2),
+          carbs: 210,
+          fat: 60,
+          fiber: 32
+        }
+      });
+    } catch (e) {
+      if (window.FuelTracker) FuelTracker.init({ containerId: 'fuel-tracker-root' });
+    }
+  })();
+</script>
 </body>
 </html>
