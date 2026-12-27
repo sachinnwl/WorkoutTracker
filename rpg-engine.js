@@ -28,9 +28,9 @@
 
   var DEFAULT_QUESTS = [
     { id: 'workout',   title: 'Morning Training',   sub: 'Complete today’s gym / home session', xp: 80, auto: true },
-    { id: 'protein',   title: 'Fuel Target',        sub: 'Log protein-rich meals in Fuel',      xp: 40 },
-    { id: 'hydration', title: 'Hydration Protocol', sub: 'Log water / fluids in Fuel Tracker',  xp: 20 },
-    { id: 'cardio',    title: 'Evening Walk',       sub: '3–4 km walk (7k–10k steps)',          xp: 40 }
+    { id: 'protein',   title: 'Fuel Target',        sub: 'Log protein-rich meals in Fuel',     xp: 40, auto: true },
+    { id: 'hydration', title: 'Hydration Protocol', sub: 'Log water / fluids in Fuel Tracker', xp: 20, auto: true },
+    { id: 'cardio',    title: 'Evening Walk',       sub: '3–4 km walk (7k–10k steps)',           xp: 40, auto: false }
   ];
 
   function todayKey() {
