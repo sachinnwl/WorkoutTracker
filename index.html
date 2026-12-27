@@ -8213,31 +8213,65 @@
       }
     })();
   </script>
-  <script src="fuel-tracker.js"></script> <script src="rpg-engine.js"></script>
+ <script src="fuel-tracker.js"></script>
+<script src="rpg-engine.js"></script>
 <script>
   (function () {
-    try {
-      var saved = JSON.parse(localStorage.getItem('workout_tracker_v3') || '{}');
-      var prof = (saved && saved.profile) || {};
-      var h = Number(prof.heightCm || prof.height) || 171;
-      var w = Number(prof.weightKg || prof.weight) || 78;
-      FuelTracker.init({
-        containerId: 'fuel-tracker-root',
-        profile: {
-          heightCm: h,
-          weightKg: w,
-          goal: 'recomp',
-          kcal: 2100,
-          protein: Math.round(w * 2),
-          carbs: 210,
-          fat: 60,
-          fiber: 32
+    function bootFuelTracker() {
+      try {
+        if (!window.FuelTracker || typeof window.FuelTracker.init !== 'function') {
+          var root = document.getElementById('fuel-tracker-root');
+          if (root && !root.innerHTML.trim()) {
+            root.innerHTML = '<div class="card"><div class="muted" style="text-align:center;padding:12px;">Fuel Tracker module did not load. Hard-refresh or check that fuel-tracker.js is in the app bundle.</div></div>';
+          }
+          return;
         }
+        var saved = JSON.parse(localStorage.getItem('workout_tracker_v3') || '{}');
+        var prof = (saved && saved.profile) || {};
+        var h = Number(prof.heightCm || prof.height) || 171;
+        var w = Number(prof.weightKg || prof.weight) || 78;
+        window.FuelTracker.init({
+          containerId: 'fuel-tracker-root',
+          profile: {
+            heightCm: h,
+            weightKg: w,
+            goal: 'recomp',
+            kcal: 2100,
+            protein: Math.round(w * 2),
+            carbs: 210,
+            fat: 60,
+            fiber: 32
+          }
+        });
+      } catch (e) {
+        if (window.FuelTracker && typeof window.FuelTracker.init === 'function') {
+          window.FuelTracker.init({ containerId: 'fuel-tracker-root' });
+        }
+      }
+    }
+
+    function bootAriseRPG() {
+      if (window.AriseRPG && typeof window.AriseRPG.init === 'function') {
+        window.AriseRPG.init({
+          bodyweightKg: 78,
+          questContainerId: 'ar-daily-quests',
+          challengeContainerId: 'ar-challenge-30',
+          settingsContainerId: 'ar-settings-box'
+        });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        bootFuelTracker();
+        bootAriseRPG();
       });
-    } catch (e) {
-      if (window.FuelTracker) FuelTracker.init({ containerId: 'fuel-tracker-root' });
+    } else {
+      bootFuelTracker();
+      bootAriseRPG();
     }
   })();
 </script>
-<script>if (window.AriseRPG) { AriseRPG.init({ bodyweightKg: 78, questContainerId: 'ar-daily-quests', challengeContainerId: 'ar-challenge-30', settingsContainerId: 'ar-settings-box' }); }</script> </body>
+</body>
+</html>
 </html>
