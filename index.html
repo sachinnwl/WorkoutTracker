@@ -3530,7 +3530,7 @@
         }
         document.getElementById('calcBfVal').textContent = comp.bf !== null ? ((comp.isApprox ? '~' : '') + comp.bf + '%' + (comp.isApprox ? '*' : '')) : '—';
         document.getElementById('calcLeanVal').textContent = (comp.lean !== null && comp.fat !== null) ? (comp.lean + ' / ' + comp.fat + ' kg') : '—';
-        document.getElementById('heightHintVal').textContent = h;
+       var heightHintEl = document.getElementById('heightHintVal'); if (heightHintEl) heightHintEl.textContent = h;
         var hintEl = document.getElementById('sundayMeasureHint');
         if (hintEl) {
           var noteSuffix = (comp.isApprox && comp.bf !== null) ? ' *Uses male Navy formula (hip measurement not tracked).' : '';
