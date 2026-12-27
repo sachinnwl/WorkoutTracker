@@ -1,5 +1,5 @@
 /**
- * fuel-tracker.js v3.1 — All-in-One Indian Diet, QSR Brands, Street Food, Recipe Builder & Analytics
+ * fuel-tracker.js v3.2 — All-in-One Indian Diet, QSR Brands, Street Food, Recipe Builder & Analytics
  * Offline-first, zero dependencies, theme-aware, mounts inside #wtAppRoot.
  */
 (function (global) {
@@ -220,6 +220,96 @@
     F('grapes', 'Grapes / Draksha (1 katori)', 'angoor nashik', 'Maharashtrian', 'Fruit', 'katori', 100, 69, 0.7, 18.0, 0.2, 0.9, 0),
 
     // === FITNESS & RECIPE INGREDIENTS ===
+    // === BASIC HYDRATION, MILK & DAIRY ===
+    F('water', 'Plain Water (1 Glass)', 'pani paani drinking water h2o', 'Basic', 'Drink', 'glass', 250, 0, 0, 0, 0, 0, 0),
+    F('water_bottle', 'Plain Water (1 Litre Bottle)', 'pani bottle 1l 1000ml', 'Basic', 'Drink', 'bottle', 1000, 0, 0, 0, 0, 0, 0),
+    F('nimbu_pani', 'Nimbu Pani / Lemon Water (Salted)', 'shikanji lime water', 'Basic', 'Drink', 'glass', 250, 15, 0.2, 4.0, 0, 0.2, 0),
+    F('nimbu_pani_sw', 'Nimbu Pani / Shikanji (Sweet)', 'lemonade lime juice sugar', 'Basic', 'Drink', 'glass', 250, 85, 0.2, 22.0, 0, 0.2, 0),
+    F('electrolyte_ors', 'Electrolyte / ORS / Glucon-D', 'ors glucose drink hydration', 'Basic', 'Drink', 'glass', 250, 55, 0, 14.0, 0, 0, 0),
+    F('milk_plain', 'Plain Milk (Home / Regular)', 'doodh dudh milk', 'Basic', 'Dairy', 'glass', 250, 155, 7.8, 12.0, 8.2, 0, 0),
+    F('milk_100ml', 'Plain Milk (100 ml)', 'doodh dudh milk recipe', 'Basic', 'Dairy', 'cup', 100, 62, 3.1, 4.8, 3.3, 0, 0),
+    F('haldi_doodh', 'Haldi Doodh / Turmeric Milk', 'golden milk warm milk', 'Basic', 'Dairy', 'glass', 250, 165, 7.8, 13.0, 8.5, 0.3, 0),
+    F('almond_milk', 'Almond Milk (Unsweetened)', 'vegan milk plant milk', 'Basic', 'Dairy', 'glass', 240, 35, 1.2, 1.0, 2.8, 0.5, 0),
+    F('soy_milk', 'Soy Milk (Unsweetened)', 'soya milk vegan', 'Basic', 'Dairy', 'glass', 240, 85, 7.5, 3.5, 4.2, 1.0, 0),
+    F('dahi_home', 'Plain Curd / Homemade Dahi', 'dahi curd yogurt', 'Basic', 'Dairy', 'katori', 150, 92, 5.2, 6.8, 5.0, 0, 0),
+    F('taak_home', 'Homemade Buttermilk / Taak', 'taak chaas mattha', 'Basic', 'Dairy', 'glass', 200, 40, 2.0, 3.5, 2.0, 0, 0),
+    F('lassi_plain', 'Plain Lassi (Unsweetened)', 'lassi curd drink', 'Basic', 'Drink', 'glass', 250, 110, 5.5, 7.5, 6.2, 0, 0),
+    F('chai_no_sugar', 'Milk Tea / Chai (No Sugar)', 'chaha tea', 'Basic', 'Drink', 'cup', 120, 42, 1.8, 3.2, 2.0, 0, 0),
+    F('coffee_milk', 'Coffee with Milk (No Sugar)', 'milk coffee filter coffee', 'Basic', 'Drink', 'cup', 150, 58, 2.8, 4.4, 2.8, 0, 0),
+    F('green_tea', 'Green Tea / Black Tea (No Sugar)', 'herbal tea', 'Basic', 'Drink', 'cup', 200, 2, 0, 0.4, 0, 0, 0),
+    F('bournvita_milk', 'Milk + Bournvita / Horlicks', 'chocolate milk', 'Basic', 'Drink', 'glass', 250, 215, 8.8, 27.5, 8.5, 0.4, 0),
+    // === RECIPE BASICS & EVERYDAY DISHES ===
+    F('ghee_tsp', 'Ghee / Tup (1 tsp)', 'tup clarified butter', 'Basic', 'Ingredient', 'tsp', 5, 45, 0, 0, 5.0, 0, 0),
+    F('oil_tsp', 'Cooking Oil (1 tsp)', 'tel sunflower mustard olive', 'Basic', 'Ingredient', 'tsp', 5, 45, 0, 0, 5.0, 0, 0),
+    F('jaggery', 'Jaggery / Gud (1 tbsp)', 'gul gud', 'Basic', 'Ingredient', 'tbsp', 20, 76, 0.1, 19.5, 0, 0, 0),
+    F('oats_cup', 'Rolled Oats (1/2 Cup / 40g)', 'oats bowl dry', 'Fitness', 'Ingredient', 'serving', 40, 152, 5.2, 26.8, 2.8, 4.0, 0),
+    F('roasted_peanuts', 'Roasted Peanuts / Shengdana', 'moongfali groundnut', 'Maharashtrian', 'Ingredient', 'tbsp', 15, 88, 3.8, 2.6, 7.4, 1.3, 0),
+    F('egg_omelette', 'Omelette (2 Eggs, home oil)', 'anda omlette', 'Fitness', 'Eggetarian', 'plate', 110, 200, 12.8, 1.5, 15.6, 0, 1),
+    F('egg_bhurji', 'Egg Bhurji (2 Eggs)', 'anda bhurji scrambled', 'Pan-Indian', 'Eggetarian', 'plate', 130, 225, 13.2, 4.0, 17.2, 0.8, 1),
+    F('veg_sandwich', 'Veg Chutney Sandwich (2 slices)', 'bread sandwich', 'Maharashtrian', 'Breakfast', 'serving', 140, 220, 6.2, 34.0, 6.5, 3.2, 0),
+    F('cheese_sandwich', 'Veg Cheese Toast Sandwich', 'grilled sandwich', 'Maharashtrian', 'Street', 'serving', 165, 335, 11.0, 36.0, 16.5, 3.2, 0),
+    F('curd_rice', 'Curd Rice / Dahi Bhaat', 'dahi bhat south indian', 'Pan-Indian', 'Home', 'bowl', 220, 255, 7.2, 38.0, 7.8, 1.0, 0),
+    F('jeera_rice', 'Jeera Rice', 'cumin rice bhat', 'Pan-Indian', 'Home', 'katori', 150, 235, 4.2, 42.0, 5.2, 0.8, 1),
+    // === BASIC HYDRATION, MILK & DAIRY ===
+    F('water', 'Plain Water (1 Glass)', 'pani paani drinking water h2o', 'Basic', 'Drink', 'glass', 250, 0, 0, 0, 0, 0, 0),
+    F('water_bottle', 'Plain Water (1 Litre Bottle)', 'pani bottle 1l 1000ml', 'Basic', 'Drink', 'bottle', 1000, 0, 0, 0, 0, 0, 0),
+    F('nimbu_pani', 'Nimbu Pani / Lemon Water (Salted)', 'shikanji lime water', 'Basic', 'Drink', 'glass', 250, 15, 0.2, 4.0, 0, 0.2, 0),
+    F('nimbu_pani_sw', 'Nimbu Pani / Shikanji (Sweet)', 'lemonade lime juice sugar', 'Basic', 'Drink', 'glass', 250, 85, 0.2, 22.0, 0, 0.2, 0),
+    F('electrolyte_ors', 'Electrolyte / ORS / Glucon-D', 'ors glucose drink hydration', 'Basic', 'Drink', 'glass', 250, 55, 0, 14.0, 0, 0, 0),
+    F('milk_plain', 'Plain Milk (Home / Regular)', 'doodh dudh milk', 'Basic', 'Dairy', 'glass', 250, 155, 7.8, 12.0, 8.2, 0, 0),
+    F('milk_100ml', 'Plain Milk (100 ml)', 'doodh dudh milk recipe', 'Basic', 'Dairy', 'cup', 100, 62, 3.1, 4.8, 3.3, 0, 0),
+    F('haldi_doodh', 'Haldi Doodh / Turmeric Milk', 'golden milk warm milk', 'Basic', 'Dairy', 'glass', 250, 165, 7.8, 13.0, 8.5, 0.3, 0),
+    F('almond_milk', 'Almond Milk (Unsweetened)', 'vegan milk plant milk', 'Basic', 'Dairy', 'glass', 240, 35, 1.2, 1.0, 2.8, 0.5, 0),
+    F('soy_milk', 'Soy Milk (Unsweetened)', 'soya milk vegan', 'Basic', 'Dairy', 'glass', 240, 85, 7.5, 3.5, 4.2, 1.0, 0),
+    F('dahi_home', 'Plain Curd / Homemade Dahi', 'dahi curd yogurt', 'Basic', 'Dairy', 'katori', 150, 92, 5.2, 6.8, 5.0, 0, 0),
+    F('taak_home', 'Homemade Buttermilk / Taak', 'taak chaas mattha', 'Basic', 'Dairy', 'glass', 200, 40, 2.0, 3.5, 2.0, 0, 0),
+    F('lassi_plain', 'Plain Lassi (Unsweetened)', 'lassi curd drink', 'Basic', 'Drink', 'glass', 250, 110, 5.5, 7.5, 6.2, 0, 0),
+    F('chai_no_sugar', 'Milk Tea / Chai (No Sugar)', 'chaha tea', 'Basic', 'Drink', 'cup', 120, 42, 1.8, 3.2, 2.0, 0, 0),
+    F('coffee_milk', 'Coffee with Milk (No Sugar)', 'milk coffee filter coffee', 'Basic', 'Drink', 'cup', 150, 58, 2.8, 4.4, 2.8, 0, 0),
+    F('green_tea', 'Green Tea / Black Tea (No Sugar)', 'herbal tea', 'Basic', 'Drink', 'cup', 200, 2, 0, 0.4, 0, 0, 0),
+    F('bournvita_milk', 'Milk + Bournvita / Horlicks', 'chocolate milk', 'Basic', 'Drink', 'glass', 250, 215, 8.8, 27.5, 8.5, 0.4, 0),
+    // === RECIPE BASICS & EVERYDAY DISHES ===
+    F('ghee_tsp', 'Ghee / Tup (1 tsp)', 'tup clarified butter', 'Basic', 'Ingredient', 'tsp', 5, 45, 0, 0, 5.0, 0, 0),
+    F('oil_tsp', 'Cooking Oil (1 tsp)', 'tel sunflower mustard olive', 'Basic', 'Ingredient', 'tsp', 5, 45, 0, 0, 5.0, 0, 0),
+    F('jaggery', 'Jaggery / Gud (1 tbsp)', 'gul gud', 'Basic', 'Ingredient', 'tbsp', 20, 76, 0.1, 19.5, 0, 0, 0),
+    F('oats_cup', 'Rolled Oats (1/2 Cup / 40g)', 'oats bowl dry', 'Fitness', 'Ingredient', 'serving', 40, 152, 5.2, 26.8, 2.8, 4.0, 0),
+    F('roasted_peanuts', 'Roasted Peanuts / Shengdana', 'moongfali groundnut', 'Maharashtrian', 'Ingredient', 'tbsp', 15, 88, 3.8, 2.6, 7.4, 1.3, 0),
+    F('egg_omelette', 'Omelette (2 Eggs, home oil)', 'anda omlette', 'Fitness', 'Eggetarian', 'plate', 110, 200, 12.8, 1.5, 15.6, 0, 1),
+    F('egg_bhurji', 'Egg Bhurji (2 Eggs)', 'anda bhurji scrambled', 'Pan-Indian', 'Eggetarian', 'plate', 130, 225, 13.2, 4.0, 17.2, 0.8, 1),
+    F('veg_sandwich', 'Veg Chutney Sandwich (2 slices)', 'bread sandwich', 'Maharashtrian', 'Breakfast', 'serving', 140, 220, 6.2, 34.0, 6.5, 3.2, 0),
+    F('cheese_sandwich', 'Veg Cheese Toast Sandwich', 'grilled sandwich', 'Maharashtrian', 'Street', 'serving', 165, 335, 11.0, 36.0, 16.5, 3.2, 0),
+    F('curd_rice', 'Curd Rice / Dahi Bhaat', 'dahi bhat south indian', 'Pan-Indian', 'Home', 'bowl', 220, 255, 7.2, 38.0, 7.8, 1.0, 0),
+    F('jeera_rice', 'Jeera Rice', 'cumin rice bhat', 'Pan-Indian', 'Home', 'katori', 150, 235, 4.2, 42.0, 5.2, 0.8, 1),
+    // === BASIC HYDRATION, MILK & DAIRY ===
+    F('water', 'Plain Water (1 Glass)', 'pani paani drinking water h2o', 'Basic', 'Drink', 'glass', 250, 0, 0, 0, 0, 0, 0),
+    F('water_bottle', 'Plain Water (1 Litre Bottle)', 'pani bottle 1l 1000ml', 'Basic', 'Drink', 'bottle', 1000, 0, 0, 0, 0, 0, 0),
+    F('nimbu_pani', 'Nimbu Pani / Lemon Water (Salted)', 'shikanji lime water', 'Basic', 'Drink', 'glass', 250, 15, 0.2, 4.0, 0, 0.2, 0),
+    F('nimbu_pani_sw', 'Nimbu Pani / Shikanji (Sweet)', 'lemonade lime juice sugar', 'Basic', 'Drink', 'glass', 250, 85, 0.2, 22.0, 0, 0.2, 0),
+    F('electrolyte_ors', 'Electrolyte / ORS / Glucon-D', 'ors glucose drink hydration', 'Basic', 'Drink', 'glass', 250, 55, 0, 14.0, 0, 0, 0),
+    F('milk_plain', 'Plain Milk (Home / Regular)', 'doodh dudh milk', 'Basic', 'Dairy', 'glass', 250, 155, 7.8, 12.0, 8.2, 0, 0),
+    F('milk_100ml', 'Plain Milk (100 ml)', 'doodh dudh milk recipe', 'Basic', 'Dairy', 'cup', 100, 62, 3.1, 4.8, 3.3, 0, 0),
+    F('haldi_doodh', 'Haldi Doodh / Turmeric Milk', 'golden milk warm milk', 'Basic', 'Dairy', 'glass', 250, 165, 7.8, 13.0, 8.5, 0.3, 0),
+    F('almond_milk', 'Almond Milk (Unsweetened)', 'vegan milk plant milk', 'Basic', 'Dairy', 'glass', 240, 35, 1.2, 1.0, 2.8, 0.5, 0),
+    F('soy_milk', 'Soy Milk (Unsweetened)', 'soya milk vegan', 'Basic', 'Dairy', 'glass', 240, 85, 7.5, 3.5, 4.2, 1.0, 0),
+    F('dahi_home', 'Plain Curd / Homemade Dahi', 'dahi curd yogurt', 'Basic', 'Dairy', 'katori', 150, 92, 5.2, 6.8, 5.0, 0, 0),
+    F('taak_home', 'Homemade Buttermilk / Taak', 'taak chaas mattha', 'Basic', 'Dairy', 'glass', 200, 40, 2.0, 3.5, 2.0, 0, 0),
+    F('lassi_plain', 'Plain Lassi (Unsweetened)', 'lassi curd drink', 'Basic', 'Drink', 'glass', 250, 110, 5.5, 7.5, 6.2, 0, 0),
+    F('chai_no_sugar', 'Milk Tea / Chai (No Sugar)', 'chaha tea', 'Basic', 'Drink', 'cup', 120, 42, 1.8, 3.2, 2.0, 0, 0),
+    F('coffee_milk', 'Coffee with Milk (No Sugar)', 'milk coffee filter coffee', 'Basic', 'Drink', 'cup', 150, 58, 2.8, 4.4, 2.8, 0, 0),
+    F('green_tea', 'Green Tea / Black Tea (No Sugar)', 'herbal tea', 'Basic', 'Drink', 'cup', 200, 2, 0, 0.4, 0, 0, 0),
+    F('bournvita_milk', 'Milk + Bournvita / Horlicks', 'chocolate milk', 'Basic', 'Drink', 'glass', 250, 215, 8.8, 27.5, 8.5, 0.4, 0),
+    // === RECIPE BASICS & EVERYDAY DISHES ===
+    F('ghee_tsp', 'Ghee / Tup (1 tsp)', 'tup clarified butter', 'Basic', 'Ingredient', 'tsp', 5, 45, 0, 0, 5.0, 0, 0),
+    F('oil_tsp', 'Cooking Oil (1 tsp)', 'tel sunflower mustard olive', 'Basic', 'Ingredient', 'tsp', 5, 45, 0, 0, 5.0, 0, 0),
+    F('jaggery', 'Jaggery / Gud (1 tbsp)', 'gul gud', 'Basic', 'Ingredient', 'tbsp', 20, 76, 0.1, 19.5, 0, 0, 0),
+    F('oats_cup', 'Rolled Oats (1/2 Cup / 40g)', 'oats bowl dry', 'Fitness', 'Ingredient', 'serving', 40, 152, 5.2, 26.8, 2.8, 4.0, 0),
+    F('roasted_peanuts', 'Roasted Peanuts / Shengdana', 'moongfali groundnut', 'Maharashtrian', 'Ingredient', 'tbsp', 15, 88, 3.8, 2.6, 7.4, 1.3, 0),
+    F('egg_omelette', 'Omelette (2 Eggs, home oil)', 'anda omlette', 'Fitness', 'Eggetarian', 'plate', 110, 200, 12.8, 1.5, 15.6, 0, 1),
+    F('egg_bhurji', 'Egg Bhurji (2 Eggs)', 'anda bhurji scrambled', 'Pan-Indian', 'Eggetarian', 'plate', 130, 225, 13.2, 4.0, 17.2, 0.8, 1),
+    F('veg_sandwich', 'Veg Chutney Sandwich (2 slices)', 'bread sandwich', 'Maharashtrian', 'Breakfast', 'serving', 140, 220, 6.2, 34.0, 6.5, 3.2, 0),
+    F('cheese_sandwich', 'Veg Cheese Toast Sandwich', 'grilled sandwich', 'Maharashtrian', 'Street', 'serving', 165, 335, 11.0, 36.0, 16.5, 3.2, 0),
+    F('curd_rice', 'Curd Rice / Dahi Bhaat', 'dahi bhat south indian', 'Pan-Indian', 'Home', 'bowl', 220, 255, 7.2, 38.0, 7.8, 1.0, 0),
+    F('jeera_rice', 'Jeera Rice', 'cumin rice bhat', 'Pan-Indian', 'Home', 'katori', 150, 235, 4.2, 42.0, 5.2, 0.8, 1),
     F('dry_oats', 'Rolled Oats (Dry)', 'quaker saffola oats', 'Fitness', 'Ingredient', 'tbsp', 10, 38, 1.3, 6.7, 0.7, 1.0, 0),
     F('chia_seeds', 'Chia Seeds', 'sabja seeds', 'Fitness', 'Ingredient', 'tbsp', 12, 58, 2.0, 5.0, 3.7, 4.1, 0),
     F('flax_seeds', 'Flax Seeds (Alsi)', 'javas alsi', 'Fitness', 'Ingredient', 'tbsp', 10, 53, 1.8, 2.9, 4.2, 2.7, 0),
@@ -342,6 +432,7 @@
     var need = 150 + state.level * 75;
     while (state.xp >= need) { state.xp -= need; state.level += 1; need = 150 + state.level * 75; }
     saveState(); showToast('+' + amount + ' XP • ' + reason);
+    try { window.dispatchEvent(new CustomEvent('wt:xp', { detail: { amount: amount, reason: reason, totalXP: state.xp, level: state.level, streak: state.streak } })); } catch (e) {}
     if (typeof hooks.onXP === 'function') { try { hooks.onXP({ amount: amount, reason: reason, totalXP: state.xp, level: state.level, streak: state.streak }); } catch (e) {} }
   }
 
