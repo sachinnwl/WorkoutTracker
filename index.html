@@ -3073,7 +3073,7 @@
       };
 
       function resolvePplDayPlan(rec) {
-  if if (rec && (rec.day === 7 || rec.planDay === 7 || (rec.date && parseIso(rec.date).getDay() === 0))) { return PLAN[7]; }
+   if (rec && (rec.day === 7 || rec.planDay === 7 || (rec.date && parseIso(rec.date).getDay() === 0))) { return PLAN[7]; }
         var d = rec && rec.planDay;
         if (d === 4 && rec && rec.exercises) {
           var k4 = Object.keys(rec.exercises);
@@ -3091,7 +3091,7 @@
       }
 
       function getEffectivePlan(rec) {
-  if if (rec && (rec.day === 7 || rec.planDay === 7 || (rec.date && parseIso(rec.date).getDay() === 0))) { return PLAN[7]; }
+   if (rec && (rec.day === 7 || rec.planDay === 7 || (rec.date && parseIso(rec.date).getDay() === 0))) { return PLAN[7]; }
         if (rec && rec.isRestOverride && rec.planDay !== 7) return REST_LIGHT_PLAN;
         return resolvePplDayPlan(rec);
       }
