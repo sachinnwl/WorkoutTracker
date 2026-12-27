@@ -1580,7 +1580,7 @@
       <div class="header-actions">
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data&nbsp;/&nbsp;Plan</button>
-        <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--green-dim);color:#86efac;border:1px solid rgba(34,197,94,0.35);letter-spacing:0.2px;white-space:nowrap;flex-shrink:0;">v8.0</span>
+        <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--green-dim);color:#86efac;border:1px solid rgba(34,197,94,0.35);letter-spacing:0.2px;white-space:nowrap;flex-shrink:0;">v8.1</span>
       </div>
     </header>
 
@@ -1654,7 +1654,7 @@
         </div>
 
         <!-- SUNDAY BODY MEASUREMENTS & FAT LOSS CHECK-IN (SHOWN ON SUNDAY / DAY 7) -->
-        <div class="card sunday-measure-card" id="sundayMeasureCard" style="display:none;">
+        <div class="card sunday-measure-card" id="sundayMeasureCard" style="display:none;"><details style="width:100%;"><summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-weight:700;font-size:14px;"><span>Sunday Check-In • Measurements &amp; Selfie</span><span class="muted" style="font-size:12px;font-weight:500;">Tap to expand ▾</span></summary><div style="margin-top:12px;">
           <div class="card-header">
             <div>
               <h3 class="card-title">📏 Sunday Body Measurements <button type="button" class="info-btn" data-info-key="bodycomp" title="How BMI & Body Fat % work">i</button></h3>
@@ -1707,8 +1707,8 @@
             </div>
             <input type="file" id="sundaySelfieInput" accept="image/*" style="display:none;" />
             <div id="sundaySelfiePreviewHost"></div>
-          </div>
-        </div>
+      </div>
+    </div></details></div>
 
         <!-- WORKOUT EXERCISES (AVAILABLE ON ALL DAYS INCLUDING SUNDAY) -->
         <div class="card">
@@ -2088,7 +2088,7 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v8.0-ARISE</span>
+          <span class="badge" id="appVersionBadge">v8.1-FIX</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
           Running built-in v7.1-NYE. Updates never touch your workouts or selfies.
@@ -2096,7 +2096,7 @@
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v8.0-ARISE</span>
+            <span class="badge" id="currentChangelogVer">v8.1-FIX</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -2301,7 +2301,7 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v8.0-ARISE';
+      const APP_VERSION = 'v8.1-FIX';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
         'Official New Year 2027 Release (Android APK + iOS/Android PWA): Dual-repo ready (Beta repo for Android OTA, Main repo for universal iOS & Android PWA)',
