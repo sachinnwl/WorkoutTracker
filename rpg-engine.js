@@ -1,5 +1,5 @@
 /**
- * rpg-engine.js v1.0 (for v8.0-ARISE)
+ * rpg-engine.js v1.1 (for v8.1-FIX)
  * Offline-first Solo Leveling-inspired RPG layer for Workout Tracker + Fuel Tracker.
  */
 (function (global) {
@@ -27,7 +27,7 @@
   ];
 
   var DEFAULT_QUESTS = [
-    { id: 'workout',   title: 'Morning Training',   sub: 'Complete today’s gym / home session', xp: 80 },
+    { id: 'workout',   title: 'Morning Training',   sub: 'Complete today’s gym / home session', xp: 80, auto: true },
     { id: 'protein',   title: 'Fuel Target',        sub: 'Log protein-rich meals in Fuel',      xp: 40 },
     { id: 'hydration', title: 'Hydration Protocol', sub: 'Log water / fluids in Fuel Tracker',  xp: 20 },
     { id: 'cardio',    title: 'Evening Walk',       sub: '3–4 km walk (7k–10k steps)',          xp: 40 }
@@ -82,6 +82,7 @@
   var state = loadState();
   var hooks = {};
   var questContainer = null;
+  var questsExpanded = false;
   var challengeContainer = null;
   var audioCtx = null;
 
@@ -100,8 +101,9 @@
   function ensureDaily(k) {
     var dk = k || todayKey();
     if (!state.daily[dk]) {
-      state.daily[dk] = { workout: false, protein: false, hydration: false, cardio: false, bonusClaimed: false };
+      state.daily[dk] = { workout: false, protein: false, hydration: false, cardio: false, bonusClaimed: false, claimed: {} };
     }
+    if (!state.daily[dk].claimed) state.daily[dk].claimed = {};
     return state.daily[dk];
   }
 
@@ -364,19 +366,16 @@
 
   function toggleQuest(id, forceVal) {
     var d = ensureDaily();
-    var nextVal = typeof forceVal === 'boolean' ? forceVal : !d[id];
-    if (d[id] === nextVal) return;
-    d[id] = nextVal;
     var q = DEFAULT_QUESTS.find(function (x) { return x.id === id; });
+    if (!q) return;
+    if (q.auto && forceVal !== true) return;
+    if (d.claimed[id]) return;
+    if (forceVal === false) return;
+    d[id] = true;
+    d.claimed[id] = true;
 
-    if (nextVal && q) {
-      addXP(q.xp, q.title, 'quest');
-      if (id === 'workout') recordChallengeDay();
-    } else {
-      SFX.play('click');
-      saveState();
-      renderQuests();
-    }
+    addXP(q.xp, q.title, 'quest');
+    if (id === 'workout') recordChallengeDay();
 
     var allDone = DEFAULT_QUESTS.every(function (x) { return d[x.id]; });
     if (allDone && !d.bonusClaimed) {
@@ -398,21 +397,24 @@
     var rank = getOverallRank(state.level);
 
     questContainer.innerHTML = '<div class="ar-card' + (doneCount === 4 ? ' ar-cleared' : '') + '">' +
-      '<div class="ar-head">' +
-        '<div class="ar-title">' + svgIcon('bolt') + ' Daily System Quests (' + doneCount + '/4)</div>' +
+      '<div class="ar-head" id="ar-q-toggle" style="cursor:pointer;">' +
+        '<div class="ar-title">' + svgIcon('bolt') + ' Daily Quests (' + doneCount + '/4) ' + (questsExpanded ? '▴' : '▾') + '</div>' +
         '<span class="ar-pill" style="border-color:' + rank.color + ';color:' + rank.color + ';">LVL ' + state.level + ' • ' + rank.id + '</span>' +
       '</div>' +
-      '<div class="ar-qlist">' + DEFAULT_QUESTS.map(function (q) {
+      '<div class="ar-qlist" style="' + (questsExpanded ? '' : 'display:none;') + '">' + DEFAULT_QUESTS.map(function (q) {
         var isDone = !!d[q.id];
+        var isClaimed = !!(d.claimed && d.claimed[q.id]);
         return '<div class="ar-qitem' + (isDone ? ' done' : '') + '" data-arq="' + q.id + '">' +
           '<div class="ar-chk">' + (isDone ? '✓' : '') + '</div>' +
           '<div class="ar-qbody"><div class="ar-qname">' + q.title + (state.travelMode && q.id === 'workout' ? ' (Home/Travel)' : '') + '</div><div class="ar-qsub">' + q.sub + '</div></div>' +
-          '<span class="ar-qxp">+' + q.xp + ' XP</span></div>';
+          '<span class="ar-qxp">+' + q.xp + ' XP · ' + (isClaimed ? 'CLAIMED' : 'CLAIM') + '</span></div>';
       }).join('') + '</div>' +
       '<div class="ar-xp-bar"><div class="ar-xp-fill" style="width:' + pct + '%;"></div></div>' +
       '<div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted,#94a3b8);margin-top:5px;"><span>' + state.xp + ' / ' + need + ' XP</span><span>' + (doneCount === 4 ? 'Bonus +150 XP Claimed' : 'Clear all 4 for +150 XP') + '</span></div>' +
     '</div>';
 
+    var qToggle = questContainer.querySelector('#ar-q-toggle');
+    if (qToggle) qToggle.onclick = function () { questsExpanded = !questsExpanded; renderQuests(); };
     questContainer.querySelectorAll('[data-arq]').forEach(function (el) {
       el.onclick = function () { toggleQuest(el.dataset.arq); };
     });
