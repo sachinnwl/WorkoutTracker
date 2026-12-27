@@ -1580,14 +1580,14 @@
       <div class="header-actions">
         <button class="pill-btn water" id="quickWaterPill" title="Tap to add 250ml">💧 <span id="hdrWater">0.00L</span></button>
         <button class="pill-btn" id="openModalBtn">Data&nbsp;/&nbsp;Plan</button>
-        <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--green-dim);color:#86efac;border:1px solid rgba(34,197,94,0.35);letter-spacing:0.2px;white-space:nowrap;flex-shrink:0;">v8.1</span>
+        <span id="wtLiveSyncPill" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--green-dim);color:#86efac;border:1px solid rgba(34,197,94,0.35);letter-spacing:0.2px;white-space:nowrap;flex-shrink:0;">v8.1.1</span>
       </div>
     </header>
 
     <main>
       <!-- TODAY TAB -->
       <section id="tab-today" class="tab-view active">
-        <div class="card" id="pwaBackupBanner" style="border-color:rgba(56,189,248,0.4);background:linear-gradient(135deg,rgba(56,189,248,0.12),var(--card));margin-bottom:12px;">
+        <div class="card" id="pwaBackupBanner" style="display:none;border-color:rgba(56,189,248,0.4);background:linear-gradient(135deg,rgba(56,189,248,0.12),var(--card));margin-bottom:12px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <div style="font-size:12.5px;color:#e2e8f0;flex:1;min-width:190px;">
               <strong style="color:#7dd3fc;">💾 Weekend Backup Reminder:</strong> Export/Copy JSON before Monday updates so no logs are lost.
@@ -2088,7 +2088,7 @@
       <div class="card" style="border-color: rgba(56,189,248,0.4);">
         <div class="card-header" style="margin-bottom:8px;">
           <div class="card-title">🔄 App Updates (No APK Rebuild)</div>
-          <span class="badge" id="appVersionBadge">v8.1-FIX</span>
+          <span class="badge" id="appVersionBadge">v8.1.1-FIX</span>
         </div>
         <div class="muted" id="updateStatusText" style="margin-bottom:8px;font-size:12px;">
           Running built-in v7.1-NYE. Updates never touch your workouts or selfies.
@@ -2096,7 +2096,7 @@
         <div id="currentChangelogBox" style="background:var(--bg2);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:9px 11px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <strong style="font-size:12.5px;color:#7dd3fc;">✨ What's New (Installed)</strong>
-            <span class="badge" id="currentChangelogVer">v8.1-FIX</span>
+            <span class="badge" id="currentChangelogVer">v8.1.1-FIX</span>
           </div>
           <ul id="currentChangelogList" style="margin:0;padding-left:18px;font-size:12px;color:#cbd5e1;line-height:1.5;"></ul>
         </div>
@@ -2301,7 +2301,7 @@
 
   <script>
     (function() {
-      const APP_VERSION = 'v8.1-FIX';
+      const APP_VERSION = 'v8.1.1-FIX';
       const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/sachinnwl/WorkoutTracker/refs/heads/main/index.html';
       const APP_CHANGELOG = [
         'Official New Year 2027 Release (Android APK + iOS/Android PWA): Dual-repo ready (Beta repo for Android OTA, Main repo for universal iOS & Android PWA)',
@@ -3782,7 +3782,7 @@
           var src = state.days[key];
           var copy = cloneJsonSafe(src, null);
           if (copy) {
-            copy.exercises = copy.exercises || {};
+            copy.exercises = copy.exercises || {}; copy.measurements = copy.measurements || { waist: '', chest: '', arms: '', neck: '', thighs: '', unit: state.measureUnit || 'in' };
             copy.extras = Array.isArray(copy.extras) ? cloneJsonSafe(copy.extras.filter(function(ext) {
               return ext && ext.id && String(ext.id).indexOf('ext_') === 0 && ext.name;
             }), []) : [];
@@ -3808,7 +3808,7 @@
 
       function renderToday() {
         currentDate = normalizeIsoKey(currentDate);
-        const rec = getDayReadOnly(currentDate);
+        const rec = getDayReadOnly(currentDate); const _exWipe = document.getElementById('exerciseList'); if (_exWipe) _exWipe.innerHTML = '';
         if (state.profile && state.profile.name) {
           document.getElementById('hdrSubtitle').textContent = state.profile.name + ' • 6-Day PPL';
         } else {
@@ -3850,7 +3850,7 @@
         const smCard = document.getElementById('sundayMeasureCard');
         if (showSundayMeasures) {
           smCard.style.display = 'block';
-          const m = rec.measurements;
+          const m = rec.measurements || {};
           const unit = m.unit || state.measureUnit || 'in';
           document.getElementById('measureUnitLabel').textContent = unit;
           document.querySelectorAll('.u-lbl').forEach(function(el) { el.textContent = unit; });
@@ -3865,7 +3865,7 @@
           smCard.style.display = 'none';
         }
 
-        const allEx = getAllExercisesForDay(rec);
+        const exListEl = document.getElementById('exerciseList'); if (exListEl) exListEl.innerHTML = ''; const allEx = getAllExercisesForDay(rec);
         let doneCount = 0;
         let livePrCount = 0;
         document.getElementById('exerciseList').innerHTML = allEx.map(function(ex) {
@@ -4501,7 +4501,7 @@
           if (!btn) return;
           var iso = normalizeIsoKey(btn.getAttribute('data-jump-day') || '');
           if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
-          currentDate = iso;
+          saveState(); if (typeof resetIsoTimerIfRunning === 'function') resetIsoTimerIfRunning(); currentDate = iso;
           expandedExId = null;
           if (typeof resetIsoTimerIfRunning === 'function') resetIsoTimerIfRunning();
           document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === 'today'); });
@@ -6263,7 +6263,7 @@
       var bannerCopyBtn = document.getElementById('bannerCopyJsonBtn');
       if (bannerCopyBtn) {
         bannerCopyBtn.addEventListener('click', function() {
-          copyTextSafe(JSON.stringify(buildExportPayload()), 'Backup JSON copied!');
+          copyTextSafe(JSON.stringify(buildExportPayload()), 'Backup JSON copied!'); try { localStorage.setItem('wt_backup_banner_dismissed', '1'); localStorage.setItem('wt_backup_dismissed_date', toIso(new Date())); } catch(e) {} state.backupBannerDismissedDate = currentDate; saveState(); var bEl = document.getElementById('pwaBackupBanner'); if (bEl) bEl.style.display = 'none';
         });
       }
       redirectToCurrentDay();
@@ -6571,7 +6571,7 @@
         return 'Last backup: ' + days + 'd ago';
       }
 
-      function updateBackupTimestamps() {
+      function updateBackupTimestamps() { try { localStorage.setItem('wt_backup_banner_dismissed', '1'); localStorage.setItem('wt_backup_dismissed_date', toIso(new Date())); } catch(e) {} var _bEl = document.getElementById('pwaBackupBanner'); if (_bEl) _bEl.style.display = 'none';
         state.lastBackupAt = Date.now();
         saveState();
         var txt = formatBackupAge();
@@ -6591,7 +6591,7 @@
         if (banner) {
           var wd = parseIso(currentDate).getDay();
           var isWeekend = (wd === 0 || wd === 6);
-          var dismissed = state.backupBannerDismissedDate === currentDate;
+          var _dDate = null, _dFlag = null; try { _dDate = localStorage.getItem('wt_backup_dismissed_date'); _dFlag = localStorage.getItem('wt_backup_banner_dismissed'); } catch(e) {} var dismissed = (_dFlag === '1') || (_dDate === toIso(new Date())) || (_dDate === currentDate) || (state.backupBannerDismissedDate === currentDate);
           banner.style.display = (isWeekend && !dismissed) ? 'block' : 'none';
           var bStale = document.getElementById('bannerBackupStale');
           if (bStale) bStale.textContent = formatBackupAge();
@@ -6628,7 +6628,7 @@
       });
 
       document.getElementById('dismissBackupBannerBtn').addEventListener('click', function() {
-        state.backupBannerDismissedDate = currentDate;
+        try { localStorage.setItem('wt_backup_banner_dismissed', '1'); localStorage.setItem('wt_backup_dismissed_date', toIso(new Date())); } catch(e) {} state.backupBannerDismissedDate = currentDate; var bEl = document.getElementById('pwaBackupBanner'); if (bEl) bEl.style.display = 'none';
         saveState();
         renderToday();
         showToast('Backup reminder dismissed for today');
