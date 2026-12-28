@@ -1,6 +1,7 @@
 /* Workout Tracker — Core App, UI, Timers, Reports, RPG & Native Bridge (app.js) */
 (function() {
   window.state = loadState();
+  var state = window.state;
   normalizeAllDaysInState();
   if (!state.profile) state.profile = { onboarded: false, name: '', age: '', gender: 'male', heightCm: state.heightCm || '', startWeight: '', startDate: '' };
   if (!state.heightCm) state.heightCm = Number(state.profile.heightCm) || 171;
@@ -917,7 +918,474 @@
       if (!rec.startedAt && !isDayPassed(currentDate)) rec.startedAt = Date.now();
       saveState(); renderToday(); WTNative.haptic('light');
       if (!isDayPassed(currentDate) && getRestEnabled()) startRestTimer(getRestDuration());
-      checkAndCelebrateMilestones();
+    
+  // =========================================================================
+  // COMPLETE EVENT HANDLERS (Set Inputs, Card Actions, Cardio, Sunday, Modals)
+  // =========================================================================
+  function updateSetField(target) {
+    var parts = target.dataset.setField.split('|');
+    var exId = parts[0], isExt = parts[1] === '1', sIdx = Number(parts[2]), key = parts[3];
+    var rec = ensureDay(currentDate);
+    var saved, defSets = 3, defReps = 10, exName = '';
+    if (isExt) {
+      saved = rec.extras.find(function(x) { return x.id === exId; });
+      if (!saved) return;
+      exName = saved.name; defReps = 12;
+    } else {
+      var ex = getEffectivePlan(rec).exercises.find(function(x) { return x.id === exId; });
+      saved = rec.exercises[exId] || { done: false };
+      exName = saved.customName || (saved.useAlt && ex ? ex.alt : (ex ? ex.name : ''));
+      defSets = ex ? ex.sets : 3; defReps = ex ? ex.reps : 10;
+      rec.exercises[exId] = saved;
+    }
+    saved.setLogs = buildSetLogs(saved, defSets, defReps, getDefaultWeightForDate(exName, currentDate)).slice();
+    if (saved.setLogs[sIdx]) saved.setLogs[sIdx][key] = target.value;
+    if (key === 'weight' && target.value !== '' && Number(target.value) > 0) {
+      state.lastWeights = state.lastWeights || {};
+      state.lastWeights[exName] = target.value;
+    }
+    saveState();
+    var st = calcDayStats(currentDate);
+    var ls = document.getElementById('liveSetsVal'), lv = document.getElementById('liveVolVal');
+    if (ls) ls.textContent = st.totalSets;
+    if (lv) lv.textContent = Math.round(st.volume).toLocaleString() + ' kg';
+  }
+
+  document.addEventListener('input', function(e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.dataset && t.dataset.setField && t.tagName !== 'SELECT') {
+      updateSetField(t);
+    } else if (t.dataset && t.dataset.setupNote) {
+      state.setupNotes = state.setupNotes || {};
+      state.setupNotes[t.dataset.setupNote] = t.value;
+      saveState();
+    } else if (t.id === 'bodyWeightInput') {
+      ensureDay(currentDate).bodyWeight = t.value; saveState();
+    } else if (t.id === 'dayNotesInput') {
+      ensureDay(currentDate).notes = t.value; saveState();
+    } else if (t.id === 'libSearchInput') {
+      renderLibModal();
+    } else if (['mWeight','mWaist','mChest','mArms','mNeck','mThighs'].indexOf(t.id) !== -1) {
+      var rec = ensureDay(currentDate);
+      rec.measurements = rec.measurements || { unit: state.measureUnit || 'in' };
+      if (t.id === 'mWeight') rec.bodyWeight = t.value;
+      if (t.id === 'mWaist') rec.measurements.waist = t.value;
+      if (t.id === 'mChest') rec.measurements.chest = t.value;
+      if (t.id === 'mArms') rec.measurements.arms = t.value;
+      if (t.id === 'mNeck') rec.measurements.neck = t.value;
+      if (t.id === 'mThighs') rec.measurements.thighs = t.value;
+      saveState();
+      if (typeof updateSundayMeasurePreview === 'function') updateSundayMeasurePreview(rec);
+    } else if (['introHeight','introWeight','introGender'].indexOf(t.id) !== -1) {
+      updateIntroBmiPreview();
+    }
+  });
+
+  document.addEventListener('change', function(e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.dataset && t.dataset.setField && t.tagName === 'SELECT') {
+      updateSetField(t);
+    } else if (t.id === 'baBeforeSelect') {
+      window.selectedBeforeDate = t.value;
+      if (typeof renderTransformationGallery === 'function') renderTransformationGallery();
+    } else if (t.id === 'baAfterSelect') {
+      window.selectedAfterDate = t.value;
+      if (typeof renderTransformationGallery === 'function') renderTransformationGallery();
+    } else if (t.id === 'sundaySelfieInput' && t.files && t.files[0]) {
+      var file = t.files[0], reader = new FileReader();
+      reader.onload = function(ev) {
+        var rec = ensureDay(currentDate);
+        rec.selfie = { dataUrl: ev.target.result, date: currentDate };
+        saveState(); renderToday(); showToast('Progress selfie saved!');
+      };
+      reader.readAsDataURL(file);
+    } else if (t.id === 'importFileInput' && t.files && t.files[0]) {
+      var f = t.files[0], r = new FileReader();
+      r.onload = function(ev) {
+        try {
+          var parsed = JSON.parse(ev.target.result);
+          if (!parsed || !parsed.days) throw new Error('Invalid backup JSON');
+          state = Object.assign(defaultState(), parsed);
+          window.state = state;
+          normalizeAllDaysInState(); saveState(); renderToday(); showToast('Backup imported!');
+          var dm = document.getElementById('dataModal'); if (dm) dm.classList.remove('open');
+        } catch (err) { showToast('Invalid JSON file'); }
+      };
+      r.readAsText(f);
+    }
+  });
+
+  function renderLibModal() {
+    var q = (document.getElementById('libSearchInput').value || '').trim().toLowerCase();
+    var items = EXERCISE_LIBRARY.filter(function(it) {
+      var catOk = (libCategory === 'All') || (it.cat === libCategory);
+      var qOk = !q || it.name.toLowerCase().indexOf(q) !== -1 || (it.group || '').toLowerCase().indexOf(q) !== -1;
+      return catOk && qOk;
+    });
+    var listEl = document.getElementById('libList');
+    if (listEl) {
+      listEl.innerHTML = items.map(function(it) {
+        return '<div class="lib-item" data-pick-lib="' + escapeHtml(it.name) + '"><div><strong>' + escapeHtml(it.name) + '</strong><div class="muted" style="font-size:11px;">' + escapeHtml(it.group || it.cat) + '</div></div><span class="mini-btn blue">' + (libMode === 'swap' ? 'Swap' : 'Add') + '</span></div>';
+      }).join('');
+    }
+    var cw = document.getElementById('libCustomWrap'), cb = document.getElementById('libAddCustomBtn');
+    if (cw && cb) {
+      if (q.length >= 2) { cw.style.display = 'block'; cb.textContent = '+ Use custom: "' + document.getElementById('libSearchInput').value.trim() + '"'; }
+      else cw.style.display = 'none';
+    }
+  }
+  function openLibModal(mode, targetId) {
+    libMode = mode || 'add'; libSwapTargetId = targetId || null; libCategory = 'All';
+    document.getElementById('libModalTitle').textContent = libMode === 'swap' ? 'Swap Exercise' : 'Add Exercise / Superset';
+    document.getElementById('libSearchInput').value = '';
+    document.querySelectorAll('#libCatRow [data-libcat]').forEach(function(b) { b.classList.toggle('active', b.dataset.libcat === 'All'); });
+    renderLibModal();
+    document.getElementById('libModal').classList.add('open');
+  }
+  function applyLibChoice(name) {
+    var rec = ensureDay(currentDate), isSs = !!(document.getElementById('libSupersetChk') && document.getElementById('libSupersetChk').checked);
+    if (libMode === 'swap' && libSwapTargetId) {
+      rec.exercises[libSwapTargetId] = Object.assign(rec.exercises[libSwapTargetId] || { done: false }, { customName: name });
+      showToast('Swapped to ' + name);
+    } else {
+      rec.extras.push({ id: 'ext_' + Date.now(), ownerDate: currentDate, name: name, done: false, superset: isSs, setLogs: [{ reps: 12, weight: getDefaultWeightForDate(name, currentDate) }, { reps: 12, weight: '' }, { reps: 12, weight: '' }] });
+      showToast('Added ' + name);
+    }
+    saveState(); renderToday(); document.getElementById('libModal').classList.remove('open');
+  }
+  function updateIntroBmiPreview() {
+    var h = Number(document.getElementById('introHeight').value) || 0;
+    var w = Number(document.getElementById('introWeight').value) || 0;
+    var g = (document.getElementById('introGender').value || 'male');
+    var bmi = typeof calcBmi === 'function' ? calcBmi(w, h) : { bmi: null, cat: '—' };
+    var ideal = typeof calcIdealWeight === 'function' ? calcIdealWeight(h, g) : { minKg: null, maxKg: null, targetKg: null };
+    var bv = document.getElementById('introBmiVal'); if (bv) bv.textContent = bmi.bmi !== null ? bmi.bmi : '—';
+    var bc = document.getElementById('introBmiCat'); if (bc) bc.textContent = bmi.cat || '—';
+    var ir = document.getElementById('introRangeVal'); if (ir) ir.textContent = (ideal.minKg && ideal.maxKg) ? (ideal.minKg + '–' + ideal.maxKg + ' kg') : '—';
+    var ii = document.getElementById('introIdealVal'); if (ii) ii.textContent = ideal.targetKg ? (ideal.targetKg + ' kg') : '—';
+  }
+  function buildDayReportText(iso) {
+    var rec = getDayReadOnly(iso), plan = getEffectivePlan(rec), st = calcDayStats(iso);
+    var lines = ['WORKOUT REPORT • ' + iso, 'Split: ' + plan.dayName, 'Sets: ' + st.totalSets + ' | Vol: ' + Math.round(st.volume) + ' kg | Cardio: ' + st.cardioMin + 'm | Water: ' + (st.waterMl / 1000).toFixed(2) + 'L', ''];
+    getAllExercisesForDay(rec, iso).filter(function(x) { return x.done; }).forEach(function(ex) {
+      lines.push('• ' + ex.name + ': ' + formatSetSummary(ex.setLogs, ex.isIso));
+    });
+    return lines.join('\n');
+  }
+  function openReportModal(isConfirm) {
+    document.getElementById('reportModalTitle').textContent = isConfirm ? "Confirm Today's Log" : 'Day Report';
+    document.getElementById('reportTextBox').textContent = buildDayReportText(currentDate);
+    document.getElementById('reportConfirmActions').style.display = isConfirm ? 'grid' : 'none';
+    document.getElementById('reportShareActions').style.display = isConfirm ? 'none' : 'grid';
+    document.getElementById('reportModal').classList.add('open');
+  }
+  function generateFlexCardDataUrl(iso) {
+    var rec = getDayReadOnly(iso), plan = getEffectivePlan(rec), st = calcDayStats(iso), rpg = computeRpgSummary();
+    var cvs = document.createElement('canvas'); cvs.width = 720; cvs.height = 900; var ctx = cvs.getContext('2d');
+    ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, 720, 900);
+    ctx.fillStyle = '#22c55e'; ctx.font = '800 24px sans-serif'; ctx.fillText('WORKOUT TRACKER • ' + iso, 44, 72);
+    ctx.fillStyle = '#f1f5f9'; ctx.font = '900 40px sans-serif'; ctx.fillText((plan.dayName || '').slice(0, 26), 44, 134);
+    ctx.font = '700 24px sans-serif'; ctx.fillStyle = '#38bdf8';
+    ctx.fillText('Rank ' + rpg.rank + ' • Lv ' + rpg.level + '  |  Streak ' + rpg.streak.current + 'd', 44, 186);
+    ctx.fillStyle = '#f1f5f9'; ctx.font = '800 30px sans-serif';
+    ctx.fillText('Sets: ' + st.totalSets, 44, 280);
+    ctx.fillText('Volume: ' + Math.round(st.volume).toLocaleString() + ' kg', 44, 336);
+    ctx.fillText('Cardio: ' + st.cardioMin + ' min', 44, 392);
+    ctx.fillText('Water: ' + (st.waterMl / 1000).toFixed(2) + ' L', 44, 448);
+    return cvs.toDataURL('image/png');
+  }
+
+  // Delegated clicks for exercise actions, cardio, lib & presets
+  document.addEventListener('click', function(e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var ssBtn = t.closest('[data-ss-ex]');
+    if (ssBtn) {
+      var sp = ssBtn.dataset.ssEx.split('|'), sid = sp[0], sExt = sp[1] === '1', rSs = ensureDay(currentDate);
+      if (sExt) { var se = rSs.extras.find(function(x) { return x.id === sid; }); if (se) se.superset = !se.superset; }
+      else { if (!rSs.exercises[sid]) rSs.exercises[sid] = { done: false }; rSs.exercises[sid].superset = !rSs.exercises[sid].superset; }
+      saveState(); renderToday(); return;
+    }
+    var addSetBtn = t.closest('[data-add-set]');
+    if (addSetBtn) {
+      var ap = addSetBtn.dataset.addSet.split('|'), aid = ap[0], aExt = ap[1] === '1', rAdd = ensureDay(currentDate);
+      var aObj = aExt ? rAdd.extras.find(function(x) { return x.id === aid; }) : (rAdd.exercises[aid] || (rAdd.exercises[aid] = { done: false }));
+      if (!aObj) return;
+      var aEx = !aExt ? getEffectivePlan(rAdd).exercises.find(function(x) { return x.id === aid; }) : null;
+      var aName = aExt ? aObj.name : (aObj.customName || (aEx ? aEx.name : ''));
+      aObj.setLogs = buildSetLogs(aObj, aEx ? aEx.sets : 3, aEx ? aEx.reps : 10, getDefaultWeightForDate(aName, currentDate)).slice();
+      var last = aObj.setLogs[aObj.setLogs.length - 1] || { reps: 10, weight: '' };
+      aObj.setLogs.push({ reps: last.reps, weight: last.weight });
+      saveState(); renderToday(); return;
+    }
+    var delSetBtn = t.closest('[data-del-set]');
+    if (delSetBtn) {
+      var dp = delSetBtn.dataset.delSet.split('|'), did = dp[0], dExt = dp[1] === '1', dIdx = Number(dp[2]), rDel = ensureDay(currentDate);
+      var dObj = dExt ? rDel.extras.find(function(x) { return x.id === did; }) : rDel.exercises[did];
+      if (!dObj || !Array.isArray(dObj.setLogs) || dObj.setLogs.length <= 1) return;
+      dObj.setLogs.splice(dIdx, 1); saveState(); renderToday(); return;
+    }
+    var tagBtn = t.closest('[data-cycle-tag]');
+    if (tagBtn) {
+      var tp = tagBtn.dataset.cycleTag.split('|'), tid = tp[0], tExt = tp[1] === '1', tIdx = Number(tp[2]), rTag = ensureDay(currentDate);
+      var tObj = tExt ? rTag.extras.find(function(x) { return x.id === tid; }) : (rTag.exercises[tid] || (rTag.exercises[tid] = { done: false }));
+      if (!tObj) return;
+      var tEx = !tExt ? getEffectivePlan(rTag).exercises.find(function(x) { return x.id === tid; }) : null;
+      tObj.setLogs = buildSetLogs(tObj, tEx ? tEx.sets : 3, tEx ? tEx.reps : 10, '').slice();
+      var ord = ['', 'W', 'D', 'F'], cur = tObj.setLogs[tIdx] ? (tObj.setLogs[tIdx].tag || '') : '';
+      if (tObj.setLogs[tIdx]) tObj.setLogs[tIdx].tag = ord[(ord.indexOf(cur) + 1) % ord.length];
+      saveState(); renderToday(); return;
+    }
+    var cpBtn = t.closest('[data-copy-prev]');
+    if (cpBtn) {
+      var cp = cpBtn.dataset.copyPrev.split('|'), cid = cp[0], cExt = cp[1] === '1', rCp = ensureDay(currentDate);
+      var cEx = !cExt ? getEffectivePlan(rCp).exercises.find(function(x) { return x.id === cid; }) : null;
+      var cObj = cExt ? rCp.extras.find(function(x) { return x.id === cid; }) : (rCp.exercises[cid] || (rCp.exercises[cid] = { done: false }));
+      var cName = cExt ? (cObj && cObj.name) : (cObj.customName || (cEx ? cEx.name : ''));
+      var prev = getPreviousExerciseLog(cName, currentDate);
+      if (prev && cObj) { cObj.setLogs = prev.setLogs.map(function(s) { return Object.assign({}, s); }); saveState(); renderToday(); showToast('Copied previous sets'); }
+      return;
+    }
+    var bumpBtn = t.closest('[data-bump-ex]');
+    if (bumpBtn) {
+      var bp = bumpBtn.dataset.bumpEx.split('|'), bid = bp[0], bExt = bp[1] === '1', kind = bp[2], rB = ensureDay(currentDate);
+      var bEx = !bExt ? getEffectivePlan(rB).exercises.find(function(x) { return x.id === bid; }) : null;
+      var bObj = bExt ? rB.extras.find(function(x) { return x.id === bid; }) : (rB.exercises[bid] || (rB.exercises[bid] = { done: false }));
+      if (!bObj) return;
+      bObj.setLogs = buildSetLogs(bObj, bEx ? bEx.sets : 3, bEx ? bEx.reps : 10, '').slice();
+      var bName = bExt ? bObj.name : (bObj.customName || (bEx ? bEx.name : '')), isoB = isIsometricExercise(bName);
+      bObj.setLogs.forEach(function(s) { if (kind === 'w') s.weight = (Number(s.weight) || 0) + 2.5; else s.reps = (Number(s.reps) || 0) + (isoB ? 5 : 1); });
+      saveState(); renderToday(); return;
+    }
+    var swapBtn = t.closest('[data-swap-lib]');
+    if (swapBtn) { openLibModal('swap', swapBtn.dataset.swapLib); return; }
+    var delExtBtn = t.closest('[data-del-extra]');
+    if (delExtBtn) { var rDe = ensureDay(currentDate); rDe.extras = (rDe.extras || []).filter(function(x) { return x.id !== delExtBtn.dataset.delExtra; }); saveState(); renderToday(); showToast('Exercise removed'); return; }
+    var histBtn = t.closest('[data-hist-ex]');
+    if (histBtn) {
+      var hName = histBtn.dataset.histEx, hKey = normExKey(hName), rows = [];
+      Object.keys(state.days || {}).sort().reverse().forEach(function(d) {
+        getAllExercisesForDay(state.days[d], d).forEach(function(ex) {
+          if (ex.done && normExKey(ex.name) === hKey) rows.push('<div class="hist-row"><strong>' + d + '</strong><span>' + escapeHtml(formatSetSummary(ex.setLogs, ex.isIso)) + '</span></div>');
+        });
+      });
+      document.getElementById('exHistTitle').textContent = hName;
+      document.getElementById('exHistList').innerHTML = rows.length ? rows.join('') : '<div class="muted">No history yet.</div>';
+      document.getElementById('exHistModal').classList.add('open'); return;
+    }
+    var cBtn = t.closest('[data-cardio]');
+    if (cBtn) {
+      if (isDayPassed(currentDate)) { showToast('Past day is locked'); return; }
+      var cp2 = cBtn.dataset.cardio.split('|'), rc = ensureDay(currentDate);
+      var isEv = cp2[2] === 'Evening', bucket = isEv ? rc.eveningCardio : rc.cardio;
+      if (!isEv && rc.ended) { showToast('Use Evening Cardio after day lock'); return; }
+      bucket.push({ session: cp2[2] || 'Morning', type: cp2[0], min: Number(cp2[1]) || 20, dist: '', notes: '' });
+      saveState(); renderToday(); showToast('Added ' + cp2[0] + ' ' + cp2[1] + 'm'); return;
+    }
+    var delC = t.closest('[data-del-cardio]');
+    if (delC) {
+      var dc = delC.dataset.delCardio.split('|'), rd = ensureDay(currentDate);
+      if (Array.isArray(rd[dc[0]])) rd[dc[0]].splice(Number(dc[1]), 1);
+      saveState(); renderToday(); return;
+    }
+    var edC = t.closest('[data-edit-cardio]');
+    if (edC) {
+      var ec = edC.dataset.editCardio.split('|'), re = ensureDay(currentDate), item = re[ec[0]] && re[ec[0]][Number(ec[1])];
+      if (!item) return;
+      editingCardioIdx = { bucket: ec[0], idx: Number(ec[1]) };
+      document.getElementById('editCardioSession').value = item.session || (ec[0] === 'eveningCardio' ? 'Evening' : 'Morning');
+      document.getElementById('editCardioType').value = item.type || 'Brisk Walk';
+      document.getElementById('editCardioMin').value = item.min || 20;
+      document.getElementById('editCardioDist').value = item.dist || '';
+      document.getElementById('editCardioNotes').value = item.notes || '';
+      document.getElementById('cardioModal').classList.add('open'); return;
+    }
+    var libPick = t.closest('[data-pick-lib]');
+    if (libPick) { applyLibChoice(libPick.dataset.pickLib); return; }
+    var libCat = t.closest('[data-libcat]');
+    if (libCat) {
+      libCategory = libCat.dataset.libcat;
+      document.querySelectorAll('#libCatRow [data-libcat]').forEach(function(b) { b.classList.toggle('active', b === libCat); });
+      renderLibModal(); return;
+    }
+    var rpBtn = t.closest('[data-rest-preset]');
+    if (rpBtn) { state.restTimerSec = Number(rpBtn.dataset.restPreset) || 90; saveState(); updateRestTimerUI(); showToast('Rest: ' + state.restTimerSec + 's'); return; }
+  });
+
+  function onId(id, fn) { var el = document.getElementById(id); if (el) el.addEventListener('click', fn); }
+  onId('openAddExBtn', function() { openLibModal('add'); });
+  onId('closeLibModalBtn', function() { document.getElementById('libModal').classList.remove('open'); });
+  onId('libAddCustomBtn', function() { var v = (document.getElementById('libSearchInput').value || '').trim(); if (v) applyLibChoice(v); });
+  onId('toggleRestModeBtn', function() { var r = ensureDay(currentDate); r.isRestOverride = !r.isRestOverride; saveState(); renderToday(); });
+  onId('copyLastWorkoutBtn', function() {
+    var rec = ensureDay(currentDate), dates = Object.keys(state.days || {}).sort().reverse();
+    for (var i = 0; i < dates.length; i++) {
+      if (dates[i] >= currentDate) continue;
+      var prev = state.days[dates[i]];
+      if (prev && prev.planDay === rec.planDay) {
+        Object.keys(prev.exercises || {}).forEach(function(k) {
+          var pEx = prev.exercises[k];
+          if (pEx && Array.isArray(pEx.setLogs)) rec.exercises[k] = Object.assign({}, pEx, { done: false, setLogs: pEx.setLogs.map(function(s) { return Object.assign({}, s); }) });
+        });
+        saveState(); renderToday(); showToast('Copied from ' + dates[i]); return;
+      }
+    }
+    showToast('No previous matching split found');
+  });
+  onId('clearChecksBtn', function() {
+    var rec = ensureDay(currentDate);
+    Object.keys(rec.exercises || {}).forEach(function(k) { rec.exercises[k].done = false; });
+    (rec.extras || []).forEach(function(x) { x.done = false; });
+    saveState(); renderToday(); showToast('Cleared checkmarks');
+  });
+  onId('markAllDoneBtn', function() {
+    var rec = ensureDay(currentDate);
+    getEffectivePlan(rec).exercises.forEach(function(ex) { rec.exercises[ex.id] = Object.assign(rec.exercises[ex.id] || {}, { done: true }); });
+    (rec.extras || []).forEach(function(x) { x.done = true; });
+    saveState(); renderToday(); showToast('All exercises marked done!'); checkAndCelebrateMilestones();
+  });
+  onId('addCustomEveningCardioBtn', function() {
+    if (isDayPassed(currentDate)) return;
+    var mins = parseInt(prompt('Evening cardio duration (min):', '20'), 10);
+    if (!mins || mins <= 0) return;
+    ensureDay(currentDate).eveningCardio.push({ session: 'Evening', type: 'Brisk Walk', min: mins, dist: '', notes: 'Custom' });
+    saveState(); renderToday(); showToast('Added ' + mins + 'm evening cardio');
+  });
+  onId('endDayBtn', function() { var rec = ensureDay(currentDate); openReportModal(!rec.ended); });
+  onId('closeReportModalBtn', function() { document.getElementById('reportModal').classList.remove('open'); });
+  onId('cancelLogBtn', function() { document.getElementById('reportModal').classList.remove('open'); });
+  onId('confirmLogBtn', function() { var rec = ensureDay(currentDate); rec.ended = true; rec.completedAt = Date.now(); saveState(); renderToday(); openReportModal(false); showToast('Day locked & saved!'); });
+  onId('copyDayReportBtn', function() { copyTextSafe(buildDayReportText(currentDate), 'Day report copied!'); });
+  onId('shareDayReportBtn', function() {
+    var txt = buildDayReportText(currentDate);
+    if (navigator.share) navigator.share({ title: 'Workout Report', text: txt }).catch(function() {});
+    else copyTextSafe(txt, 'Day report copied!');
+  });
+  onId('openFlexCardBtn', function() {
+    _lastFlexDataUrl = generateFlexCardDataUrl(currentDate);
+    document.getElementById('flexCardImg').src = _lastFlexDataUrl;
+    document.getElementById('flexCardModal').classList.add('open');
+  });
+  onId('closeFlexCardModalBtn', function() { document.getElementById('flexCardModal').classList.remove('open'); });
+  onId('downloadFlexCardBtn', async function() {
+    if (!_lastFlexDataUrl) return;
+    var fname = 'workout_flex_' + currentDate + '.png';
+    if (WTNative.isNative && await WTNative.saveAndShareFile(fname, _lastFlexDataUrl.split(',')[1] || '', true, 'Gym Flex Card')) return;
+    var a = document.createElement('a'); a.href = _lastFlexDataUrl; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); showToast('Flex Card saved!');
+  });
+  onId('shareFlexCardBtn', async function() {
+    if (!_lastFlexDataUrl) return;
+    var fname = 'workout_flex_' + currentDate + '.png';
+    if (WTNative.isNative && await WTNative.saveAndShareFile(fname, _lastFlexDataUrl.split(',')[1] || '', true, 'Gym Flex Card')) return;
+    copyTextSafe(buildDayReportText(currentDate), 'Report copied!');
+  });
+  onId('toggleMeasureUnitBtn', function() { state.measureUnit = (state.measureUnit === 'in') ? 'cm' : 'in'; ensureDay(currentDate).measurements.unit = state.measureUnit; saveState(); renderToday(); });
+  onId('submitMeasurementsBtn', function() { saveState(); showToast('Measurements saved!'); });
+  onId('uploadSelfieBtn', function() { document.getElementById('sundaySelfieInput').click(); });
+  onId('copyWeeklyBtn', function() { copyTextSafe('Weekly Workout Summary — Sets & Cardio logged in Workout Tracker', 'Weekly summary copied!'); });
+  onId('copyCrewCheckinBtn', function() { copyTextSafe('Crew Check-In: Week logged in Workout Tracker!', 'Crew check-in copied!'); });
+  onId('saveSettingsBtn', function() {
+    var wg = parseFloat(document.getElementById('waterGoalInput').value), hc = parseFloat(document.getElementById('heightCmInput').value);
+    if (wg > 0) state.waterGoalMl = Math.round(wg * 1000);
+    if (hc > 0) state.heightCm = hc;
+    var url = (document.getElementById('updateUrlInput').value || '').trim();
+    if (url) state.updateUrl = url;
+    saveState(); renderToday(); document.getElementById('dataModal').classList.remove('open'); showToast('Settings saved!');
+  });
+  onId('openIntroEditBtn', function() { document.getElementById('introOverlay').classList.add('open'); document.getElementById('cancelIntroBtn').style.display = 'block'; updateIntroBmiPreview(); });
+  onId('cancelIntroBtn', function() { document.getElementById('introOverlay').classList.remove('open'); });
+  onId('saveIntroBtn', function() {
+    state.profile = { onboarded: true, name: document.getElementById('introName').value.trim(), age: document.getElementById('introAge').value, gender: document.getElementById('introGender').value, heightCm: document.getElementById('introHeight').value, startWeight: document.getElementById('introWeight').value, startDate: (state.profile && state.profile.startDate) || currentDate };
+    if (state.profile.heightCm) state.heightCm = Number(state.profile.heightCm);
+    saveState(); document.getElementById('introOverlay').classList.remove('open'); renderToday(); showToast('Profile saved!');
+  });
+  onId('copyJsonBtn', function() { copyTextSafe(JSON.stringify(buildExportPayload()), 'JSON backup copied!'); });
+  onId('bannerCopyJsonBtn', function() { copyTextSafe(JSON.stringify(buildExportPayload()), 'JSON backup copied!'); });
+  onId('dismissBackupBannerBtn', function() { state.backupBannerDismissedDate = currentDate; saveState(); renderToday(); });
+  onId('dismissNyBannerBtn', function() { state.ny2027Dismissed = true; saveState(); renderToday(); });
+  onId('setNyGoalBtn', function() { var g = prompt('Set your 2027 Goal:', state.nyGoal2027 || ''); if (g !== null) { state.nyGoal2027 = g.trim(); saveState(); renderToday(); } });
+  onId('exportJsonBtn', async function() {
+    var data = JSON.stringify(buildExportPayload(), null, 2), fname = 'workout_backup_' + currentDate + '.json';
+    if (WTNative.isNative && await WTNative.saveAndShareFile(fname, data, false, 'Workout Backup JSON')) { updateBackupTimestamps(); return; }
+    var blob = new Blob([data], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click(); updateBackupTimestamps(); showToast('JSON downloaded!');
+  });
+  onId('shareJsonBtn', async function() {
+    var data = JSON.stringify(buildExportPayload()), fname = 'workout_backup_' + currentDate + '.json';
+    if (WTNative.isNative && await WTNative.saveAndShareFile(fname, data, false, 'Workout Backup JSON')) { updateBackupTimestamps(); return; }
+    copyTextSafe(data, 'JSON backup copied!');
+  });
+  onId('importJsonBtn', function() { document.getElementById('importFileInput').click(); });
+  onId('exportCsvBtn', async function() {
+    var lines = ['Date,Exercise,Sets,Summary'];
+    Object.keys(state.days || {}).sort().forEach(function(d) {
+      getAllExercisesForDay(state.days[d], d).filter(function(x) { return x.done; }).forEach(function(ex) {
+        lines.push([d, '"' + ex.name.replace(/"/g, '""') + '"', ex.setLogs.length, '"' + formatSetSummary(ex.setLogs, ex.isIso) + '"'].join(','));
+      });
+    });
+    var csv = lines.join('\n'), fname = 'workout_export_' + currentDate + '.csv';
+    if (WTNative.isNative && await WTNative.saveAndShareFile(fname, csv, false, 'Workout CSV')) return;
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = fname; a.click(); showToast('CSV exported!');
+  });
+  onId('loadDemoBtn', function() { showToast('Demo data disabled to protect your real logs'); });
+  onId('shareRoutineBtn', function() { copyTextSafe(state.activeProgramId || 'ppl_6day', 'Routine code copied!'); });
+  onId('clearAllBtn', function() {
+    if (!clearArmed) { clearArmed = true; showToast('Tap Clear All again to confirm'); setTimeout(function() { clearArmed = false; }, 3500); return; }
+    localStorage.removeItem(STORAGE_KEY); state = defaultState(); window.state = state; saveState(); renderToday(); showToast('All data cleared');
+  });
+  onId('applyPresetBtn', function() {
+    var p = document.getElementById('presetSelect').value;
+    if (PRESET_CATALOG[p]) { state.activeProgramId = p; saveState(); renderToday(); showToast('Preset applied: ' + PRESET_CATALOG[p].name); }
+  });
+  onId('togglePreviewPresetBtn', function() { state.previewPresetMode = !state.previewPresetMode; saveState(); showToast('Preview: ' + (state.previewPresetMode ? 'ON' : 'OFF')); });
+  onId('toggleRpgEnabledBtn', function() { state.rpgEnabled = !state.rpgEnabled; saveState(); renderToday(); document.getElementById('toggleRpgEnabledBtn').textContent = state.rpgEnabled ? 'ON' : 'OFF'; });
+  onId('toggleRestSoundBtn', function() { state.restSoundEnabled = !state.restSoundEnabled; saveState(); document.getElementById('toggleRestSoundBtn').textContent = state.restSoundEnabled ? 'ON' : 'OFF'; });
+  onId('fetchUpdateBtn', async function() {
+    if (!WTNative.isNative) { showToast('Hard-refresh browser for latest PWA'); return; }
+    setUpdateProgress(15, 'Checking GitHub OTA manifest...', false);
+    var out = await WTNative.checkSelfHostedOta();
+    if (out && out.upToDate) { setUpdateProgress(100, 'Already on latest OTA (' + APP_VERSION + ')', true); showToast('Already up to date'); }
+    else if (out && out.error) { setUpdateProgress(0, 'OTA error: ' + out.error, false); showToast('OTA check failed'); }
+  });
+  onId('pasteUpdateToggleBtn', function() { var w = document.getElementById('pasteUpdateWrap'); w.style.display = w.style.display === 'none' ? 'block' : 'none'; });
+  onId('confirmInstallUpdateBtn', function() { showToast('Use Check for Update on native APK'); });
+  onId('installPastedUpdateBtn', function() { showToast('Offline paste disabled for split-file build'); });
+  onId('reportBugBtn', function() { window.open('https://github.com/sachinnwl/Workout-Tracker-Beta/issues/new', '_blank'); });
+  onId('resetBuiltinBtn', function() { location.reload(); });
+  onId('closeCardioModalBtn', function() { document.getElementById('cardioModal').classList.remove('open'); });
+  onId('saveCardioEditBtn', function() {
+    if (!editingCardioIdx) return;
+    var rec = ensureDay(currentDate), item = rec[editingCardioIdx.bucket] && rec[editingCardioIdx.bucket][editingCardioIdx.idx];
+    if (item) {
+      item.session = document.getElementById('editCardioSession').value;
+      item.type = document.getElementById('editCardioType').value;
+      item.min = Number(document.getElementById('editCardioMin').value) || 20;
+      item.dist = document.getElementById('editCardioDist').value;
+      item.notes = document.getElementById('editCardioNotes').value;
+      saveState(); renderToday(); showToast('Cardio updated!');
+    }
+    document.getElementById('cardioModal').classList.remove('open');
+  });
+  onId('closePhotoModalBtn', function() { document.getElementById('photoModal').classList.remove('open'); });
+  onId('closeExHistBtn', function() { document.getElementById('exHistModal').classList.remove('open'); });
+  onId('openPlateCalcBtn', function() { document.getElementById('calcModalTitle').textContent = 'Plate Calculator'; document.getElementById('plateCalcBody').style.display = 'block'; document.getElementById('warmupCalcBody').style.display = 'none'; document.getElementById('calcModal').classList.add('open'); });
+  onId('openWarmupCalcBtn', function() { document.getElementById('calcModalTitle').textContent = 'Warm-up Calculator'; document.getElementById('plateCalcBody').style.display = 'none'; document.getElementById('warmupCalcBody').style.display = 'block'; document.getElementById('calcModal').classList.add('open'); });
+  onId('closeCalcModalBtn', function() { document.getElementById('calcModal').classList.remove('open'); });
+  onId('runPlateCalcBtn', function() {
+    var total = parseFloat(document.getElementById('plateTargetKg').value) || 0, bar = parseFloat(document.getElementById('plateBarKg').value) || 20;
+    var side = Math.max(0, (total - bar) / 2), plates = [25, 20, 15, 10, 5, 2.5, 1.25], out = [];
+    plates.forEach(function(p) { var cnt = Math.floor((side + 0.001) / p); if (cnt > 0) { out.push(cnt + '×' + p + 'kg'); side -= cnt * p; } });
+    document.getElementById('plateCalcResult').textContent = out.length ? ('Per side: ' + out.join(' + ')) : 'Bar only (' + bar + ' kg)';
+  });
+  onId('runWarmupCalcBtn', function() {
+    var top = parseFloat(document.getElementById('warmupTopKg').value) || 60;
+    var lines = ['• 50% (' + (Math.round(top * 0.5 / 2.5) * 2.5) + ' kg) × 8', '• 70% (' + (Math.round(top * 0.7 / 2.5) * 2.5) + ' kg) × 5', '• 85% (' + (Math.round(top * 0.85 / 2.5) * 2.5) + ' kg) × 3', '• Top Set: ' + top + ' kg'];
+    document.getElementById('warmupCalcResult').textContent = lines.join('\n');
+  });
+  onId('restMinusBtn', function() { if (restTimerEndAt > 0) { restTimerEndAt = Math.max(Date.now() + 1000, restTimerEndAt - 15000); restTimerRemaining = Math.ceil((restTimerEndAt - Date.now()) / 1000); updateRestTimerUI(); WTNative.scheduleRestNotif(restTimerRemaining); } });
+  onId('restPlusBtn', function() { if (restTimerEndAt > 0) { restTimerEndAt += 15000; restTimerRemaining = Math.ceil((restTimerEndAt - Date.now()) / 1000); updateRestTimerUI(); WTNative.scheduleRestNotif(restTimerRemaining); } });
+
+  checkAndCelebrateMilestones();
       return;
     }
     var exp = t.closest('[data-expand-ex]');
@@ -962,148 +1430,6 @@
   if (state.theme) applyAppTheme(state.theme);
   if (wakeLockWanted) requestWakeLock();
   if ('serviceWorker' in navigator) window.addEventListener('load', function() { navigator.serviceWorker.register('./sw.js').catch(function() {}); });
-  // === MISSING SET INPUT & EXERCISE BUTTON HANDLERS ===
-  function updateSetField(target) {
-    var parts = target.dataset.setField.split('|');
-    var exId = parts[0], isExt = parts[1] === '1', sIdx = Number(parts[2]), key = parts[3];
-    var rec = ensureDay(currentDate);
-    var saved, defSets = 3, defReps = 10, exName = '';
-    if (isExt) {
-      saved = rec.extras.find(function(x) { return x.id === exId; });
-      if (!saved) return;
-      exName = saved.name; defReps = 12;
-    } else {
-      var ex = getEffectivePlan(rec).exercises.find(function(x) { return x.id === exId; });
-      saved = rec.exercises[exId] || { done: false };
-      exName = saved.customName || (saved.useAlt && ex ? ex.alt : (ex ? ex.name : ''));
-      defSets = ex ? ex.sets : 3; defReps = ex ? ex.reps : 10;
-      rec.exercises[exId] = saved;
-    }
-    saved.setLogs = buildSetLogs(saved, defSets, defReps, getDefaultWeightForDate(exName, currentDate)).slice();
-    if (saved.setLogs[sIdx]) saved.setLogs[sIdx][key] = target.value;
-    if (key === 'weight' && target.value !== '' && Number(target.value) > 0) {
-      state.lastWeights = state.lastWeights || {};
-      state.lastWeights[exName] = target.value;
-    }
-    saveState();
-  }
-
-  document.addEventListener('input', function(e) {
-    var t = e.target;
-    if (!t || !t.dataset) return;
-    if (t.dataset.setField && t.tagName !== 'SELECT') {
-      updateSetField(t);
-    } else if (t.dataset.setupNote) {
-      state.setupNotes = state.setupNotes || {};
-      state.setupNotes[t.dataset.setupNote] = t.value;
-      saveState();
-    }
-  });
-
-  document.addEventListener('change', function(e) {
-    var t = e.target;
-    if (t && t.dataset && t.dataset.setField && t.tagName === 'SELECT') {
-      updateSetField(t);
-    }
-  });
-
-  document.addEventListener('click', function(e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-
-    var ssBtn = t.closest('[data-ss-ex]');
-    if (ssBtn) {
-      var sp = ssBtn.dataset.ssEx.split('|'), sid = sp[0], sExt = sp[1] === '1';
-      var rSs = ensureDay(currentDate);
-      if (sExt) {
-        var se = rSs.extras.find(function(x) { return x.id === sid; });
-        if (se) se.superset = !se.superset;
-      } else {
-        if (!rSs.exercises[sid]) rSs.exercises[sid] = { done: false };
-        rSs.exercises[sid].superset = !rSs.exercises[sid].superset;
-      }
-      saveState(); renderToday(); return;
-    }
-
-    var addSetBtn = t.closest('[data-add-set]');
-    if (addSetBtn) {
-      var ap = addSetBtn.dataset.addSet.split('|'), aid = ap[0], aExt = ap[1] === '1';
-      var rAdd = ensureDay(currentDate);
-      var aObj = aExt
-        ? rAdd.extras.find(function(x) { return x.id === aid; })
-        : (rAdd.exercises[aid] || (rAdd.exercises[aid] = { done: false }));
-      if (!aObj) return;
-      var aEx = !aExt ? getEffectivePlan(rAdd).exercises.find(function(x) { return x.id === aid; }) : null;
-      var aName = aExt ? aObj.name : (aObj.customName || (aEx ? aEx.name : ''));
-      aObj.setLogs = buildSetLogs(aObj, aEx ? aEx.sets : 3, aEx ? aEx.reps : 10, getDefaultWeightForDate(aName, currentDate)).slice();
-      var last = aObj.setLogs[aObj.setLogs.length - 1] || { reps: 10, weight: '' };
-      aObj.setLogs.push({ reps: last.reps, weight: last.weight });
-      saveState(); renderToday(); return;
-    }
-
-    var delSetBtn = t.closest('[data-del-set]');
-    if (delSetBtn) {
-      var dp = delSetBtn.dataset.delSet.split('|'), did = dp[0], dExt = dp[1] === '1', dIdx = Number(dp[2]);
-      var rDel = ensureDay(currentDate);
-      var dObj = dExt ? rDel.extras.find(function(x) { return x.id === did; }) : rDel.exercises[did];
-      if (!dObj || !Array.isArray(dObj.setLogs) || dObj.setLogs.length <= 1) return;
-      dObj.setLogs.splice(dIdx, 1);
-      saveState(); renderToday(); return;
-    }
-
-    var tagBtn = t.closest('[data-cycle-tag]');
-    if (tagBtn) {
-      var tp = tagBtn.dataset.cycleTag.split('|'), tid = tp[0], tExt = tp[1] === '1', tIdx = Number(tp[2]);
-      var rTag = ensureDay(currentDate);
-      var tObj = tExt ? rTag.extras.find(function(x) { return x.id === tid; }) : (rTag.exercises[tid] || (rTag.exercises[tid] = { done: false }));
-      if (!tObj) return;
-      var tEx = !tExt ? getEffectivePlan(rTag).exercises.find(function(x) { return x.id === tid; }) : null;
-      tObj.setLogs = buildSetLogs(tObj, tEx ? tEx.sets : 3, tEx ? tEx.reps : 10, '').slice();
-      var order = ['', 'W', 'D', 'F'];
-      var cur = tObj.setLogs[tIdx] ? (tObj.setLogs[tIdx].tag || '') : '';
-      if (tObj.setLogs[tIdx]) tObj.setLogs[tIdx].tag = order[(order.indexOf(cur) + 1) % order.length];
-      saveState(); renderToday(); return;
-    }
-
-    var cpBtn = t.closest('[data-copy-prev]');
-    if (cpBtn) {
-      var cp = cpBtn.dataset.copyPrev.split('|'), cid = cp[0], cExt = cp[1] === '1';
-      var rCp = ensureDay(currentDate);
-      var cEx = !cExt ? getEffectivePlan(rCp).exercises.find(function(x) { return x.id === cid; }) : null;
-      var cObj = cExt ? rCp.extras.find(function(x) { return x.id === cid; }) : (rCp.exercises[cid] || (rCp.exercises[cid] = { done: false }));
-      var cName = cExt ? (cObj && cObj.name) : (cObj.customName || (cEx ? cEx.name : ''));
-      var prev = getPreviousExerciseLog(cName, currentDate);
-      if (prev && cObj) {
-        cObj.setLogs = prev.setLogs.map(function(s) { return Object.assign({}, s); });
-        saveState(); renderToday(); showToast('Copied previous sets');
-      }
-      return;
-    }
-
-    var bumpBtn = t.closest('[data-bump-ex]');
-    if (bumpBtn) {
-      var bp = bumpBtn.dataset.bumpEx.split('|'), bid = bp[0], bExt = bp[1] === '1', kind = bp[2];
-      var rB = ensureDay(currentDate);
-      var bEx = !bExt ? getEffectivePlan(rB).exercises.find(function(x) { return x.id === bid; }) : null;
-      var bObj = bExt ? rB.extras.find(function(x) { return x.id === bid; }) : (rB.exercises[bid] || (rB.exercises[bid] = { done: false }));
-      if (!bObj) return;
-      bObj.setLogs = buildSetLogs(bObj, bEx ? bEx.sets : 3, bEx ? bEx.reps : 10, '').slice();
-      var bName = bExt ? bObj.name : (bObj.customName || (bEx ? bEx.name : ''));
-      var isIso = isIsometricExercise(bName);
-      bObj.setLogs.forEach(function(s) {
-        if (kind === 'w') s.weight = (Number(s.weight) || 0) + 2.5;
-        else s.reps = (Number(s.reps) || 0) + (isIso ? 5 : 1);
-      });
-      saveState(); renderToday(); return;
-    }
-
-    var delExtBtn = t.closest('[data-del-extra]');
-    if (delExtBtn) {
-      var rDe = ensureDay(currentDate);
-      rDe.extras = (rDe.extras || []).filter(function(x) { return x.id !== delExtBtn.dataset.delExtra; });
-      saveState(); renderToday(); showToast('Exercise removed'); return;
-    }
-  });
 
   checkAndCelebrateMilestones();
   renderToday();
