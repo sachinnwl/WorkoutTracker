@@ -1,6 +1,6 @@
 /**
- * readiness-engine.js v1.0
- * Offline-first Morning Recovery, Noise REP Band Check-In, ACWR Workload & Form Cues
+ * readiness-engine.js v1.1
+ * Offline-first Morning Recovery, Noise REP Band (via Android Health Connect), ACWR Workload & Form Cues
  * Isolated storage key: wt_readiness_v1 (read-only access to workout_tracker_v3)
  */
 (function (global) {
@@ -166,6 +166,7 @@
       '.rd-field label{display:block;font-size:11px;color:var(--muted,#94a3b8);margin-bottom:3px;}',
       '.rd-field input{width:100%;box-sizing:border-box;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.25);border-radius:8px;padding:7px 9px;color:var(--text,#f8fafc);font-size:13px;}',
       '.rd-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}',
+      '.rd-status{font-size:11px;color:#7dd3fc;margin-bottom:8px;}',
       '.rd-cue-list{margin-top:8px;display:grid;gap:6px;max-height:190px;overflow-y:auto;}',
       '.rd-cue-item{background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.14);border-radius:9px;padding:7px 9px;font-size:11.5px;line-height:1.4;}',
       '.rd-cue-item strong{color:#7dd3fc;display:block;margin-bottom:2px;}'
@@ -173,18 +174,72 @@
     document.head.appendChild(style);
   }
 
-  function tryNativeNoiseSync(cb) {
+  function getHealthPlugin() {
     try {
-      var bridge = global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.HealthBridge;
-      if (bridge && typeof bridge.readSummary === 'function') {
-        bridge.readSummary({ days: 1 }).then(function (res) {
-          if (res && res.ok) cb(res);
-          else cb(null);
-        }).catch(function () { cb(null); });
+      return (global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.Health) || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function pullFromHealthConnect(onDone) {
+    var Health = getHealthPlugin();
+    if (!Health || typeof Health.isAvailable !== 'function') {
+      onDone({ ok: false, reason: 'Install the new Health Connect APK to auto-pull from Noise REP.' });
+      return;
+    }
+    Health.isAvailable().then(function (avail) {
+      if (!avail || !avail.available) {
+        onDone({ ok: false, reason: 'Health Connect not available on this device.' });
         return;
       }
-    } catch (e) {}
-    cb(null);
+      return Health.requestAuthorization({
+        read: ['sleep', 'heartRate'],
+        write: []
+      }).then(function () {
+        var now = new Date();
+        var start = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        var startIso = start.toISOString();
+        var endIso = now.toISOString();
+
+        var sleepP = Health.readSamples({ dataType: 'sleep', startDate: startIso, endDate: endIso, limit: 50 }).catch(function () { return { samples: [] }; });
+        var hrP = Health.readSamples({ dataType: 'heartRate', startDate: startIso, endDate: endIso, limit: 200 }).catch(function () { return { samples: [] }; });
+
+        return Promise.all([sleepP, hrP]).then(function (results) {
+          var sleepSamples = (results[0] && results[0].samples) || [];
+          var hrSamples = (results[1] && results[1].samples) || [];
+
+          // Compute total sleep hours from sleep sample durations
+          var sleepMs = 0;
+          sleepSamples.forEach(function (s) {
+            if (s.startDate && s.endDate) {
+              var diff = new Date(s.endDate).getTime() - new Date(s.startDate).getTime();
+              if (diff > 0 && diff < 16 * 3600 * 1000) sleepMs += diff;
+            } else if (typeof s.value === 'number' && s.value > 0) {
+              sleepMs += s.value * 60 * 1000;
+            }
+          });
+          var sleepHours = sleepMs > 0 ? Math.round((sleepMs / 3600000) * 10) / 10 : null;
+
+          // Estimate resting HR from lowest 10% of overnight/24h HR samples
+          var hrVals = hrSamples.map(function (s) { return Number(s.value); }).filter(function (v) { return v >= 35 && v <= 140; }).sort(function (a, b) { return a - b; });
+          var rhrBpm = null;
+          if (hrVals.length > 0) {
+            var sliceLen = Math.max(1, Math.ceil(hrVals.length * 0.1));
+            var lowSlice = hrVals.slice(0, sliceLen);
+            rhrBpm = Math.round(lowSlice.reduce(function (a, b) { return a + b; }, 0) / lowSlice.length);
+          }
+
+          if (sleepHours === null && rhrBpm === null) {
+            onDone({ ok: false, reason: 'Connected to Health Connect, but no Sleep or HR data found in the last 24h. Sync Noise REP app first.' });
+          } else {
+            onDone({ ok: true, sleepHours: sleepHours, rhrBpm: rhrBpm });
+          }
+        });
+      });
+    }).catch(function (err) {
+      onDone({ ok: false, reason: (err && err.message) || 'Health Connect permission denied or unavailable.' });
+    });
   }
 
   function render(containerId) {
@@ -205,7 +260,7 @@
       acwrRatio: acwr.ratio
     });
 
-    var syncedLabel = rec ? ('Synced ' + (rec.source === 'noise_rep' ? 'Noise REP' : 'Local')) : 'Tap to Sync Noise REP';
+    var syncedLabel = rec ? ('Synced ' + (rec.source === 'health_connect' ? 'Health Connect' : 'Noise REP')) : 'Tap to Sync Noise REP';
 
     host.innerHTML =
       '<div class="rd-card">' +
@@ -222,7 +277,11 @@
         '</div>' +
         (store.collapsed ? '' : (
           '<div class="rd-body">' +
-            '<div style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;">Sync your <strong>Noise REP</strong> app first (8:30 AM reminder), then log overnight recovery &amp; morning effort below to fine-tune today\'s target.</div>' +
+            '<div id="rdHcStatus" class="rd-status">Sync Noise REP app first, then tap Pull from Health Connect (or enter manually below).</div>' +
+            '<div class="rd-actions" style="margin-bottom:10px;">' +
+              '<button type="button" class="pill-btn water" id="rdPullHcBtn" style="flex:1;justify-content:center;">🔄 Pull from Health Connect</button>' +
+              '<button type="button" class="mini-btn" id="rdHcSettingsBtn" title="Open Health Connect Settings">⚙️</button>' +
+            '</div>' +
             '<div class="rd-grid">' +
               '<div class="rd-field"><label>Sleep (hrs)</label><input type="number" step="0.1" min="2" max="14" id="rdSleep" value="' + (rec && rec.sleepHours != null ? rec.sleepHours : 6.5) + '" placeholder="e.g. 6.5" inputmode="decimal"></div>' +
               '<div class="rd-field"><label>Resting HR (bpm)</label><input type="number" step="1" min="35" max="120" id="rdRhr" value="' + (rec && rec.rhrBpm != null ? rec.rhrBpm : '') + '" placeholder="e.g. 60" inputmode="numeric"></div>' +
@@ -249,16 +308,40 @@
         st.collapsed = !st.collapsed;
         saveStore(st);
         render(containerId);
-        if (!st.collapsed) {
-          tryNativeNoiseSync(function (nativeData) {
-            if (!nativeData) return;
+      };
+    }
+
+    var pullBtn = host.querySelector('#rdPullHcBtn');
+    if (pullBtn) {
+      pullBtn.onclick = function () {
+        var statusEl = host.querySelector('#rdHcStatus');
+        if (statusEl) statusEl.textContent = 'Reading Sleep & Heart Rate from Health Connect...';
+        pullFromHealthConnect(function (res) {
+          if (res && res.ok) {
             var sEl = host.querySelector('#rdSleep');
             var rEl = host.querySelector('#rdRhr');
-            var hEl = host.querySelector('#rdHrv');
-            if (sEl && nativeData.sleepHours != null) sEl.value = nativeData.sleepHours;
-            if (rEl && nativeData.rhrBpm != null) rEl.value = nativeData.rhrBpm;
-            if (hEl && nativeData.hrvMs != null) hEl.value = nativeData.hrvMs;
-          });
+            if (sEl && res.sleepHours != null) sEl.value = res.sleepHours;
+            if (rEl && res.rhrBpm != null) rEl.value = res.rhrBpm;
+            if (statusEl) {
+              statusEl.textContent = 'Pulled from Health Connect: ' +
+                (res.sleepHours != null ? res.sleepHours + 'h sleep' : 'no sleep') + ', ' +
+                (res.rhrBpm != null ? res.rhrBpm + ' bpm RHR' : 'no HR') + '. Tap Save to apply.';
+            }
+          } else {
+            if (statusEl) statusEl.textContent = (res && res.reason) || 'Could not read from Health Connect.';
+          }
+        });
+      };
+    }
+
+    var settingsBtn = host.querySelector('#rdHcSettingsBtn');
+    if (settingsBtn) {
+      settingsBtn.onclick = function () {
+        var Health = getHealthPlugin();
+        if (Health && typeof Health.openHealthConnectSettings === 'function') {
+          Health.openHealthConnectSettings().catch(function () {});
+        } else if (typeof global.showToast === 'function') {
+          global.showToast('Open Android Settings > Health Connect to manage permissions.');
         }
       };
     }
@@ -290,7 +373,7 @@
         st.checkins[todayKey()] = {
           date: todayKey(),
           savedAt: new Date().toISOString(),
-          source: 'noise_rep',
+          source: getHealthPlugin() ? 'health_connect' : 'noise_rep',
           sleepHours: sleepVal,
           rhrBpm: rhrVal,
           hrvMs: hrvVal,
@@ -303,7 +386,7 @@
 
         try {
           if (typeof global.showToast === 'function') {
-            global.showToast('Noise REP recovery synced • Readiness ' + rd.score + '/100');
+            global.showToast('Recovery synced • Readiness ' + rd.score + '/100');
           }
         } catch (e) {}
       };

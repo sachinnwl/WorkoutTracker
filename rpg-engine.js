@@ -464,6 +464,81 @@
     return { level: state.level, xp: state.xp, needed: need, rank: getOverallRank(state.level), rpgMode: state.rpgMode, sfxEnabled: state.sfxEnabled, travelMode: state.travelMode };
   }
 
+
+  function syncQuestsFromLogs() {
+    try {
+      var tk = todayKey();
+      // 1. Check main workout_tracker_v3 logs
+      var wtRaw = localStorage.getItem('workout_tracker_v3');
+      if (wtRaw) {
+        var wt = JSON.parse(wtRaw);
+        var rec = wt && wt.days && wt.days[tk];
+        if (rec) {
+          var doneCount = 0;
+          var totalCount = 0;
+          if (rec.exercises && typeof rec.exercises === 'object') {
+            Object.keys(rec.exercises).forEach(function (k) {
+              var ex = rec.exercises[k];
+              totalCount++;
+              if (ex === true || (ex && (ex.done === true || ex.completed === true))) {
+                doneCount++;
+              }
+            });
+          }
+          if (rec.ended === true || doneCount >= 3 || (totalCount > 0 && doneCount >= totalCount)) {
+            toggleQuest('workout', true);
+          }
+          if (Number(rec.waterMl) >= 1000) {
+            toggleQuest('hydration', true);
+          }
+          if ((Array.isArray(rec.eveningCardio) && rec.eveningCardio.length > 0) ||
+              (Array.isArray(rec.cardio) && rec.cardio.length > 0)) {
+            toggleQuest('cardio', true);
+          }
+        }
+      }
+      // 2. Check Fuel Tracker logs for protein & hydration
+      var ftRaw = localStorage.getItem('wt_fuel_tracker_v1');
+      if (ftRaw) {
+        var ft = JSON.parse(ftRaw);
+        var fDay = ft && ((ft.days && ft.days[tk]) || (ft.logs && ft.logs[tk]));
+        if (fDay) {
+          var items = Array.isArray(fDay) ? fDay : (Array.isArray(fDay.items) ? fDay.items : (Array.isArray(fDay.meals) ? fDay.meals : []));
+          var totalProt = 0;
+          var hasFluid = false;
+          items.forEach(function (it) {
+            totalProt += Number(it.protein || it.p || 0);
+            var nm = String(it.name || it.label || '').toLowerCase();
+            if (nm.indexOf('water') !== -1 || nm.indexOf('nimbu') !== -1 || nm.indexOf('ors') !== -1 || nm.indexOf('milk') !== -1 || nm.indexOf('taak') !== -1 || nm.indexOf('buttermilk') !== -1) {
+              hasFluid = true;
+            }
+          });
+          if (totalProt >= 20 || (fDay.protein && Number(fDay.protein) >= 20)) {
+            toggleQuest('protein', true);
+          }
+          if (hasFluid || Number(fDay.waterMl || 0) >= 500) {
+            toggleQuest('hydration', true);
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function bindAutoQuestSync() {
+    if (global.__wtRpgAutoSyncBound) return;
+    global.__wtRpgAutoSyncBound = true;
+    var timer = null;
+    function scheduleSync() {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(syncQuestsFromLogs, 700);
+    }
+    document.addEventListener('click', scheduleSync, true);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) syncQuestsFromLogs();
+    });
+    global.addEventListener('storage', scheduleSync);
+  }
+
   function bindFuelBridge() {
     if (global.__wtRpgFuelBound) return;
     global.__wtRpgFuelBound = true;
@@ -492,6 +567,8 @@
       challengeContainer = opts.challengeContainerId ? document.getElementById(opts.challengeContainerId) : null;
       if (opts.settingsContainerId) renderSettings(opts.settingsContainerId);
       bindFuelBridge();
+      bindAutoQuestSync();
+      syncQuestsFromLogs();
       renderQuests();
       renderChallenge();
     },
