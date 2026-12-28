@@ -919,6 +919,52 @@
       saveState(); renderToday(); WTNative.haptic('light');
       if (!isDayPassed(currentDate) && getRestEnabled()) startRestTimer(getRestDuration());
     
+  checkAndCelebrateMilestones();
+      return;
+    }
+    var exp = t.closest('[data-expand-ex]');
+    if (exp) { expandedExId = expandedExId === exp.dataset.expandEx ? null : exp.dataset.expandEx; renderToday(); return; }
+    var wBtn = t.closest('[data-water]');
+    if (wBtn) {
+      if (isDayPassed(currentDate)) { showToast('Past day water is locked'); return; }
+      saveUndoSnapshot(); var d = Number(wBtn.dataset.water); ensureDay(currentDate).waterMl = Math.max(0, (ensureDay(currentDate).waterMl || 0) + d);
+      saveState(); renderToday(); showUndoToast((d > 0 ? '+' : '') + d + ' ml water'); return;
+    }
+    var info = t.closest('[data-info-key]');
+    if (info && INFO_DOCS[info.dataset.infoKey]) {
+      document.getElementById('infoModalTitle').textContent = INFO_DOCS[info.dataset.infoKey].title;
+      document.getElementById('infoModalBody').textContent = INFO_DOCS[info.dataset.infoKey].body;
+      document.getElementById('infoModal').classList.add('open'); return;
+    }
+    var th = t.closest('[data-theme-pick]');
+    if (th) { applyAppTheme(th.dataset.themePick); showToast('Theme: ' + th.textContent.trim()); return; }
+    if (t.closest('[data-chat]')) { handleChatCommand(t.closest('[data-chat]').dataset.chat); return; }
+    if (t.id === 'editNyGoalInlineBtn') { var g = prompt('Set your 2027 Goal:', state.nyGoal2027 || ''); if (g !== null) { state.nyGoal2027 = g.trim(); saveState(); renderToday(); } }
+  });
+
+  document.getElementById('prevDateBtn').addEventListener('click', function() { saveState(); resetIsoTimerIfRunning(); var d = parseIso(currentDate); d.setDate(d.getDate() - 1); window.currentDate = toIso(d); expandedExId = null; renderToday(); });
+  document.getElementById('nextDateBtn').addEventListener('click', function() { saveState(); resetIsoTimerIfRunning(); var d = parseIso(currentDate); d.setDate(d.getDate() + 1); window.currentDate = toIso(d); expandedExId = null; renderToday(); });
+  document.getElementById('todayJumpBtn').addEventListener('click', function() { saveState(); resetIsoTimerIfRunning(); window.currentDate = toIso(new Date()); expandedExId = null; renderToday(); });
+  document.getElementById('datePicker').addEventListener('change', function(e) { if (e.target.value) { saveState(); resetIsoTimerIfRunning(); window.currentDate = e.target.value; expandedExId = null; renderToday(); } });
+  document.getElementById('quickWaterPill').addEventListener('click', function() { if (isDayPassed(currentDate)) return; saveUndoSnapshot(); ensureDay(currentDate).waterMl = (ensureDay(currentDate).waterMl || 0) + 250; saveState(); renderToday(); showUndoToast('+250 ml water'); });
+  document.getElementById('openModalBtn').addEventListener('click', openSettingsModal);
+  document.getElementById('editWaterGoalBtn').addEventListener('click', openSettingsModal);
+  document.getElementById('closeModalBtn').addEventListener('click', function() { document.getElementById('dataModal').classList.remove('open'); });
+  document.getElementById('closeInfoModalBtn').addEventListener('click', function() { document.getElementById('infoModal').classList.remove('open'); });
+  document.getElementById('toggleRpgCardBtn').addEventListener('click', function() { document.getElementById('rpgCollapsePanel').classList.toggle('open'); });
+  document.getElementById('restSkipBtn').addEventListener('click', stopRestTimer);
+  document.getElementById('toggleRestTimerBtn').addEventListener('click', function() { state.restTimerEnabled = !getRestEnabled(); if (!state.restTimerEnabled) stopRestTimer(); saveState(); updateRestTimerUI(); });
+  document.getElementById('chatSendBtn').addEventListener('click', function() { var i = document.getElementById('chatInput'); handleChatCommand(i.value); i.value = ''; });
+  document.getElementById('prevWeekBtn').addEventListener('click', function() { weekOffset--; renderWeekly(); });
+  document.getElementById('nextWeekBtn').addEventListener('click', function() { weekOffset++; renderWeekly(); });
+  document.getElementById('prevMonthBtn').addEventListener('click', function() { monthOffset--; renderMonthly(); });
+  document.getElementById('nextMonthBtn').addEventListener('click', function() { monthOffset++; renderMonthly(); });
+  document.querySelectorAll('.modal-backdrop').forEach(function(bd) { bd.addEventListener('click', function(ev) { if (ev.target === bd) bd.classList.remove('open'); }); });
+
+  if (state.theme) applyAppTheme(state.theme);
+  if (wakeLockWanted) requestWakeLock();
+  if ('serviceWorker' in navigator) window.addEventListener('load', function() { navigator.serviceWorker.register('./sw.js').catch(function() {}); });
+
   // =========================================================================
   // COMPLETE EVENT HANDLERS (Set Inputs, Card Actions, Cardio, Sunday, Modals)
   // =========================================================================
@@ -1385,51 +1431,6 @@
   onId('restMinusBtn', function() { if (restTimerEndAt > 0) { restTimerEndAt = Math.max(Date.now() + 1000, restTimerEndAt - 15000); restTimerRemaining = Math.ceil((restTimerEndAt - Date.now()) / 1000); updateRestTimerUI(); WTNative.scheduleRestNotif(restTimerRemaining); } });
   onId('restPlusBtn', function() { if (restTimerEndAt > 0) { restTimerEndAt += 15000; restTimerRemaining = Math.ceil((restTimerEndAt - Date.now()) / 1000); updateRestTimerUI(); WTNative.scheduleRestNotif(restTimerRemaining); } });
 
-  checkAndCelebrateMilestones();
-      return;
-    }
-    var exp = t.closest('[data-expand-ex]');
-    if (exp) { expandedExId = expandedExId === exp.dataset.expandEx ? null : exp.dataset.expandEx; renderToday(); return; }
-    var wBtn = t.closest('[data-water]');
-    if (wBtn) {
-      if (isDayPassed(currentDate)) { showToast('Past day water is locked'); return; }
-      saveUndoSnapshot(); var d = Number(wBtn.dataset.water); ensureDay(currentDate).waterMl = Math.max(0, (ensureDay(currentDate).waterMl || 0) + d);
-      saveState(); renderToday(); showUndoToast((d > 0 ? '+' : '') + d + ' ml water'); return;
-    }
-    var info = t.closest('[data-info-key]');
-    if (info && INFO_DOCS[info.dataset.infoKey]) {
-      document.getElementById('infoModalTitle').textContent = INFO_DOCS[info.dataset.infoKey].title;
-      document.getElementById('infoModalBody').textContent = INFO_DOCS[info.dataset.infoKey].body;
-      document.getElementById('infoModal').classList.add('open'); return;
-    }
-    var th = t.closest('[data-theme-pick]');
-    if (th) { applyAppTheme(th.dataset.themePick); showToast('Theme: ' + th.textContent.trim()); return; }
-    if (t.closest('[data-chat]')) { handleChatCommand(t.closest('[data-chat]').dataset.chat); return; }
-    if (t.id === 'editNyGoalInlineBtn') { var g = prompt('Set your 2027 Goal:', state.nyGoal2027 || ''); if (g !== null) { state.nyGoal2027 = g.trim(); saveState(); renderToday(); } }
-  });
-
-  document.getElementById('prevDateBtn').addEventListener('click', function() { saveState(); resetIsoTimerIfRunning(); var d = parseIso(currentDate); d.setDate(d.getDate() - 1); window.currentDate = toIso(d); expandedExId = null; renderToday(); });
-  document.getElementById('nextDateBtn').addEventListener('click', function() { saveState(); resetIsoTimerIfRunning(); var d = parseIso(currentDate); d.setDate(d.getDate() + 1); window.currentDate = toIso(d); expandedExId = null; renderToday(); });
-  document.getElementById('todayJumpBtn').addEventListener('click', function() { saveState(); resetIsoTimerIfRunning(); window.currentDate = toIso(new Date()); expandedExId = null; renderToday(); });
-  document.getElementById('datePicker').addEventListener('change', function(e) { if (e.target.value) { saveState(); resetIsoTimerIfRunning(); window.currentDate = e.target.value; expandedExId = null; renderToday(); } });
-  document.getElementById('quickWaterPill').addEventListener('click', function() { if (isDayPassed(currentDate)) return; saveUndoSnapshot(); ensureDay(currentDate).waterMl = (ensureDay(currentDate).waterMl || 0) + 250; saveState(); renderToday(); showUndoToast('+250 ml water'); });
-  document.getElementById('openModalBtn').addEventListener('click', openSettingsModal);
-  document.getElementById('editWaterGoalBtn').addEventListener('click', openSettingsModal);
-  document.getElementById('closeModalBtn').addEventListener('click', function() { document.getElementById('dataModal').classList.remove('open'); });
-  document.getElementById('closeInfoModalBtn').addEventListener('click', function() { document.getElementById('infoModal').classList.remove('open'); });
-  document.getElementById('toggleRpgCardBtn').addEventListener('click', function() { document.getElementById('rpgCollapsePanel').classList.toggle('open'); });
-  document.getElementById('restSkipBtn').addEventListener('click', stopRestTimer);
-  document.getElementById('toggleRestTimerBtn').addEventListener('click', function() { state.restTimerEnabled = !getRestEnabled(); if (!state.restTimerEnabled) stopRestTimer(); saveState(); updateRestTimerUI(); });
-  document.getElementById('chatSendBtn').addEventListener('click', function() { var i = document.getElementById('chatInput'); handleChatCommand(i.value); i.value = ''; });
-  document.getElementById('prevWeekBtn').addEventListener('click', function() { weekOffset--; renderWeekly(); });
-  document.getElementById('nextWeekBtn').addEventListener('click', function() { weekOffset++; renderWeekly(); });
-  document.getElementById('prevMonthBtn').addEventListener('click', function() { monthOffset--; renderMonthly(); });
-  document.getElementById('nextMonthBtn').addEventListener('click', function() { monthOffset++; renderMonthly(); });
-  document.querySelectorAll('.modal-backdrop').forEach(function(bd) { bd.addEventListener('click', function(ev) { if (ev.target === bd) bd.classList.remove('open'); }); });
-
-  if (state.theme) applyAppTheme(state.theme);
-  if (wakeLockWanted) requestWakeLock();
-  if ('serviceWorker' in navigator) window.addEventListener('load', function() { navigator.serviceWorker.register('./sw.js').catch(function() {}); });
 
   checkAndCelebrateMilestones();
   renderToday();
