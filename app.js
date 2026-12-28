@@ -962,6 +962,148 @@
   if (state.theme) applyAppTheme(state.theme);
   if (wakeLockWanted) requestWakeLock();
   if ('serviceWorker' in navigator) window.addEventListener('load', function() { navigator.serviceWorker.register('./sw.js').catch(function() {}); });
+  // === MISSING SET INPUT & EXERCISE BUTTON HANDLERS ===
+  function updateSetField(target) {
+    var parts = target.dataset.setField.split('|');
+    var exId = parts[0], isExt = parts[1] === '1', sIdx = Number(parts[2]), key = parts[3];
+    var rec = ensureDay(currentDate);
+    var saved, defSets = 3, defReps = 10, exName = '';
+    if (isExt) {
+      saved = rec.extras.find(function(x) { return x.id === exId; });
+      if (!saved) return;
+      exName = saved.name; defReps = 12;
+    } else {
+      var ex = getEffectivePlan(rec).exercises.find(function(x) { return x.id === exId; });
+      saved = rec.exercises[exId] || { done: false };
+      exName = saved.customName || (saved.useAlt && ex ? ex.alt : (ex ? ex.name : ''));
+      defSets = ex ? ex.sets : 3; defReps = ex ? ex.reps : 10;
+      rec.exercises[exId] = saved;
+    }
+    saved.setLogs = buildSetLogs(saved, defSets, defReps, getDefaultWeightForDate(exName, currentDate)).slice();
+    if (saved.setLogs[sIdx]) saved.setLogs[sIdx][key] = target.value;
+    if (key === 'weight' && target.value !== '' && Number(target.value) > 0) {
+      state.lastWeights = state.lastWeights || {};
+      state.lastWeights[exName] = target.value;
+    }
+    saveState();
+  }
+
+  document.addEventListener('input', function(e) {
+    var t = e.target;
+    if (!t || !t.dataset) return;
+    if (t.dataset.setField && t.tagName !== 'SELECT') {
+      updateSetField(t);
+    } else if (t.dataset.setupNote) {
+      state.setupNotes = state.setupNotes || {};
+      state.setupNotes[t.dataset.setupNote] = t.value;
+      saveState();
+    }
+  });
+
+  document.addEventListener('change', function(e) {
+    var t = e.target;
+    if (t && t.dataset && t.dataset.setField && t.tagName === 'SELECT') {
+      updateSetField(t);
+    }
+  });
+
+  document.addEventListener('click', function(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    var ssBtn = t.closest('[data-ss-ex]');
+    if (ssBtn) {
+      var sp = ssBtn.dataset.ssEx.split('|'), sid = sp[0], sExt = sp[1] === '1';
+      var rSs = ensureDay(currentDate);
+      if (sExt) {
+        var se = rSs.extras.find(function(x) { return x.id === sid; });
+        if (se) se.superset = !se.superset;
+      } else {
+        if (!rSs.exercises[sid]) rSs.exercises[sid] = { done: false };
+        rSs.exercises[sid].superset = !rSs.exercises[sid].superset;
+      }
+      saveState(); renderToday(); return;
+    }
+
+    var addSetBtn = t.closest('[data-add-set]');
+    if (addSetBtn) {
+      var ap = addSetBtn.dataset.addSet.split('|'), aid = ap[0], aExt = ap[1] === '1';
+      var rAdd = ensureDay(currentDate);
+      var aObj = aExt
+        ? rAdd.extras.find(function(x) { return x.id === aid; })
+        : (rAdd.exercises[aid] || (rAdd.exercises[aid] = { done: false }));
+      if (!aObj) return;
+      var aEx = !aExt ? getEffectivePlan(rAdd).exercises.find(function(x) { return x.id === aid; }) : null;
+      var aName = aExt ? aObj.name : (aObj.customName || (aEx ? aEx.name : ''));
+      aObj.setLogs = buildSetLogs(aObj, aEx ? aEx.sets : 3, aEx ? aEx.reps : 10, getDefaultWeightForDate(aName, currentDate)).slice();
+      var last = aObj.setLogs[aObj.setLogs.length - 1] || { reps: 10, weight: '' };
+      aObj.setLogs.push({ reps: last.reps, weight: last.weight });
+      saveState(); renderToday(); return;
+    }
+
+    var delSetBtn = t.closest('[data-del-set]');
+    if (delSetBtn) {
+      var dp = delSetBtn.dataset.delSet.split('|'), did = dp[0], dExt = dp[1] === '1', dIdx = Number(dp[2]);
+      var rDel = ensureDay(currentDate);
+      var dObj = dExt ? rDel.extras.find(function(x) { return x.id === did; }) : rDel.exercises[did];
+      if (!dObj || !Array.isArray(dObj.setLogs) || dObj.setLogs.length <= 1) return;
+      dObj.setLogs.splice(dIdx, 1);
+      saveState(); renderToday(); return;
+    }
+
+    var tagBtn = t.closest('[data-cycle-tag]');
+    if (tagBtn) {
+      var tp = tagBtn.dataset.cycleTag.split('|'), tid = tp[0], tExt = tp[1] === '1', tIdx = Number(tp[2]);
+      var rTag = ensureDay(currentDate);
+      var tObj = tExt ? rTag.extras.find(function(x) { return x.id === tid; }) : (rTag.exercises[tid] || (rTag.exercises[tid] = { done: false }));
+      if (!tObj) return;
+      var tEx = !tExt ? getEffectivePlan(rTag).exercises.find(function(x) { return x.id === tid; }) : null;
+      tObj.setLogs = buildSetLogs(tObj, tEx ? tEx.sets : 3, tEx ? tEx.reps : 10, '').slice();
+      var order = ['', 'W', 'D', 'F'];
+      var cur = tObj.setLogs[tIdx] ? (tObj.setLogs[tIdx].tag || '') : '';
+      if (tObj.setLogs[tIdx]) tObj.setLogs[tIdx].tag = order[(order.indexOf(cur) + 1) % order.length];
+      saveState(); renderToday(); return;
+    }
+
+    var cpBtn = t.closest('[data-copy-prev]');
+    if (cpBtn) {
+      var cp = cpBtn.dataset.copyPrev.split('|'), cid = cp[0], cExt = cp[1] === '1';
+      var rCp = ensureDay(currentDate);
+      var cEx = !cExt ? getEffectivePlan(rCp).exercises.find(function(x) { return x.id === cid; }) : null;
+      var cObj = cExt ? rCp.extras.find(function(x) { return x.id === cid; }) : (rCp.exercises[cid] || (rCp.exercises[cid] = { done: false }));
+      var cName = cExt ? (cObj && cObj.name) : (cObj.customName || (cEx ? cEx.name : ''));
+      var prev = getPreviousExerciseLog(cName, currentDate);
+      if (prev && cObj) {
+        cObj.setLogs = prev.setLogs.map(function(s) { return Object.assign({}, s); });
+        saveState(); renderToday(); showToast('Copied previous sets');
+      }
+      return;
+    }
+
+    var bumpBtn = t.closest('[data-bump-ex]');
+    if (bumpBtn) {
+      var bp = bumpBtn.dataset.bumpEx.split('|'), bid = bp[0], bExt = bp[1] === '1', kind = bp[2];
+      var rB = ensureDay(currentDate);
+      var bEx = !bExt ? getEffectivePlan(rB).exercises.find(function(x) { return x.id === bid; }) : null;
+      var bObj = bExt ? rB.extras.find(function(x) { return x.id === bid; }) : (rB.exercises[bid] || (rB.exercises[bid] = { done: false }));
+      if (!bObj) return;
+      bObj.setLogs = buildSetLogs(bObj, bEx ? bEx.sets : 3, bEx ? bEx.reps : 10, '').slice();
+      var bName = bExt ? bObj.name : (bObj.customName || (bEx ? bEx.name : ''));
+      var isIso = isIsometricExercise(bName);
+      bObj.setLogs.forEach(function(s) {
+        if (kind === 'w') s.weight = (Number(s.weight) || 0) + 2.5;
+        else s.reps = (Number(s.reps) || 0) + (isIso ? 5 : 1);
+      });
+      saveState(); renderToday(); return;
+    }
+
+    var delExtBtn = t.closest('[data-del-extra]');
+    if (delExtBtn) {
+      var rDe = ensureDay(currentDate);
+      rDe.extras = (rDe.extras || []).filter(function(x) { return x.id !== delExtBtn.dataset.delExtra; });
+      saveState(); renderToday(); showToast('Exercise removed'); return;
+    }
+  });
 
   checkAndCelebrateMilestones();
   renderToday();
