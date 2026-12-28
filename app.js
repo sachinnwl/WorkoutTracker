@@ -1,6 +1,6 @@
 /* Workout Tracker — Core App, UI, Timers, Reports, RPG & Native Bridge (app.js) */
 (function() {
-  let state = loadState();
+  window.state = loadState();
   normalizeAllDaysInState();
   if (!state.profile) state.profile = { onboarded: false, name: '', age: '', gender: 'male', heightCm: state.heightCm || '', startWeight: '', startDate: '' };
   if (!state.heightCm) state.heightCm = Number(state.profile.heightCm) || 171;
