@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workout-tracker-pwa-v8.1.2-fix';
+const CACHE_NAME = 'wt-v8.1.20261228.0001-75551f2';
 const ASSETS = [
   './',
   './index.html',
