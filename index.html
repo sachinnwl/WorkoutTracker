@@ -16,7 +16,7 @@
 <body>
 <script>
   // Keep APP_VERSION here so .github/workflows/publish-ota-bundle.yml auto-bumps it cleanly
-  const APP_VERSION = 'v8.1.20261228.1050-578d26a';
+  const APP_VERSION = 'v8.1.20261228.1059-66915ca';
   (function() {
     try {
       var m = {
@@ -455,6 +455,50 @@
       bootFuelTracker(); bootAriseRPG(); bootReadinessEngine();
     }
   })();
+</script>
+  <script>
+(function () {
+  function isLightBg() {
+    try {
+      var bg = getComputedStyle(document.body).backgroundColor || '';
+      var m = bg.match(/\d+/g);
+      if (m && m.length >= 3) {
+        var lum = (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]) / 255;
+        return lum > 0.55;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function syncSystemBars() {
+    var style = isLightBg() ? 'LIGHT' : 'DARK';
+    try {
+      var p = window.Capacitor && window.Capacitor.Plugins;
+      if (p && p.SystemBars && typeof p.SystemBars.setStyle === 'function') {
+        p.SystemBars.setStyle({ style: style });
+      }
+      if (p && p.StatusBar && typeof p.StatusBar.setStyle === 'function') {
+        p.StatusBar.setStyle({ style: style });
+      }
+    } catch (e) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncSystemBars);
+  } else {
+    syncSystemBars();
+  }
+  setTimeout(syncSystemBars, 350);
+  setTimeout(syncSystemBars, 1200);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) syncSystemBars();
+  });
+  var mo = new MutationObserver(function () { setTimeout(syncSystemBars, 60); });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
+  if (document.body) {
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
+  }
+})();
 </script>
 </body>
 </html>
