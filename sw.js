@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wt-v8.1.20261228.2341-30bdc38';
+const CACHE_NAME = 'wt-v8.1.20261228.2344-4b0e071';
 const ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,8 @@ const ASSETS = [
   './fuel-tracker.js',
   './rpg-engine.js',
   './readiness-engine.js',
+  './ui-fx.js',
+  './styles-overhaul.css',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
