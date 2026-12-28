@@ -1,0 +1,45 @@
+/* === Production Overhaul Layer (Theme-Safe, Non-Destructive) === */
+:root {
+  --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fx-border-subtle: var(--border, rgba(148, 163, 184, 0.16));
+}
+
+.fx-burst-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.card,
+.panel {
+  border-color: var(--fx-border-subtle);
+  transition: transform 180ms var(--fx-ease), border-color 180ms var(--fx-ease), box-shadow 220ms var(--fx-ease);
+}
+
+button,
+.btn,
+.pill-btn,
+[role="tab"] {
+  transition: transform 140ms var(--fx-ease), background-color 180ms var(--fx-ease), border-color 180ms var(--fx-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:active,
+.btn:active,
+.pill-btn:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .panel,
+  button,
+  .btn,
+  .pill-btn,
+  [role="tab"] {
+    transition: none !important;
+  }
+}
