@@ -16,7 +16,7 @@
 <body>
 <script>
   // Keep APP_VERSION here so .github/workflows/publish-ota-bundle.yml auto-bumps it cleanly
-  const APP_VERSION = 'v8.1.20261228.0301-b0e46ed';
+  const APP_VERSION = 'v8.1.20261228.1003-75f6b2e';
   (function() {
     try {
       var m = {
@@ -122,6 +122,7 @@
           <div class="rpg-collapse" id="rpgCollapsePanel"><div id="rpgGoal2027Host"></div><div id="rpgDailyQuestsHost"></div><div class="rpg-stats-grid" id="rpgStatsGrid"></div><div class="muted" id="rpgQuestsList" style="font-size:11.5px;line-height:1.5;"></div></div>
         </div>
         <div id="ar-daily-quests"></div>
+        <div id="wt-readiness-host"></div>
         <div class="date-bar">
           <div class="date-nav"><button class="icon-btn" id="prevDateBtn">‹</button><input type="date" id="datePicker" class="date-input" /><button class="icon-btn" id="nextDateBtn">›</button></div>
           <button class="pill-btn" id="todayJumpBtn">Today</button>
@@ -412,6 +413,7 @@
 <script src="app.js"></script>
 <script src="fuel-tracker.js"></script>
 <script src="rpg-engine.js"></script>
+<script src="readiness-engine.js"></script>
 <script>
   (function () {
     function bootFuelTracker() {
@@ -435,15 +437,22 @@
         if (window.FuelTracker && typeof window.FuelTracker.init === 'function') window.FuelTracker.init({ containerId: 'fuel-tracker-root' });
       }
     }
+    function bootReadinessEngine() {
+      try {
+        if (window.ReadinessEngine && typeof window.ReadinessEngine.init === 'function') {
+          window.ReadinessEngine.init({ containerId: 'wt-readiness-host' });
+        }
+      } catch (e) {}
+    }
     function bootAriseRPG() {
       if (window.AriseRPG && typeof window.AriseRPG.init === 'function') {
         window.AriseRPG.init({ bodyweightKg: 78, questContainerId: 'ar-daily-quests', challengeContainerId: 'ar-challenge-30', settingsContainerId: 'ar-settings-box' });
       }
     }
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', function () { bootFuelTracker(); bootAriseRPG(); });
+      document.addEventListener('DOMContentLoaded', function () { bootFuelTracker(); bootAriseRPG(); bootReadinessEngine(); });
     } else {
-      bootFuelTracker(); bootAriseRPG();
+      bootFuelTracker(); bootAriseRPG(); bootReadinessEngine();
     }
   })();
 </script>
