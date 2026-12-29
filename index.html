@@ -17,12 +17,12 @@
 <body>
 <script>
   // Keep APP_VERSION here so .github/workflows/publish-ota-bundle.yml auto-bumps it cleanly
-  const APP_VERSION = 'v8.1.20261229.0304-304f572';
+  const APP_VERSION = 'v8.1.20261229.0349-6fcdcc0';
   (function() {
     try {
       var m = {
-        dark:'#0b1020', light:'#f1f5f9', iron:'#09090b', neon:'#050811', earth:'#141210',
-        monarch:'#07070f', crimson:'#0c0a0a', glacier:'#07131a', sunset:'#130d18'
+        dark:'#000000', light:'#f1f5f9', iron:'#000000', neon:'#000000', earth:'#000000',
+        monarch:'#000000', crimson:'#000000', glacier:'#000000', sunset:'#000000'
       };
       var pre = JSON.parse(localStorage.getItem('workout_tracker_v3') || '{}');
       var t = (pre && pre.theme && m[pre.theme]) ? pre.theme : 'dark';

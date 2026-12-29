@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wt-v8.1.20261229.0304-304f572';
+const CACHE_NAME = 'wt-v8.1.20261229.0349-6fcdcc0';
 const ASSETS = [
   './',
   './index.html',
@@ -60,41 +60,52 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // Only handle same-origin HTTP(S) GET requests without cache-busting query params
   if (reqUrl.origin !== self.location.origin) return;
   if (reqUrl.searchParams && reqUrl.searchParams.has('t')) return;
 
-  // Always prefer network for HTML/JS/JSON (with timeout fallback for offline)
   var isAppShell =
     event.request.mode === 'navigate' ||
     reqUrl.pathname.endsWith('.html') ||
     reqUrl.pathname.endsWith('.js') ||
     reqUrl.pathname.endsWith('.json');
 
-  var timerId;
-  var networkFetch = fetch(event.request, isAppShell ? { cache: 'no-store' } : undefined).then(function (resp) {
-    if (timerId) clearTimeout(timerId);
-    if (resp && resp.ok && resp.type === 'basic') {
-      var copy = resp.clone();
-      caches.open(CACHE_NAME).then(function (cache) {
-        cache.put(event.request, copy).catch(function () {});
-      });
-    }
-    return resp;
-  });
-
-  event.waitUntil(networkFetch.catch(function () { if (timerId) clearTimeout(timerId); }));
+  var timerId = null;
+  var networkFetch = fetch(event.request, isAppShell ? { cache: 'no-store' } : undefined)
+    .then(function (resp) {
+      if (timerId !== null) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+      if (resp && resp.ok && resp.type === 'basic') {
+        var copy = resp.clone();
+        caches.open(CACHE_NAME).then(function (cache) {
+          cache.put(event.request, copy).catch(function () {});
+        }).catch(function () {});
+      }
+      return resp;
+    })
+    .catch(function (err) {
+      if (timerId !== null) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+      throw err;
+    });
 
   var timeoutFallback = new Promise(function (resolve) {
     timerId = setTimeout(function () {
-      caches.match(event.request, { ignoreSearch: true }).then(function (cached) {
-        resolve(cached || null);
-      });
+      timerId = null;
+      caches.match(event.request, { ignoreSearch: true })
+        .then(function (cached) { resolve(cached || null); })
+        .catch(function () { resolve(null); });
     }, NET_TIMEOUT_MS);
   });
 
   event.respondWith(
-    Promise.race([networkFetch.catch(function () { return null; }), timeoutFallback]).then(function (resp) {
+    Promise.race([
+      networkFetch.catch(function () { return null; }),
+      timeoutFallback
+    ]).then(function (resp) {
       if (resp) return resp;
       return caches.match(event.request, { ignoreSearch: true }).then(function (cached) {
         if (cached) return cached;
